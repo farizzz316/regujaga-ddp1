@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head"><div><h1>Matriks kapasitas</h1><p class="muted">Ketersediaan dan keterampilan relawan untuk {{ state.name }}.</p></div></div>
+<section class="panel"><h2>Kebutuhan serentak</h2>
+{% if deficits %}<div class="table-wrap"><table><thead><tr><th>Mulai interval</th><th>Keterampilan</th><th>Kursi aktif</th><th>Kandidat berbeda</th></tr></thead><tbody>{% for minute,skill,demand,supply in deficits %}<tr><td>{{ clock(minute) }}</td><td>{{skill}}</td><td>{{demand}}</td><td><span class="badge warning">{{supply}} tersedia</span></td></tr>{% endfor %}</tbody></table></div>
+{% else %}<p class="empty">{{'Belum ada posisi untuk dianalisis.' if not state.positions else 'Tidak ditemukan kekurangan kandidat pada pemeriksaan per keterampilan serentak.'}}</p>{% endif %}
+<p class="muted">Hitungan kandidat memperhitungkan penugasan terkunci. Cukup kandidat pada satu interval belum menjamin seluruh jadwal layak.</p>
+{% if scarcity %}<details><summary>Kandidat per posisi</summary><ul>{% for pid,ids in scarcity %}<li><a href="{{url_for('board.seat',eid=eid,pid=pid)}}">{{state.positions[pid].name}} · {{pid}}</a> · {{ids|length}} kandidat</li>{% endfor %}</ul></details>{% endif %}</section>
+<section class="panel"><h2>Ketersediaan per interval</h2>{% if state.volunteers and windows %}
+<div class="table-wrap"><table><thead><tr><th>Relawan</th>{% for a,b in windows %}<th>{{clock(a)}}–{{clock(b)}}</th>{% endfor %}</tr></thead><tbody>
+{% for vid,v in state.volunteers.items() %}<tr><th>{{v.name}}</th>{% for entry in availability[vid] %}<td>{{entry}}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>
+<p class="muted">ID posisi berarti relawan bertugas pada sebagian atau seluruh interval. Dua tugas berurutan dapat muncul pada kolom interval panjang yang sama.</p>
+{% else %}<p class="empty">Tambahkan relawan dan interval posisi untuk melihat ketersediaan.</p>{% endif %}</section>
+<section class="panel"><h2>Tingkat keterampilan</h2>{% if state.volunteers and skills %}<div class="table-wrap"><table><thead><tr><th>Relawan</th>{% for skill in skills %}<th>{{skill}}</th>{% endfor %}</tr></thead><tbody>
+{% for vid,v in state.volunteers.items() %}<tr><th>{{v.name}}</th>{% for skill in skills %}<td>{{v.skills.get(skill,'—')}}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>
+{% else %}<p class="empty">Belum ada matriks keterampilan untuk ditampilkan.</p>{% endif %}</section>
+{% endblock %}

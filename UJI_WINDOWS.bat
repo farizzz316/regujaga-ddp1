@@ -1,12 +1,16 @@
 @echo off
+setlocal
 cd /d "%~dp0"
-where py >nul 2>nul
-if %errorlevel%==0 (
-    py -m unittest discover -s tests -v
+if exist ".venv\Scripts\python.exe" (
+    ".venv\Scripts\python.exe" -m unittest discover -s tests -v
 ) else (
-    python -m unittest discover -s tests -v
+    where py >nul 2>nul
+    if errorlevel 1 (
+        python -m unittest discover -s tests -v
+    ) else (
+        py -m unittest discover -s tests -v
+    )
 )
 set "rc=%errorlevel%"
-echo.
 pause
 exit /b %rc%
