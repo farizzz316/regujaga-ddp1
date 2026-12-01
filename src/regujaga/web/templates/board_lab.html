@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head"><div><h1>Lab optimasi</h1><p class="muted">Bandingkan lima metode dengan data, kendala, dan prioritas acara yang sama.</p></div></div>
+<section class="panel"><h2>Eksperimen</h2>
+<details><summary>Dataset acara · {{state.name}}</summary><ul>{% for event in events %}<li><a href="{{url_for('board.lab',eid=event.id)}}">{{event.name}}</a></li>{% endfor %}</ul></details>
+<form class="toolbar" method="post" action="{{url_for('board.experiment',eid=eid)}}"><input type="hidden" name="csrf_token" value="{{csrf_token()}}"><input type="hidden" name="rev" value="{{rev}}">
+<label>Batas node per pencarian<input name="nodes" type="number" value="10000" min="0" max="100000" required></label><label>Detik per pencarian<input type="number" name="seconds" step=".1" value="1" min="0" max="5" required></label>
+<button class="btn primary">Bandingkan algoritma</button></form></section>
+<section class="panel"><h2>Hasil perbandingan</h2>
+{% if state.benchmarks %}<p class="muted">Revisi masukan {{state.benchmark_rev}} · {{state.benchmark_total}} posisi · batas {{state.benchmark_limits[0]}} node dan {{state.benchmark_limits[1]}} detik. Jadwal aktif tetap tersedia di papan jadwal.</p>
+<div class="table-wrap"><table><thead><tr><th>Metode</th><th>Cakupan</th><th>Critical terisi</th><th>Beban puncak</th><th>Pelanggaran</th><th>Waktu (ms)</th><th>Node</th><th>Pruning</th><th>Status</th></tr></thead>
+<tbody>{% for r in state.benchmarks %}<tr><th>{{methods[r.method]}}</th><td>{{r.coverage}}/{{state.benchmark_total}}{% if state.benchmark_total %}<br><meter aria-label="Cakupan {{methods[r.method]}}" min="0" max="{{state.benchmark_total}}" value="{{r.coverage}}"></meter> {{ "%.0f"|format(100*r.coverage/state.benchmark_total) }}%{% endif %}</td><td>{{r.critical}}</td><td>{{r.max_load}}</td><td>{{r.violations}}</td><td>{{ "%.2f"|format(r.elapsed*1000) }}</td><td>{{r.nodes}}</td><td>{{r.pruned}}</td><td>{{statuses.get(r.status,r.status)}}</td></tr>{% endfor %}</tbody></table></div>
+{% for r in state.benchmarks %}<details><summary>Skor dan beban · {{methods[r.method]}}</summary><p>Skor leksikografis {{r.score}}.</p>{% if r.method=="local" %}<p>{{r.moves_tested}} langkah lokal dicoba, {{r.accepted_moves}} diterima.</p>{% endif %}<p>{% for vid,n in r.distribution.items() %}{{vid}} ({{n}}){% if not loop.last %}, {% endif %}{% endfor %}</p></details>{% endfor %}
+{% else %}<p class="empty">Belum ada hasil eksperimen. Jalankan perbandingan pada dataset acara ini.</p>{% endif %}</section>
+{% endblock %}

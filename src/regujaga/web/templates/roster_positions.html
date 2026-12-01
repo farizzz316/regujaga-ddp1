@@ -1,0 +1,22 @@
+{% extends 'base.html' %}{% from 'roster_macros.html' import hidden,text,select,delete_button with context %}
+{% block content %}<div class="page-head"><h1>Posisi dan shift</h1><a href="?new=1#new" class="btn primary">Buat posisi</a></div>
+{% if request.args.get('new') or record %}{% set r=record or {} %}{% set edit=request.args.get('edit') %}
+<section class="panel" id="new"><h2>{{ 'Edit posisi' if edit else 'Buat posisi' }}</h2><form class="stack" method="post">{{ hidden(rev) }}
+<input type="hidden" name="action" value="{{ 'edit' if edit else 'add' }}"><div class="form-grid">
+{{ text('id','ID posisi',r.get('id','') if not request.args.get('copy') else '',true,'text','readonly' if edit else '') }}{{ text('name','Nama posisi',r.get('name',''),true) }}
+{{ text('division','Divisi',r.get('division',''),false,'text','list="divisions"') }}{{ text('category','Kategori',r.get('category',''),false,'text','list="categories"') }}
+{{ text('location','Lokasi',r.get('location',''),true) }}{{ select('priority','Prioritas',priorities,r.get('priority','Normal')) }}
+{{ text('start','Mulai',r.get('start',state.opens)|roster_clock,true) }}{{ text('end','Selesai',r.get('end',[state.opens+60,state.closes]|min)|roster_clock,true) }}
+{{ text('skills','Keterampilan wajib (nama:tingkat)',r.get('skills',{})|roster_skills,false,'text','placeholder="Registrasi:1"') }}
+{% if not edit %}{{ text('count','Jumlah petugas',1,true,'number','min="1" max="100"') }}{% endif %}</div>
+<label>Catatan tugas<textarea name="notes">{{ r.get('notes','') }}</textarea></label>
+<div class="actions"><button class="btn primary">Simpan posisi</button><a class="btn" href="?">Tutup</a></div></form>
+{% if edit %}{{ delete_button(r.id,rev,'posisi') }}{% endif %}</section>{% endif %}
+<datalist id="divisions">{% for d in state.divisions %}<option value="{{ d }}">{% endfor %}</datalist>
+<datalist id="categories">{% for d in state.categories %}<option value="{{ d }}">{% endfor %}</datalist>
+<section class="panel"><form method="get" class="toolbar"><label>Divisi<select name="division"><option value="">Semua divisi</option>{% for d in divisions %}<option value="{{ d }}" {{ 'selected' if request.args.get('division')==d }}>{{ d }}</option>{% endfor %}</select></label><button class="btn">Terapkan</button></form>
+<div class="table-wrap"><table><thead><tr><th>Posisi</th><th>Divisi</th><th>Shift</th><th>Lokasi</th><th>Prioritas</th><th>Relawan</th><th></th></tr></thead><tbody>
+{% for p in rows %}<tr><td>{{ p.name }}<br><small>{{ p.id }}</small></td><td>{{ p.division or '—' }}</td><td>{{ p.start|roster_clock }}–{{ p.end|roster_clock }}</td>
+<td>{{ p.location }}</td><td>{{ p.priority }}</td><td>{{ state.volunteers[state.assignments[p.id]].name if p.id in state.assignments else 'Kosong' }}</td>
+<td><a href="{{ url_for('roster.positions',eid=eid,edit=p.id) }}#new">Edit</a> · <a href="{{ url_for('roster.positions',eid=eid,copy=p.id) }}#new">Duplikasi</a></td></tr>
+{% else %}<tr><td colspan="7" class="empty">Belum ada posisi untuk pilihan ini.</td></tr>{% endfor %}</tbody></table></div></section>{% endblock %}
