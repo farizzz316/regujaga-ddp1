@@ -1,6 +1,6 @@
 # Riwayat perubahan
 
-## 2.0.0 — branch peninjauan, Desember 2026
+## 2.0.0 — Desember 2026
 
 - Antarmuka web lokal berbahasa Indonesia untuk pengelolaan beberapa acara. Data, revisi, draf dan transaksi memakai SQLite.
 - Penjadwalan berbasis interval nyata dengan prioritas, level keterampilan, ketersediaan, istirahat, perjalanan, batas durasi, kunci dan target pemerataan.

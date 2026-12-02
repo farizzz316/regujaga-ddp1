@@ -8,7 +8,7 @@ Proyek kelompok DDP1 (CSGE601020), Fasilkom UI, semester gasal 2026/2027. Aplika
 
 ## Menjalankan aplikasi
 
-Gunakan Python 3.10 atau lebih baru. Di Windows, ekstrak folder proyek lalu klik **JALANKAN_REGUJAGA_V2.bat**. Launcher membuat lingkungan virtual, memeriksa dependensi dan membuka browser. Untuk PowerShell:
+Gunakan Python 3.10 atau lebih baru. Ambil proyek dari [branch main](https://github.com/farizzz316/regujaga-ddp1/tree/main). Di Windows, ekstrak folder proyek lalu klik **JALANKAN_REGUJAGA_V2.bat**. Launcher membuat lingkungan virtual, memeriksa dependensi dan membuka browser. Untuk PowerShell:
 
 ```powershell
 py -m venv .venv

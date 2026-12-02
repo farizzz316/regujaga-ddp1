@@ -10,7 +10,7 @@ Uji integrasi membuat jendela Tk dan menekan tombol lewat `invoke()`. Uji mengga
 
 ## Pengujian versi web 2.0
 
-Pada 2 Desember 2026 suite berisi 86 pengujian. Seluruhnya lulus di Linux dengan Python 3.12 dan 3.14 serta layar X11 virtual. Sebelum pengembangan, 39 uji pada baseline `8a56a99` juga lulus. Gunakan lingkungan virtual yang sudah dipasangi dependensi. Konfigurasi CI menjalankan unittest pada Ubuntu dan Windows dengan Python 3.10 dan 3.14. Periksa hasil untuk commit yang hendak dikumpulkan di [GitHub Actions](https://github.com/farizzz316/regujaga-ddp1/actions/workflows/test.yml).
+Audit akhir menjalankan 86 uji pada awal pemeriksaan dan menambahkan satu uji regresi untuk batas parameter benchmark. Pada 2 Desember 2026 seluruh 87 uji lulus di Linux dengan Python 3.12.14 dan 3.14.10. X11 virtual memungkinkan ketiga uji Tkinter ikut berjalan. Gunakan lingkungan virtual yang sudah dipasangi dependensi. Konfigurasi CI menjalankan unittest pada Ubuntu dan Windows dengan Python 3.10 dan 3.14. Periksa hasil untuk commit yang hendak dikumpulkan di [GitHub Actions](https://github.com/farizzz316/regujaga-ddp1/actions/workflows/test.yml).
 
 - Uji mesin membandingkan kedua pencarian eksak dengan enumerasi independen untuk 65 kasus kecil. Pengujian terarah memeriksa prioritas, waktu, kapasitas, kunci, pemecah seri dan penghentian pencarian.
 - Uji integrasi memakai Flask test client dan SQLite sementara. Contohnya transaksi gagal, pekerja dengan revisi lama, pemulihan draf, preview CSV/JSON, isolasi acara, ekspor, CSRF, kehadiran, persetujuan insiden dan simulasi tanpa mutasi.
@@ -29,7 +29,7 @@ Jika Chromium sudah ada, berikan path melalui `--chromium`. CI standar menjalank
 
 ## Hasil versi desktop 1.x
 
-Pada Debian Linux, 39 pengujian lulus tanpa ada yang dilewati pada Python 3.12.14 dengan Tk 9.0 dan Python 3.13.5 dengan Tk 8.6. Keduanya memakai layar virtual X11 pada mesin yang sama. Paket wheel juga berhasil dipasang di lingkungan virtual baru dan GUI memuat kedua posisi contoh.
+Pada baseline desktop `8a56a99`, seluruh 39 uji lulus. Pengujian di Debian Linux mencakup ketiga uji GUI pada Python 3.12.14 dengan Tk 9.0 dan Python 3.13.5 dengan Tk 8.6. Keduanya memakai layar virtual X11 pada mesin yang sama. Paket wheel juga berhasil dipasang di lingkungan virtual baru dan GUI memuat kedua posisi contoh.
 
 | Percobaan dengan data demo | Greedy | Solver | Beban maksimum solver |
 |---|---:|---:|---:|
