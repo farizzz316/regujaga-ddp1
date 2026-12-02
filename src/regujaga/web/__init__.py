@@ -7,6 +7,11 @@ from flask import Flask, abort, redirect, render_template, request, session
 from werkzeug.exceptions import HTTPException, SecurityError
 
 
+def format_clock(minutes):
+    """Tampilkan menit sejak tengah malam dalam format HH:MM."""
+    return f"{minutes // 60:02d}:{minutes % 60:02d}"
+
+
 def create_app(config_dict=None):
     app = Flask(__name__)
     app.config.from_mapping(
@@ -34,7 +39,7 @@ def create_app(config_dict=None):
         return session["csrf_token"]
 
     app.jinja_env.globals["csrf_token"] = csrf_token
-    app.jinja_env.filters["clock"] = lambda minutes: f"{minutes // 60:02d}:{minutes % 60:02d}"
+    app.jinja_env.filters["clock"] = format_clock
 
     @app.before_request
     def check_token():

@@ -46,12 +46,7 @@
     });
   });
   document.addEventListener('submit', event => {
-    const button = event.submitter;
-    const prompt = button?.dataset.confirm || event.target.dataset.confirm;
-    if (prompt && !window.confirm(prompt)) { event.preventDefault(); return; }
-    if (button?.dataset.loadingLabel) {
-      button.textContent = button.dataset.loadingLabel;
-      button.setAttribute('aria-busy', 'true');
-    }
+    const prompt = event.submitter?.dataset.confirm || event.target.dataset.confirm;
+    if (prompt && !window.confirm(prompt)) event.preventDefault();
   });
 })();

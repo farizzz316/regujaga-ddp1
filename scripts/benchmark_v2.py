@@ -1,5 +1,6 @@
 """Benchmark pada snapshot sintetis. Jalankan dari root: python scripts/benchmark_v2.py."""
 import argparse
+from math import isfinite
 from pathlib import Path
 import platform
 from statistics import median
@@ -20,8 +21,14 @@ def main():
     args = parser.parse_args()
     if not 1 <= args.repeat <= 100:
         parser.error("Gunakan 1–100 pengulangan.")
+    if args.nodes < 0:
+        parser.error("--nodes harus bernilai nol atau lebih.")
+    if not isfinite(args.seconds) or args.seconds < 0:
+        parser.error("--seconds harus berupa bilangan hingga bernilai nol atau lebih.")
     cases = [("greedy", 5), ("seminar", 8), ("festival", 30), ("bentrok", 80)]
-    if args.stress:
+    if args.stress is not None:
+        if not 2 <= args.stress <= 500:
+            parser.error("--stress menerima 2 sampai 500 relawan.")
         cases.append(("festival", args.stress))
     print(f"Python {platform.python_version()}, {platform.system()} {platform.machine()}. "
           f"Seed {args.seed}, {args.nodes} node, {args.seconds} detik per eksekusi, {args.repeat} pengulangan.\n")
@@ -37,7 +44,7 @@ def main():
                 if errors:
                     raise RuntimeError("Jadwal gagal validasi: " + "; ".join(errors))
                 runs.append(result)
-            # Tampilkan metrik dari run median, sehingga node/status/waktu merujuk run yang sama.
+            # Untuk jumlah genap, ambil metrik run tengah atas dan laporkan median durasi.
             runs.sort(key=lambda r: r["elapsed"])
             sample = runs[len(runs) // 2]
             print(f"| {scenario} ({size}/{len(state['positions'])}) | {method} | {sample['coverage']} | "

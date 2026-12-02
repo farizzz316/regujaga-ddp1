@@ -42,7 +42,7 @@ python run.py
 
 Pada beberapa perangkat Windows gunakan `py run.py`; pada macOS/Linux bisa `python3 run.py`.
 
-**Jalankan pengujian:**
+Untuk seluruh suite V1 dan V2, gunakan lingkungan virtual dengan dependensi dari `requirements.txt`. Langkah instalasinya tersedia di [README](../README.md).
 
 ```bash
 python -m unittest discover -s tests -v
@@ -81,7 +81,7 @@ python demo.py --export output/jadwal.csv
 4. Pilih **V02 - Bima**, kemudian klik **Batalkan kehadiran**. Hasil: **1/2** posisi terisi; satu posisi tetap kosong dan diberi keterangan.
 5. Klik **Pulihkan semua**; hasil kembali **2/2**. Klik **Ekspor CSV**.
 
-Lihat [Panduan Demo](SKENARIO_DEMO.md) untuk percakapan presentasi dan kasus tambahan. Baca juga [Peta Pemahaman Kode](PETA_PEMAHAMAN_KODE.md) dan [Rencana Kerja](RENCANA_KERJA.md) untuk pembagian pekerjaan nyata.
+Untuk presentasi versi web, lihat [skenario demo V2](SKENARIO_DEMO.md). Baca juga [Peta Pemahaman Kode](PETA_PEMAHAMAN_KODE.md) dan [Rencana Kerja](RENCANA_KERJA.md) untuk pembagian pekerjaan nyata.
 
 ## Format data input
 
@@ -118,7 +118,7 @@ Tanda `;` memisahkan banyak peran/slot dalam **satu sel CSV**. Nama peran dan sl
 
 Selengkapnya: [Algoritma dan Kendala](ALGORITMA_DAN_KENDALA.md).
 
-## Struktur proyek
+## Berkas untuk versi desktop
 
 ```text
 ReguJaga-DDP1/
@@ -180,4 +180,4 @@ Sebelum mengklaim aplikasi sudah menyelesaikan masalah nyata, lakukan wawancara/
 - Python `csv`: https://docs.python.org/3/library/csv.html
 - Python `tkinter`: https://docs.python.org/3/library/tkinter.html
 - Python `unittest`: https://docs.python.org/3/library/unittest.html
-- GitHub Docs: https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-new-repository
+- [Meninjau pull request di GitHub](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/reviewing-changes-in-pull-requests/about-pull-request-reviews)

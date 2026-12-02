@@ -7,6 +7,7 @@ from statistics import mean, pstdev
 
 from flask import Blueprint, Response, abort, render_template, request
 
+from . import format_clock as clock
 from ..csv_io import safe_csv_cell
 from ..engine import validate
 from .store import get_event, history
@@ -17,10 +18,6 @@ PRIORITIES = {"Critical": 0, "High": 1, "Normal": 2}
 
 def percent(numerator, denominator):
     return round(100 * numerator / denominator, 1) if denominator else None
-
-
-def clock(minutes):
-    return f"{minutes // 60:02}:{minutes % 60:02}"
 
 
 def summarize(state):
