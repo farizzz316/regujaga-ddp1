@@ -28,8 +28,8 @@
 <div class="workspace">
 <header class="topbar">
 <button type="button" class="icon-btn hamburger" id="toggle-nav" aria-label="Buka navigasi" aria-controls="sidebar" aria-expanded="false">{{icon('menu')}}</button>
-<div class="crumb"><a href="/events">Acara</a>{% if eid %}{{icon('chevron',12)}}<a class="crumb-event" href="{{prefix}}">{{state.name}}</a>{% endif %}{{icon('chevron',12)}}<strong>{{title|default('Daftar acara',true)}}</strong></div>
-<button type="button" class="search-button" id="find-menu" aria-haspopup="dialog">{{icon('search',16)}}<span>Cari menu</span><kbd>Ctrl K</kbd></button>
+<div class="crumb"><a href="/events">Acara</a>{% if eid %}<span class="crumb-event">{{icon('chevron',12)}}</span><a class="crumb-event" href="{{prefix}}">{{state.name}}</a>{% endif %}{{icon('chevron',12)}}<strong>{{title|default('Daftar acara',true)}}</strong></div>
+<button type="button" class="search-button" id="find-menu" aria-label="Cari menu" aria-haspopup="dialog">{{icon('search',16)}}<span>Cari menu</span><kbd>Ctrl K</kbd></button>
 </header>
 <main id="content" tabindex="-1">
 {% with items=get_flashed_messages(with_categories=true) %}{% for category,msg in items %}<div class="notice {{ category }}" role="status">{{msg}}<button type="button" aria-label="Tutup pemberitahuan" data-dismiss>{{icon('close',13)}}</button></div>{% endfor %}{% endwith %}

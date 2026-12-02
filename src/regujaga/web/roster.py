@@ -1,6 +1,7 @@
 """Formulir koordinasi acara, daftar petugas, kebutuhan shift, dan impor CSV v1."""
 import re
 from datetime import date
+from itertools import groupby
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -9,7 +10,7 @@ from itsdangerous import BadSignature, URLSafeTimedSerializer
 
 from ..csv_io import load_project
 from ..datasets import SCENARIOS, demo_state
-from .store import create_event, empty_state, get_event, list_events, save_event
+from .store import connection, create_event, empty_state, get_event, list_events, save_event, validate_state
 
 bp = Blueprint("roster", __name__)
 EVENT_STATUS = ("Draft", "Ready", "Ongoing", "Completed", "Archived")
@@ -162,6 +163,7 @@ def settings(eid):
                          opens=opens, closes=closes, travel=integer(field("travel"), 0, 1440, "Waktu perpindahan"))
             if any(p["start"] < opens or p["end"] > closes for p in state["positions"].values()):
                 raise ValueError("Ada posisi di luar jam operasional baru. Periksa waktu posisinya.")
+        state.pop("last_run", None)
         save_event(eid, state, rev, "Pembaruan konfigurasi acara")
         flash("Pengaturan acara tersimpan.")
         return redirect(url_for("roster.settings", eid=eid))
@@ -182,6 +184,23 @@ def put_record(records, value, is_new):
     if not is_new:
         existing(records, key)
     records[key] = value
+
+
+def assignment_history(eid, vid):
+    """Bandingkan setiap snapshot acara dan kembalikan perubahan posisi orang ini."""
+    query = """SELECT v.rev, v.created, a.key AS pid FROM versions v
+               LEFT JOIN json_each(v.payload, '$.assignments') a ON a.value=?
+               WHERE v.event_id=? ORDER BY v.rev, a.key"""
+    changes = []
+    previous = set()
+    with connection() as db:
+        for (rev, when), rows in groupby(db.execute(query, (vid, eid)),
+                                          key=lambda r: (r["rev"], r["created"])):
+            assigned = {r["pid"] for r in rows if r["pid"] is not None}
+            if assigned != previous:
+                changes.append((rev, when, sorted(assigned - previous), sorted(previous - assigned)))
+            previous = assigned
+    return changes[::-1]
 
 
 @bp.route("/e/<int:eid>/volunteers", methods=["GET", "POST"])
@@ -217,6 +236,7 @@ def volunteers(eid):
                          status=choice(field("status"), VOL_STATUS, "Status kehadiran"),
                          notes=field("notes", False))
             put_record(people, value, action == "add")
+        state.pop("last_run", None)
         save_event(eid, state, rev, "Perubahan daftar relawan")
         flash("Daftar relawan tersimpan.")
         return redirect(url_for("roster.volunteers", eid=eid))
@@ -239,6 +259,7 @@ def volunteers(eid):
     profile_shifts = [state["positions"][pid] for pid,v in state["assignments"].items() if v == selection]
     return render_template("roster_volunteers.html", state=state, eid=eid, rev=rev, title="Relawan",
                            rows=rows, statuses=VOL_STATUS, profile=profile, shifts=profile_shifts,
+                           changes=assignment_history(eid, selection) if request.args.get("profile") else [],
                            skill_names=sorted({s for v in people.values() for s in v["skills"]}),
                            divisions=sorted(set(state["divisions"]) | {v["division"] for v in people.values() if v["division"]}))
 
@@ -270,6 +291,7 @@ def positions(eid):
             for i in range(1, count + 1):
                 key = pid if i == 1 else f"{pid}-{i}"
                 put_record(seats, dict(value, id=key), action == "add")
+        state.pop("last_run", None)
         save_event(eid, state, rev, "Perubahan kebutuhan petugas")
         flash("Kebutuhan petugas tersimpan.")
         return redirect(url_for("roster.positions", eid=eid))
@@ -336,9 +358,11 @@ def import_legacy(eid):
             duplicates = state[table].keys() & preview[table].keys()
             if duplicates:
                 raise ValueError(f"ID sudah ada di acara ini: {', '.join(sorted(duplicates)[:8])}.")
+        state["volunteers"].update(preview["volunteers"])
+        state["positions"].update(preview["positions"])
+        state.pop("last_run", None)
+        validate_state(state)
         if action == "apply":
-            state["volunteers"].update(preview["volunteers"])
-            state["positions"].update(preview["positions"])
             save_event(eid, state, rev, "Impor CSV v1")
             flash("Data CSV berhasil ditambahkan ke acara.")
             return redirect(url_for("roster.volunteers", eid=eid))

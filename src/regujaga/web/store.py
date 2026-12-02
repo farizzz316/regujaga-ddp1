@@ -354,6 +354,15 @@ def drafts(eid):
                                                WHERE event_id=? ORDER BY id DESC""", (eid,))]
 
 
+def get_draft(eid, did):
+    with connection() as db:
+        row = db.execute("""SELECT base_rev,reason,payload FROM schedule_drafts
+                            WHERE event_id=? AND id=?""", (eid, did)).fetchone()
+        if row is None:
+            raise LookupError("Draf tidak ditemukan.")
+        return dict(id=did, rev=row["base_rev"], reason=row["reason"], **json.loads(row["payload"]))
+
+
 def process_draft(eid, did, rev, approve):
     with connection(write=True) as db:
         state, actual = _load(db, eid)

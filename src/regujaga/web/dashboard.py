@@ -2,6 +2,7 @@
 import csv
 import io
 from collections import Counter, defaultdict
+from datetime import datetime, timedelta, timezone
 from statistics import mean, pstdev
 
 from flask import Blueprint, Response, abort, render_template, request
@@ -82,8 +83,13 @@ def summarize(state):
 @bp.get("/e/<int:eid>/")
 def overview(eid):
     state, rev = get_event(eid)
+    activity = history(eid)[:5]
+    wib = timezone(timedelta(hours=7))
+    for row in activity:
+        instant = datetime.fromisoformat(row["created"].replace("Z", "+00:00"))
+        row["local_time"] = instant.astimezone(wib).strftime("%d/%m/%Y %H.%M WIB")
     return render_template("dashboard.html", eid=eid, state=state, rev=rev,
-                           title="Pusat operasi", m=summarize(state), activity=history(eid)[:5])
+                           title="Pusat operasi", m=summarize(state), activity=activity)
 
 
 def schedule_rows(state):

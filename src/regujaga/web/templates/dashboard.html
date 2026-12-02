@@ -38,7 +38,7 @@
 <p class="muted">Rata-rata {{m.avg_load if m.avg_load is not none else '—'}} tugas · Maksimum {{m.max_load}} tugas</p>
 </section>
 <section class="panel"><div class="panel-head"><h2>Aktivitas terbaru</h2><a href="{{path}}history" aria-label="Buka riwayat jadwal">{{icon('arrow',17)}}</a></div><ol class="activity">
-{% for item in activity %}<li><span class="activity-point"></span><div><b>{{item.reason}}</b><small>{{item.created}} · Revisi {{item.rev}}</small></div></li>{% else %}<li>Belum ada riwayat perubahan.</li>{% endfor %}</ol></section>
+{% for item in activity %}<li><span class="activity-point"></span><div><b>{{item.reason}}</b><small><time datetime="{{item.created}}">{{item.local_time}}</time> · Revisi {{item.rev}}</small></div></li>{% else %}<li>Belum ada riwayat perubahan.</li>{% endfor %}</ol></section>
 </div>
 <div class="dash-grid lower"><section class="panel"><div class="panel-head"><h2>Perbandingan algoritma</h2><a href="{{path}}lab">Buka lab {{icon('arrow',14)}}</a></div>
 {% if state.get('benchmarks') %}<small class="muted">Dataset revisi {{state.get('benchmark_rev','—')}}</small><div class="table-wrap"><table><thead><tr><th>Metode</th><th>Terisi</th><th>Kritis terisi</th><th>Detik</th></tr></thead><tbody>{% for b in state.benchmarks %}<tr><td>{{b.method}}</td><td>{{b.coverage}}</td><td>{{b.critical}}</td><td>{{'%.4f'|format(b.elapsed)}}</td></tr>{% endfor %}</tbody></table></div>{% else %}<p class="empty">Jalankan perbandingan di Lab optimasi untuk melihat hasil pengukuran acara ini.</p>{% endif %}</section>

@@ -12,6 +12,7 @@
   <p>{{ 'Memprioritaskan penugasan lama sesudah target cakupan terpenuhi.' if key == 'minimal' else 'Menilai ulang seluruh kursi bebas untuk mengoptimalkan cakupan dan pemerataan.' }}</p>
   <div class="table-wrap"><table><thead><tr><th>Kursi</th><th>Sebelum</th><th>Sesudah</th></tr></thead><tbody>
   {% for pid in plan.changed %}<tr><td>{{ altered.positions[pid].name }} · {{ pid }}</td><td>{{ state.assignments.get(pid, 'Kosong') }}</td><td>{{ plan.assignment.get(pid, 'Kosong') }}</td></tr>{% else %}<tr><td colspan="3">Penugasan sama.</td></tr>{% endfor %}</tbody></table></div>
+  {% if plan.remaining %}<p>Kursi terdampak yang masih kosong, termasuk kekosongan baru: {{ plan.remaining|join(', ') }}.</p>{% endif %}
   {% if plan.delta_workload %}<p>Perubahan durasi: {% for vid, delta in plan.delta_workload|dictsort %}{{ vid }} {{ '%+d'|format(delta) }} mnt{{ ', ' if not loop.last }}{% endfor %}.</p>{% endif %}
   </details>{% endfor %}
   {% for pid, rows in preview.recommendations.items() %}<details><summary>Kandidat pengganti · {{ altered.positions[pid].name }} ({{ pid }})</summary>

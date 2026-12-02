@@ -25,7 +25,9 @@
 <p>{{ profile.skills|roster_skills }} · Tersedia {{ profile.availability|roster_ranges or '—' }}</p>
 <p>{{ shifts|length }} dari {{ profile.max_tasks }} tugas · {{ shifts|sum(attribute='end') - shifts|sum(attribute='start') }} dari {{ profile.max_minutes }} menit</p>
 {% for shift in shifts %}<p>{{ shift.name }} · {{ shift.start|roster_clock }}–{{ shift.end|roster_clock }} · {{ shift.location }}</p>{% endfor %}
-{% if profile.notes %}<p>{{ profile.notes }}</p>{% endif %}</section>
+{% if profile.notes %}<p>{{ profile.notes }}</p>{% endif %}
+<details><summary>Riwayat perubahan penugasan</summary>
+{% for rev,at,added,removed in changes %}<p>Revisi {{ rev }} · {{ at }} UTC{% if added %} · Masuk: {{ added|join(', ') }}{% endif %}{% if removed %} · Dilepas: {{ removed|join(', ') }}{% endif %}</p>{% else %}<p>Belum pernah ditugaskan.</p>{% endfor %}</details></section>
 {% endif %}
 <datalist id="division_names">{% for d in divisions %}<option value="{{ d }}">{% endfor %}</datalist>
 <section class="panel"><form method="get" class="toolbar">
