@@ -179,7 +179,7 @@ def compare(original, state, affected, result):
                 critical=sum(state["positions"][p]["priority"] == "Critical" for p in new),
                 changed=changed, people=people, peak=max(after.values(), default=0),
                 delta_workload=work_delta, recovered=[pid for pid in affected if pid in new],
-                remaining=[pid for pid in affected if pid not in new], elapsed=result["elapsed"],
+                remaining=sorted((set(affected) | old.keys()) - new.keys()), elapsed=result["elapsed"],
                 optimal=result["optimal"], status=result["status"])
 
 
@@ -214,7 +214,7 @@ def record_recovery(original, data, assignment, mode, expected):
     record = dict(id=next_id({i["id"] for i in state["incidents"]}, "I"),
                   type=data["type"], description=description, at=stamp,
                   status="open" if comparison["remaining"] else "resolved", mode=mode,
-                  affected=affected, released=released, **{k: comparison[k] for k in
+                  affected=sorted(set(affected) | set(comparison["remaining"])), released=released, **{k: comparison[k] for k in
                   ("changed", "people", "delta_workload", "recovered", "remaining")})
     record["before"] = {pid: original["assignments"].get(pid) for pid in record["changed"]}
     record["after"] = {pid: assignment.get(pid) for pid in record["changed"]}
@@ -226,6 +226,7 @@ def record_recovery(original, data, assignment, mode, expected):
                                             status=state["volunteers"][data["vid"]]["status"],
                                             check_in=None, check_out=None, minutes=0, at=stamp))
     state["assignments"] = assignment
+    state.pop("last_run", None)
     return state
 
 

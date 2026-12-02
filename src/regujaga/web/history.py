@@ -39,9 +39,14 @@ def timeline(eid):
     after = store.version(eid, latest)
     delta = store.assignment_diff(before["assignments"], after["assignments"])
     locks = store.assignment_diff(before["locks"], after["locks"])
+    did = request.args.get("draft", type=int)
+    pending = store.get_draft(eid, did) if did is not None else None
+    pending_delta = store.assignment_diff(state["assignments"], pending["assignments"]) if pending else []
+    pending_locks = store.assignment_diff(state["locks"], pending["locks"]) if pending else []
     return render_template("history.html", title="Riwayat jadwal", eid=eid, state=state, rev=rev,
                            entries=store.history(eid), drafts=store.drafts(eid), past=past, latest=latest,
-                           delta=delta, locks=locks, before=before, after=after)
+                           delta=delta, locks=locks, before=before, after=after,
+                           pending=pending, pending_delta=pending_delta, pending_locks=pending_locks)
 
 
 def _unique_pairs(pairs):

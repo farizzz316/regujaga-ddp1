@@ -49,6 +49,16 @@ class OperationsTest(unittest.TestCase):
         self.assertEqual(applied["attendance"][0]["status"], "cancelled")
         self.assertEqual(src, before)
 
+    def test_new_vacancy_created_by_replacement_keeps_incident_open(self):
+        src = event()
+        src["locks"] = {}
+        # B menggantikan A pada P1; P2 yang ditinggalkan turut memerlukan tindak lanjut.
+        state = record_recovery(src, {"type":"cancel","vid":"A"}, {"P1":"B"}, "global", 1)
+        rec = state["incidents"][0]
+        self.assertEqual(rec["remaining"], ["P2"])
+        self.assertEqual(rec["affected"], ["P1","P2"])
+        self.assertEqual(rec["status"], "open")
+
     def test_closing_open_incident_requires_coverage(self):
         src = event()
         src["incidents"].append(dict(id="I0",status="open",affected=["P1","P2"],remaining=["P1"]))

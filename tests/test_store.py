@@ -82,12 +82,17 @@ class StoreTest(unittest.TestCase):
 
     def test_drafts_are_isolated_and_check_revisions(self):
         proposal = self.state["assignments"].copy()
-        proposal.pop(next(iter(proposal)))
+        removed = next(iter(proposal))
+        proposal.pop(removed)
         did = store.create_draft(self.eid, proposal, {}, 1, "Alternatif")
         self.assertEqual(store.get_event(self.eid)[0]["assignments"], self.state["assignments"])
         with self.assertRaises(LookupError):
             store.process_draft(self.other, did, 1, True)
-        store.process_draft(self.eid, did, 1, True)
+        preview = self.client.get(f"/e/{self.eid}/history?draft={did}")
+        self.assertIn(b"Setujui draf ini", preview.data)
+        self.assertIn(removed.encode(), preview.data)
+        self.assertEqual(self.client.get(f"/e/{self.other}/history?draft={did}").status_code, 404)
+        self.client.post(f"/e/{self.eid}/history", data=dict(action="approve", draft_id=did, rev=1))
         self.assertEqual(store.get_event(self.eid)[0]["assignments"], proposal)
         did = store.create_draft(self.eid, proposal, {}, 2, "Simpan")
         store.restore_schedule(self.eid, 1, 2)
