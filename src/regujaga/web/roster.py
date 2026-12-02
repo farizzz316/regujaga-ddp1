@@ -10,10 +10,10 @@ from itsdangerous import BadSignature, URLSafeTimedSerializer
 
 from ..csv_io import load_project
 from ..datasets import SCENARIOS, demo_state
-from .store import connection, create_event, empty_state, get_event, list_events, save_event, validate_state
+from . import format_clock as display_time
+from .store import EVENT_STATUSES, connection, create_event, empty_state, get_event, list_events, save_event, validate_state
 
 bp = Blueprint("roster", __name__)
-EVENT_STATUS = ("Draft", "Ready", "Ongoing", "Completed", "Archived")
 VOL_STATUS = {"active": "Tersedia", "present": "Hadir", "late": "Terlambat",
               "absent": "Tidak hadir", "cancelled": "Batal"}
 PRIORITIES = ("Normal", "High", "Critical")
@@ -58,9 +58,7 @@ def timespan(start, end):
     return pair
 
 
-@bp.app_template_filter("roster_clock")
-def display_time(value):
-    return f"{value//60:02}:{value%60:02}"
+bp.add_app_template_filter(display_time, "roster_clock")
 
 
 @bp.app_template_filter("roster_ranges")
@@ -156,7 +154,7 @@ def settings(eid):
             if new_date:
                 date.fromisoformat(new_date)
             opens, closes = timespan(field("opens"), field("closes"))
-            status = choice(field("status"), EVENT_STATUS[:-1], "Status acara")
+            status = choice(field("status"), EVENT_STATUSES[:-1], "Status acara")
             state.update(name=field("name"), date=new_date, location=field("location", False),
                          description=field("description", False), status=status,
                          divisions=items(field("divisions", False)), categories=items(field("categories", False)),
@@ -168,7 +166,7 @@ def settings(eid):
         flash("Pengaturan acara tersimpan.")
         return redirect(url_for("roster.settings", eid=eid))
     return render_template("roster_settings.html", state=state, rev=rev, eid=eid,
-                           statuses=EVENT_STATUS[:-1], title="Pengaturan acara")
+                           statuses=EVENT_STATUSES[:-1], title="Pengaturan acara")
 
 
 def existing(records, record_id):

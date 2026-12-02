@@ -8,6 +8,20 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 
+class BenchmarkCliTest(unittest.TestCase):
+    def test_invalid_limits_fail_before_measurement(self):
+        for option, value in (("--stress", "0"), ("--stress", "501"), ("--nodes", "-1"),
+                              ("--seconds", "-1"), ("--seconds", "nan"), ("--seconds", "inf")):
+            with self.subTest(option=option, value=value):
+                result = subprocess.run(
+                    [sys.executable, str(ROOT / "scripts" / "benchmark_v2.py"), option, value],
+                    capture_output=True, text=True, timeout=10,
+                )
+                self.assertEqual(result.returncode, 2)
+                self.assertIn(option, result.stderr)
+                self.assertEqual(result.stdout, "")
+
+
 class DemoCliTest(unittest.TestCase):
     def test_initial_scenario(self):
         r = subprocess.run([sys.executable, str(ROOT / "demo.py")], cwd=ROOT,

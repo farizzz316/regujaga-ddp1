@@ -7,6 +7,7 @@ from uuid import uuid4
 from flask import (Blueprint, abort, current_app, flash, make_response, redirect,
                    render_template, request, url_for)
 
+from . import format_clock as clock
 from ..engine import covers, objective, reasons, solve, validate
 from . import store
 
@@ -23,10 +24,6 @@ STATUS = {"optimal": "Optimal terbukti", "heuristic": "Heuristik",
 # sementara dipisahkan per aplikasi; jadwal yang disahkan tersimpan di SQLite.
 _pool = ThreadPoolExecutor(max_workers=2, thread_name_prefix="regujaga")
 _jobs_lock = Lock()
-
-
-def clock(minute):
-    return f"{minute // 60:02d}:{minute % 60:02d}"
 
 
 def _page(template, eid, state, rev, title, **kwargs):
