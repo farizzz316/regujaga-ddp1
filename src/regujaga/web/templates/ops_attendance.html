@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% macro operation(pid,vid,action,label) %}<form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="rev" value="{{ rev }}"><input type="hidden" name="pid" value="{{pid}}"><input type="hidden" name="vid" value="{{vid}}"><button class="btn" name="action" value="{{action}}">{{label}}</button></form>{% endmacro %}
+{% block content %}
+<div class="page-head"><div><h1>Kehadiran relawan</h1><p>Catat kedatangan dan kepulangan setiap petugas menggunakan waktu WIB.</p></div></div>
+{% if missing %}<div class="notice warning" role="status">Shift sedang berjalan dan belum ada check-in: {{ missing|join(', ') }}.</div>{% endif %}
+<section class="panel"><h2>Petugas per shift</h2>
+{% if state.assignments %}<div class="table-wrap"><table><thead><tr><th>Posisi</th><th>Waktu WIB</th><th>Petugas</th><th>Status</th><th>Tindakan</th></tr></thead><tbody>
+{% for pid,vid in state.assignments|dictsort %}{% set p=state.positions[pid] %}{% set r=latest.get((pid,vid),{}) %}
+<tr><th>{{p.name}} · {{pid}}</th><td>{{ p.start|clock }}–{{ p.end|clock }}</td><td>{{state.volunteers[vid].name}} · {{ vid }}</td>
+<td>{{ 'Selesai' if r.get('check_out') else ('Terlambat' if r.get('status') == 'late' else 'Hadir') if r.get('check_in') else 'Belum hadir' }}</td>
+<td><div class="actions">
+{% if not r.get('check_in') %}{{ operation(pid,vid,'present','Check-in') }}{{ operation(pid,vid,'late','Hadir terlambat') }}<a href="{{url_for('operations.incidents',eid=eid,type='absent',vid=vid)}}">Laporkan tidak hadir</a><a href="{{url_for('operations.incidents',eid=eid,type='cancel',vid=vid)}}">Izin atau batal</a>
+{% elif not r.check_out %}{{ operation(pid,vid,'out','Check-out') }}{% else %}{{r.minutes}} menit{% endif %}</div></td></tr>
+{% endfor %}</tbody></table></div>{% else %}<p class="empty">Belum ada petugas terjadwal. <a href="{{ '/e/' ~ eid ~ '/board' }}">Buka papan jadwal</a></p>{% endif %}
+</section>
+<section class="panel"><h2>Riwayat kehadiran</h2>
+{% if state.attendance %}<div class="table-wrap"><table><thead><tr><th>Posisi</th><th>Relawan</th><th>Keterangan</th><th>Masuk</th><th>Keluar</th><th>Durasi</th></tr></thead><tbody>{% for r in state.attendance|reverse %}<tr><td>{{r.pid}}</td><td>{{r.vid}}</td><td>{{ {'present':'Hadir','late':'Terlambat','absent':'Tidak hadir','cancelled':'Batal'}.get(r.status,r.status) }}</td><td>{{ (r.check_in or '')[:16]|replace('T',' ') or '—' }}</td><td>{{ (r.check_out or '')[:16]|replace('T',' ') or '—' }}</td><td>{% if r.check_out %}{{r.minutes}} menit{% elif r.check_in and state.assignments.get(r.pid) != r.vid %}{{ operation(r.pid,r.vid,'out','Check-out') }}{% else %}—{% endif %}</td></tr>{% endfor %}</tbody></table></div>{% else %}<p class="empty">Belum ada catatan kehadiran.</p>{% endif %}</section>
+{% endblock %}

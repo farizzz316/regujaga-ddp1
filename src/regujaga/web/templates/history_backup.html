@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block content %}
+<header class="page-head"><div><h1>Cadangan data</h1><p>Simpan data operasional satu acara sebagai berkas JSON.</p></div>
+<a class="btn primary" href="?download=1">Unduh cadangan revisi {{rev}}</a></header>
+<section class="panel"><h2>Pulihkan data acara</h2>
+<p>Pilih cadangan JSON ReguJaga untuk memeriksa isinya sebelum mengganti data aktif. Riwayat sebelumnya tetap tersedia.</p>
+<form method="post" enctype="multipart/form-data"><input type="hidden" name="csrf_token" value="{{csrf_token()}}"><input type="hidden" name="rev" value="{{rev}}"><input type="hidden" name="action" value="preview">
+<label>Berkas cadangan <input type="file" name="backup" accept=".json,application/json" required></label>
+<button>Periksa berkas</button></form></section>
+{% if preview is not none %}<section class="panel"><h2>Pratinjau pemulihan</h2>
+<div class="table-wrap"><table><thead><tr><th>Data</th><th>Saat ini</th><th>Setelah pemulihan</th></tr></thead><tbody>
+<tr><td>Nama acara</td><td>{{state.name}}</td><td>{{preview.name}}</td></tr>
+{% for label,key in [('Relawan','volunteers'),('Posisi','positions'),('Terisi','assignments'),('Kunci','locks'),('Insiden','incidents'),('Catatan kehadiran','attendance')] %}
+<tr><td>{{label}}</td><td>{{state[key]|length}}</td><td>{{preview[key]|length}}</td></tr>{% endfor %}
+</tbody></table></div>
+<form method="post" data-confirm="Gunakan isi cadangan sebagai data aktif acara ini?"><input type="hidden" name="csrf_token" value="{{csrf_token()}}"><input type="hidden" name="rev" value="{{rev}}"><input type="hidden" name="action" value="restore"><input type="hidden" name="token" value="{{token}}">
+<button class="btn primary">Gunakan cadangan ini</button></form></section>{% endif %}
+{% endblock %}

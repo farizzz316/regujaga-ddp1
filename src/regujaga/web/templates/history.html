@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% macro controls(action) %}
+<input type="hidden" name="rev" value="{{rev}}">
+<input type="hidden" name="csrf_token" value="{{csrf_token()}}">
+<input type="hidden" name="action" value="{{action}}">
+{% endmacro %}
+{% macro revisions(selected) %}{% for v in entries %}
+<option value="{{v.rev}}" {% if selected==v.rev %}selected{% endif %}>Revisi {{v.rev}} · {{v.reason}}</option>
+{% endfor %}{% endmacro %}
+{% block content %}
+<header class="page-head"><div><h1>Riwayat jadwal</h1><p>Revisi {{rev}} aktif. Setiap perubahan tersimpan bersama waktu dan alasannya.</p></div></header>
+<section class="panel">
+<h2>Bandingkan revisi</h2>
+<form method="get" class="toolbar"><label>Dari <select name="from">{{revisions(past)}}</select></label>
+<label>Ke <select name="to">{{revisions(latest)}}</select></label><button type="submit">Bandingkan</button></form>
+{% for heading,changes in [('Penugasan',delta),('Kunci penugasan',locks)] %}
+<h3>{{heading}}</h3>
+{% if changes %}<div class="table-wrap"><table><thead><tr><th>Posisi</th><th>Revisi {{past}}</th><th>Revisi {{latest}}</th></tr></thead><tbody>
+{% for pid,v0,v1 in changes %}<tr><td>{{pid}}</td>
+<td>{{before.volunteers.get(v0,{}).get('name',v0 or '—')}}{% if v0 %} ({{v0}}){% endif %}</td>
+<td>{{after.volunteers.get(v1,{}).get('name',v1 or '—')}}{% if v1 %} ({{v1}}){% endif %}</td></tr>{% endfor %}
+</tbody></table></div>{% else %}<p>{{heading}} sama pada kedua revisi.</p>{% endif %}
+{% endfor %}
+<form method="post">{{controls('draft')}}<input type="hidden" name="source" value="{{latest}}">
+<button type="submit">Simpan jadwal revisi {{latest}} sebagai draf</button></form>
+{% if latest != rev %}<form method="post" data-confirm="Pulihkan jadwal ini menjadi revisi aktif?">{{controls('restore')}}<input type="hidden" name="source" value="{{latest}}">
+<button type="submit">Pulihkan jadwal revisi {{latest}}</button></form>{% endif %}
+<p class="muted">Pemulihan memeriksa penugasan terhadap kehadiran, aturan dan kunci yang berlaku sekarang.</p></section>
+<section class="panel"><h2>Draf menunggu persetujuan</h2>
+{% if drafts %}<div class="table-wrap"><table><thead><tr><th>Draf</th><th>Revisi dasar</th><th>Tindakan</th></tr></thead><tbody>
+{% for d in drafts %}<tr><td>{{d.reason}}</td><td>{{d.base_rev}}</td><td>
+<a href="?draft={{d.id}}#usulan">Periksa draf</a>{% if d.base_rev != rev %} · Revisi dasar sudah berubah{% endif %}
+<form method="post" data-confirm="Hapus draf ini?">{{controls('discard')}}<input type="hidden" name="draft_id" value="{{d.id}}"><button>Hapus draf</button></form>
+</td></tr>{% endfor %}</tbody></table></div>{% else %}<p>Belum ada draf.</p>{% endif %}</section>
+{% if pending %}<section class="panel" id="usulan"><h2>Usulan draf {{pending.id}}</h2>
+<p>{{pending.reason}} · Dibuat dari revisi {{pending.rev}}. Perbandingan dengan jadwal aktif revisi {{rev}}.</p>
+{% for label,changes in [('Penugasan',pending_delta),('Kunci',pending_locks)] %}
+<h3>{{label}}</h3>
+{% if changes %}<div class="table-wrap"><table><thead><tr><th>Posisi</th><th>Saat ini</th><th>Usulan</th></tr></thead><tbody>
+{% for pid,old,new in changes %}<tr><td>{{pid}}</td><td>{{state.volunteers.get(old,{}).get('name',old or '—')}}{% if old %} ({{old}}){% endif %}</td><td>{{state.volunteers.get(new,{}).get('name',new or '—')}}{% if new %} ({{new}}){% endif %}</td></tr>{% endfor %}
+</tbody></table></div>{% else %}<p>{{label}} sama dengan jadwal aktif.</p>{% endif %}{% endfor %}
+{% if pending.rev == rev %}<form method="post">{{controls('approve')}}<input type="hidden" name="draft_id" value="{{pending.id}}"><button class="btn primary">Setujui draf ini</button></form>{% else %}<p>Draf sudah kedaluwarsa. Hitung kembali usulan dari revisi aktif.</p>{% endif %}</section>{% endif %}
+<section class="panel"><h2>Jejak perubahan</h2><div class="table-wrap"><table><thead><tr><th>Revisi</th><th>Alasan</th><th>Waktu UTC</th><th>Status</th></tr></thead>
+<tbody>{% for entry in entries %}<tr><td><a href="?from={{[1,entry.rev - 1]|max}}&amp;to={{entry.rev}}">{{entry.rev}}</a></td><td>{{entry.reason}}</td><td>{{entry.created}}</td><td>{{'Aktif' if entry.rev == rev else 'Arsip'}}</td></tr>{% endfor %}</tbody></table></div></section>
+{% endblock %}

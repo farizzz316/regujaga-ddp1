@@ -1,0 +1,292 @@
+"""Papan penempatan, diagnosis lokal, dan eksperimen pada satu snapshot acara."""
+from collections import Counter, defaultdict
+from concurrent.futures import ThreadPoolExecutor
+from threading import Lock
+from uuid import uuid4
+
+from flask import (Blueprint, abort, current_app, flash, make_response, redirect,
+                   render_template, request, url_for)
+
+from ..engine import covers, objective, reasons, solve, validate
+from . import store
+
+
+bp = Blueprint("board", __name__)
+METHODS = {"greedy": "Greedy", "improved": "Improved Greedy",
+           "backtracking": "Backtracking", "optimized": "Backtracking + MRV/LCV",
+           "local": "Hill climbing"}
+VIEWS = {"table": "Tabel", "calendar": "Kalender", "timeline": "Linimasa",
+         "person": "Per relawan", "division": "Per divisi", "location": "Per lokasi"}
+STATUS = {"optimal": "Optimal terbukti", "heuristic": "Heuristik",
+          "node_limit": "Batas node tercapai", "time_limit": "Batas waktu tercapai"}
+# Maksimum dua pencarian berat untuk seluruh proses lokal. Riwayat pekerjaan
+# sementara dipisahkan per aplikasi; jadwal yang disahkan tersimpan di SQLite.
+_pool = ThreadPoolExecutor(max_workers=2, thread_name_prefix="regujaga")
+_jobs_lock = Lock()
+
+
+def clock(minute):
+    return f"{minute // 60:02d}:{minute % 60:02d}"
+
+
+def _page(template, eid, state, rev, title, **kwargs):
+    return render_template(template, eid=eid, state=state, rev=rev, title=title,
+                           clock=clock, methods=METHODS, statuses=STATUS, **kwargs)
+
+
+def _revision(rev):
+    if request.form.get("rev", type=int) != rev:
+        raise ValueError("Data acara telah berubah. Muat ulang sebelum melanjutkan.")
+
+
+def _limits():
+    try:
+        nodes = int(request.form.get("nodes", 10000))
+        seconds = float(request.form.get("seconds", 1))
+    except ValueError as exc:
+        raise ValueError("Anggaran pencarian harus berupa angka.") from exc
+    if not (0 <= nodes <= 100000 and 0 <= seconds <= 5):
+        raise ValueError("Gunakan batas 0–100.000 node dan 0–5 detik per metode.")
+    return nodes, seconds
+
+
+def _run(app, eid, state, rev, kind, method, nodes, seconds):
+    with app.app_context():
+        if kind in ("schedule", "draft"):
+            result = solve(state, method=method, max_nodes=nodes, time_limit=seconds)
+            errors = validate(state, result["assignment"])
+            if errors:
+                raise ValueError("Hasil gagal diverifikasi: " + "; ".join(errors))
+            if kind == "draft":
+                return store.create_draft(eid, result["assignment"], state["locks"], rev,
+                                          f"Usulan dari {METHODS[method]}")
+            state["assignments"] = result["assignment"]
+            state["last_run"] = result
+            reason = f"Susun jadwal dengan {METHODS[method]}"
+        else:
+            comparison = []
+            for key in METHODS:
+                result = solve(state, method=key, max_nodes=nodes, time_limit=seconds)
+                counts = Counter(result["assignment"].values())
+                row = {k: v for k, v in result.items() if k != "assignment"}
+                row["distribution"] = {vid: counts[vid] for vid in state["volunteers"]}
+                row["violations"] = len(validate(state, result["assignment"]))
+                comparison.append(row)
+            state["benchmarks"] = comparison
+            state["benchmark_rev"] = rev
+            state["benchmark_total"] = len(state["positions"])
+            state["benchmark_limits"] = [nodes, seconds]
+            reason = "Bandingkan lima algoritma pada snapshot acara"
+        # Compare-and-swap di transaksi write; pekerjaan lama selalu ditolak.
+        return store.save_event(eid, state, rev, reason)
+
+
+def _submit(eid, kind):
+    state, rev = store.get_event(eid)
+    destination = "board.lab" if kind == "lab" else "board.schedule"
+    try:
+        _revision(rev)
+        nodes, seconds = _limits()
+        if kind == "schedule":
+            save = request.form.get("save", "active")
+            if save not in ("active", "draft"):
+                raise ValueError("Tujuan penyimpanan tidak dikenal.")
+            if save == "draft":
+                kind = "draft"
+        method = request.form.get("method", "optimized")
+        if method not in METHODS:
+            raise ValueError("Metode penjadwalan tidak dikenal.")
+        app = current_app._get_current_object()
+        with _jobs_lock:
+            jobs = app.extensions.setdefault("regujaga_jobs", {})
+            active = [entry for entry in jobs.values() if not entry[2].done()]
+            if any(entry[0] == eid for entry in active):
+                raise ValueError("Ada perhitungan yang sedang berjalan pada acara ini.")
+            if len(active) >= 2:
+                raise ValueError("Kedua pekerja sedang menghitung. Coba lagi setelah satu selesai.")
+            # Batasi memori dan pertahankan hasil selesai paling baru.
+            if len(jobs) >= 64:
+                oldest = next(k for k, entry in jobs.items() if entry[2].done())
+                del jobs[oldest]
+            token = uuid4().hex
+            future = _pool.submit(_run, app, eid, state, rev, kind, method, nodes, seconds)
+            jobs[token] = (eid, kind, future)
+        return redirect(url_for("board.job", eid=eid, token=token), code=303)
+    except ValueError as exc:
+        flash(str(exc), "error")
+        return redirect(url_for(destination, eid=eid), code=303)
+
+
+@bp.post("/e/<int:eid>/board/optimize")
+def optimize(eid):
+    return _submit(eid, "schedule")
+
+
+@bp.post("/e/<int:eid>/lab/run")
+def experiment(eid):
+    return _submit(eid, "lab")
+
+
+@bp.get("/e/<int:eid>/jobs/<token>")
+def job(eid, token):
+    state, rev = store.get_event(eid)
+    with _jobs_lock:
+        entry = current_app.extensions.get("regujaga_jobs", {}).get(token)
+    if not entry or entry[0] != eid:
+        abort(404)
+    _, kind, future = entry
+    destination = "board.lab" if kind == "lab" else "board.schedule"
+    if future.done():
+        try:
+            saved = future.result()
+            if kind == "draft":
+                flash(f"Draf {saved} tersedia untuk ditinjau pada riwayat jadwal.", "success")
+                return redirect(f"/e/{eid}/history")
+            flash(f"Perhitungan selesai dan tersimpan pada revisi {saved}.", "success")
+        except (ValueError, LookupError) as exc:
+            flash(f"Hasil tidak diterapkan. {exc}", "error")
+        except Exception:
+            current_app.logger.exception("Pekerjaan ReguJaga gagal, acara %s", eid)
+            flash("Perhitungan gagal. Periksa log aplikasi.", "error")
+        return redirect(url_for(destination, eid=eid))
+    response = make_response(_page("board_job.html", eid, state, rev, "Perhitungan berlangsung"))
+    response.headers["Refresh"] = "1"
+    response.headers["Cache-Control"] = "no-store"
+    return response
+
+
+@bp.get("/e/<int:eid>/board")
+def schedule(eid):
+    state, rev = store.get_event(eid)
+    view = request.args.get("view", "table")
+    if view not in VIEWS:
+        abort(400)
+    query = request.args.get("q", "").strip().casefold()
+    status = request.args.get("status", "")
+    rows = []
+    groups = defaultdict(list)
+    for p in sorted(state["positions"].values(), key=lambda p: (p["start"], p["id"])):
+        pid = p["id"]
+        vid = state["assignments"].get(pid)
+        name = state["volunteers"].get(vid, {}).get("name", "Belum terisi")
+        locked = pid in state["locks"]
+        if ((status == "vacant" and vid) or (status == "filled" and not vid)
+                or (status == "locked" and not locked)):
+            continue
+        fields = (pid, p["name"], p["division"], p["location"], vid or "", name, p["priority"])
+        if query and not any(query in field.casefold() for field in fields):
+            continue
+        row = dict(p, volunteer=name, vid=vid, locked=locked)
+        rows.append(row)
+        key = {"person": f"{name} ({vid})" if vid else name, "division": p["division"],
+               "location": p["location"], "calendar": clock(p["start"] // 60 * 60)}.get(view)
+        groups[key].append(row)
+    start = min((r["start"] for r in rows), default=0)
+    end = max((r["end"] for r in rows), default=1440)
+    return _page("board.html", eid, state, rev, "Papan jadwal", rows=rows, seat_groups=groups,
+                 view=view, views=VIEWS, query=request.args.get("q", ""), status=status,
+                 start=start, end=end)
+
+
+@bp.route("/e/<int:eid>/board/seat", methods=["GET", "POST"])
+def seat(eid):
+    state, rev = store.get_event(eid)
+    pid = request.values.get("pid", "")
+    if pid not in state["positions"]:
+        abort(404)
+    assignment = state["assignments"]
+    locks = state["locks"]
+    current = assignment.get(pid)
+    if request.method == "POST":
+        try:
+            _revision(rev)
+            action = request.form.get("action", "")
+            if action == "unlock" and pid in locks:
+                del locks[pid]
+            elif action == "lock" and current and pid not in locks:
+                locks[pid] = current
+            elif action == "assign" and pid not in locks:
+                vid = request.form.get("vid", "")
+                if vid:
+                    if vid not in state["volunteers"]:
+                        raise ValueError("Relawan tidak dikenal.")
+                    errors = reasons(state, pid, vid, assignment)
+                    if errors:
+                        raise ValueError("; ".join(errors))
+                    assignment[pid] = vid
+                else:
+                    assignment.pop(pid, None)
+            else:
+                raise ValueError("Tindakan tidak tersedia. Periksa kunci dan penugasan.")
+            errors = validate(state, assignment)
+            if errors:
+                raise ValueError("; ".join(errors))
+            state.pop("last_run", None)
+            store.save_event(eid, state, rev, f"Penempatan manual {pid} ({action})")
+            flash("Penempatan disimpan.", "success")
+        except ValueError as exc:
+            flash(str(exc), "error")
+        return redirect(url_for("board.seat", eid=eid, pid=pid), code=303)
+    candidates = []
+    counts = Counter()
+    for vid, v in state["volunteers"].items():
+        failures = reasons(state, pid, vid, assignment)
+        counts.update(failures)
+        candidates.append((v, failures))
+    candidates.sort(key=lambda item: (len(item[1]), item[0]["name"].casefold(), item[0]["id"]))
+    feasible = [v for v, failures in candidates if not failures]
+    impact = None
+    if current:
+        without = {key: value for key, value in assignment.items() if key != pid}
+        before = objective(state, without)
+        after = objective(state, assignment)
+        impact = dict(task_spread=after[4]-before[4], minute_spread=after[5]-before[5],
+                      preference=before[6]-after[6])
+    return _page("board_seat.html", eid, state, rev, "Detail penempatan", p=state["positions"][pid],
+                 vid=current, candidates=candidates, eligible=feasible, counts=counts, impact=impact)
+
+
+def matrix_data(state):
+    positions = list(state["positions"].values())
+    volunteers = list(state["volunteers"].values())
+    windows = sorted({(p["start"], p["end"]) for p in positions})
+    skills = sorted({k for p in positions for k in p["skills"]} |
+                    {k for v in volunteers for k in v["skills"]})
+    occupied = defaultdict(list)
+    for pid, vid in state["assignments"].items():
+        occupied[vid].append(state["positions"][pid])
+    availability = {}
+    for v in volunteers:
+        row = []
+        for start, end in windows:
+            tasks = [p["id"] for p in occupied[v["id"]] if p["start"] < end and start < p["end"]]
+            available = (v["status"] not in ("cancelled", "absent")
+                         and covers(v["availability"], start, end))
+            row.append(", ".join(tasks) if tasks else ("Tersedia" if available else "Tidak tersedia"))
+        availability[v["id"]] = row
+    domains = {p["id"]: {v["id"] for v in volunteers
+                         if not reasons(state, p["id"], v["id"], state["locks"])} for p in positions}
+    # Pada satu waktu, tiap orang hanya dapat mengisi satu kursi. Periksa
+    # kebutuhan serentak untuk tiap keterampilan, termasuk multiskill.
+    deficits = []
+    for minute in sorted({p["start"] for p in positions}):
+        active = [p for p in positions if p["start"] <= minute < p["end"]]
+        for skill in sorted({s for p in active for s in p["skills"]}):
+            seats = [p for p in active if skill in p["skills"]]
+            supply = set().union(*(domains[p["id"]] for p in seats))
+            if len(supply) < len(seats):
+                deficits.append((minute, skill, len(seats), len(supply)))
+    return dict(windows=windows, skills=skills, availability=availability, deficits=deficits,
+                scarcity=sorted(domains.items(), key=lambda item: (len(item[1]), item[0])))
+
+
+@bp.get("/e/<int:eid>/matrix")
+def matrix(eid):
+    state, rev = store.get_event(eid)
+    return _page("board_matrix.html", eid, state, rev, "Matriks kapasitas", **matrix_data(state))
+
+
+@bp.get("/e/<int:eid>/lab")
+def lab(eid):
+    state, rev = store.get_event(eid)
+    return _page("board_lab.html", eid, state, rev, "Lab optimasi", events=store.list_events())

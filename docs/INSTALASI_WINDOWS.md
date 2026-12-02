@@ -1,16 +1,25 @@
-# Menjalankan ReguJaga di Windows
+# Instalasi Windows
 
-1. Pasang Python 3.10 atau lebih baru dari [python.org](https://www.python.org/downloads/windows/). Pada installer klasik, sertakan **tcl/tk and IDLE** dan **Python Launcher**, lalu pilih **Add python.exe to PATH** jika tersedia. Buka kembali PowerShell setelah instalasi.
-2. Unduh **Code → Download ZIP** dari [repositori ReguJaga](https://github.com/farizzz316/regujaga-ddp1). Pilih **Extract All**. Buka folder yang berisi `run.py`, `tests` dan `data`. Pengguna Git bisa menjalankan `git clone https://github.com/farizzz316/regujaga-ddp1.git` lalu `cd regujaga-ddp1`.
-3. Di folder itu, klik kanan dan pilih **Open in Terminal**. Periksa interpreter dan buka jendela contoh Tk.
+1. Pasang Python 3.14 dari [python.org](https://www.python.org/downloads/windows/). Sertakan Python Launcher dan Tcl/Tk jika ingin mencoba GUI desktop lama. Buka PowerShell baru lalu jalankan `py --version`.
+2. Ambil versi 2.0 dari branch `feature/regujaga-v2` selama PR masih ditinjau. Di GitHub, pilih branch itu, **Code → Download ZIP**, lalu **Extract All**. Dengan Git, jalankan `git clone -b feature/regujaga-v2 https://github.com/farizzz316/regujaga-ddp1.git`.
+3. Di folder berisi `run_web.py`, klik dua kali **JALANKAN_REGUJAGA_V2.bat**. Instalasi awal memakai internet untuk mengunduh Flask. Tunggu hingga browser membuka alamat lokal.
+4. Pilih acara demo kecil di halaman acara. Data tetap tersimpan ketika browser ditutup. Hentikan proses dengan Ctrl+C di jendela terminal setelah selesai.
 
-   ```powershell
-   py --version
-   py -m tkinter
-   ```
+### PowerShell
 
-4. Tutup jendela contoh. Klik dua kali **JALANKAN_WINDOWS.bat** atau ketik `py run.py`. Saat aplikasi terbuka, periksa tabel awal. Bima mengisi Registrasi dan Nara mengisi Dokumentasi.
-5. Jalankan **UJI_WINDOWS.bat** atau `py -m unittest discover -s tests -v` di PowerShell. Periksa apakah bagian akhir menampilkan **OK** dan seluruh uji GUI dijalankan. Uji GUI memerlukan sesi desktop.
-6. Untuk memeriksa hasil di Excel, batalkan V02, pilih **Ekspor CSV** dan simpan dengan nama baru. Jika Excel menampilkan satu kolom, pilih **Data → From Text/CSV**, encoding UTF-8, dengan koma sebagai pemisah. P02 seharusnya berstatus KOSONG dengan kedua kolom relawan kosong.
+```powershell
+py -3.14 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe run_web.py --open
+```
 
-Jika Windows mengenali perintah `python` saja, gunakan `python` di tempat `py`. Jika modul `_tkinter` gagal dimuat, jalankan kembali pemasang Python dan tambahkan komponen Tcl/Tk. Untuk mencoba algoritma dari terminal, jalankan `py demo.py --scenario 1`. Seluruh fitur dari folder sumber memakai pustaka standar Python.
+Perintah menggunakan interpreter langsung sehingga pengaturan eksekusi skrip PowerShell tidak perlu diubah. Bila port 5000 sudah dipakai, tambahkan `--port 5050`. Jika browser tidak terbuka, kunjungi alamat yang dicetak terminal.
+
+### Verifikasi
+
+```powershell
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+.\.venv\Scripts\python.exe scripts\benchmark_v2.py
+```
+
+Untuk uji desktop lama, gunakan `py -m tkinter` lalu `py run.py`. Jika ingin memakai **UJI_WINDOWS.bat**, jalankan setelah memasang dependensi. Untuk memeriksa CSV laporan di Excel, pilih **Data → From Text/CSV**, UTF-8, pemisah koma. Dari halaman laporan, gunakan dialog cetak browser untuk menyimpan PDF.
