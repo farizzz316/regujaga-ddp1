@@ -1,0 +1,13 @@
+{% extends 'base.html' %}{% from 'roster_macros.html' import hidden with context %}
+{% block content %}<div class="page-head"><h1>Impor CSV versi 1</h1></div>
+<section class="panel"><h2>Pilih pasangan berkas</h2><form method="post" enctype="multipart/form-data" class="stack">
+{{ hidden(rev) }}<input type="hidden" name="action" value="preview">
+<div class="form-grid"><label>Relawan (volunteers.csv)<input type="file" name="volunteers" accept=".csv" required></label>
+<label>Posisi (positions.csv)<input type="file" name="positions" accept=".csv" required></label></div>
+<p class="muted">Slot diurutkan berdasarkan nama dan nomor, kemudian diberi interval 60 menit sejak jam buka acara. Tinjau pemetaannya sebelum menyimpan.</p>
+<button class="btn">Pratinjau impor</button></form></section>
+{% if preview %}<section class="panel"><h2>Pratinjau konversi</h2><p>{{ preview.volunteers|length }} relawan dan {{ preview.positions|length }} posisi akan ditambahkan.</p>
+<div class="table-wrap"><table><thead><tr><th>Slot lama</th><th>Waktu mulai</th><th>Waktu selesai</th></tr></thead><tbody>{% for slot,times in preview.mapping.items() %}<tr><td>{{ slot }}</td><td>{{ times[0]|roster_clock }}</td><td>{{ times[1]|roster_clock }}</td></tr>{% endfor %}</tbody></table></div>
+<details><summary>Periksa relawan dan posisi</summary>{% for v in preview.volunteers.values() %}<p>{{ v.id }} · {{ v.name }} · {{ v.skills|roster_skills }} · {{ v.availability|roster_ranges }}</p>{% endfor %}
+{% for p in preview.positions.values() %}<p>{{ p.id }} · {{ p.name }} · {{ p.location }} · {{ p.start|roster_clock }}–{{ p.end|roster_clock }}</p>{% endfor %}</details>
+<form method="post" class="actions">{{ hidden(rev) }}<input type="hidden" name="action" value="apply"><input type="hidden" name="token" value="{{ token }}"><button class="btn primary">Simpan hasil impor</button></form></section>{% endif %}{% endblock %}

@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head"><div><h1>Pusat insiden</h1><p>Periksa dampak gangguan dan pilih jadwal pengganti sebelum menerapkannya.</p></div></div>
+{% if preview %}
+<section class="panel stack">
+  <h2>{{ preview.description }}</h2>
+  <p>{{ preview.affected|length }} posisi terdampak. {% if preview.released %}Kunci yang perlu dilepas: {{ preview.released|join(', ') }}.{% endif %}</p>
+  <div class="table-wrap"><table><thead><tr><th>Rencana</th><th>Terisi</th><th>Kritis terisi</th><th>Dipulihkan</th><th>Perubahan</th><th>Relawan berubah</th><th>Beban puncak</th><th>Waktu</th></tr></thead>
+  <tbody>{% for key, plan in preview.plans.items() %}<tr><th>{{ 'Perubahan minimum' if key == 'minimal' else 'Penjadwalan global' }}</th><td>{{ plan.covered }}/{{ altered.positions|length }}</td><td>{{ plan.critical }}</td><td>{{ plan.recovered|length }}/{{ preview.affected|length }}</td><td>{{ plan.changed|length }}</td><td>{{ plan.people|length }}</td><td>{{ plan.peak }} mnt</td><td>{{ '%.3f'|format(plan.elapsed) }} dtk</td></tr>{% endfor %}</tbody></table></div>
+  {% for key, plan in preview.plans.items() %}
+  <details><summary>{{ 'Perubahan minimum' if key == 'minimal' else 'Penjadwalan global' }} · {{ {'optimal':'Optimal terbukti','node_limit':'Batas simpul tercapai','time_limit':'Batas waktu tercapai','heuristic':'Hasil heuristik'}.get(plan.status,plan.status) }}</summary>
+  <p>{{ 'Memprioritaskan penugasan lama sesudah target cakupan terpenuhi.' if key == 'minimal' else 'Menilai ulang seluruh kursi bebas untuk mengoptimalkan cakupan dan pemerataan.' }}</p>
+  <div class="table-wrap"><table><thead><tr><th>Kursi</th><th>Sebelum</th><th>Sesudah</th></tr></thead><tbody>
+  {% for pid in plan.changed %}<tr><td>{{ altered.positions[pid].name }} · {{ pid }}</td><td>{{ state.assignments.get(pid, 'Kosong') }}</td><td>{{ plan.assignment.get(pid, 'Kosong') }}</td></tr>{% else %}<tr><td colspan="3">Penugasan sama.</td></tr>{% endfor %}</tbody></table></div>
+  {% if plan.remaining %}<p>Kursi terdampak yang masih kosong, termasuk kekosongan baru: {{ plan.remaining|join(', ') }}.</p>{% endif %}
+  {% if plan.delta_workload %}<p>Perubahan durasi: {% for vid, delta in plan.delta_workload|dictsort %}{{ vid }} {{ '%+d'|format(delta) }} mnt{{ ', ' if not loop.last }}{% endfor %}.</p>{% endif %}
+  </details>{% endfor %}
+  {% for pid, rows in preview.recommendations.items() %}<details><summary>Kandidat pengganti · {{ altered.positions[pid].name }} ({{ pid }})</summary>
+  <p>Penilaian lokal mempertahankan penempatan lain pada rencana perubahan minimum. Kandidat dengan hambatan paling sedikit dan beban terendah muncul lebih dahulu.</p>
+  <div class="table-wrap"><table><thead><tr><th>Relawan</th><th>Beban rencana</th><th>Pemeriksaan</th></tr></thead><tbody>{% for r in rows %}<tr><td>{{ r.name }} · {{ r.vid }}</td><td>{{ r.minutes }} mnt</td><td>{{ r.blockers|join(' · ') or 'Keterampilan, waktu, kapasitas dan jarak antarshift memenuhi aturan.' }}</td></tr>{% else %}<tr><td colspan="3">Belum ada relawan.</td></tr>{% endfor %}</tbody></table></div></details>{% endfor %}
+  <form method="post" class="actions" data-confirm="Terapkan insiden dan jadwal pilihan pada acara ini?">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="rev" value="{{ rev }}"><input type="hidden" name="action" value="apply"><input type="hidden" name="proof" value="{{ proof }}">
+    <label>Rencana pemulihan <select name="mode"><option value="minimal">Perubahan minimum</option><option value="global">Penjadwalan global</option></select></label>
+    <button class="btn primary">Setujui dan terapkan</button><a href="{{ url_for('operations.incidents',eid=eid) }}">Batalkan pratinjau</a>
+  </form>
+</section>
+{% else %}
+<section class="panel">
+  <h2>Laporkan gangguan</h2>
+  <form method="post" class="stack" data-ops-form>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="rev" value="{{ rev }}">
+    <div class="form-grid">
+    <label>Jenis insiden<select name="type" data-switch>{% for value, text in types.items() %}<option value="{{ value }}" {{ 'selected' if data.type == value }}>{{ text }}</option>{% endfor %}</select></label>
+    <label data-show="cancel absent late availability">Relawan<select name="vid">{% for vid, v in state.volunteers.items() %}<option value="{{ vid }}" {{ 'selected' if data.vid == vid }}>{{ v.name }} · {{ vid }}</option>{% endfor %}</select></label>
+    <label data-show="reschedule demand">Posisi<select name="pid">{% for pid, p in state.positions.items() %}<option value="{{ pid }}" {{ 'selected' if data.pid == pid }}>{{ p.name }} · {{ pid }}</option>{% endfor %}</select></label>
+    <label data-show="late">Tersedia mulai <input type="time" name="arrival" value="{{ data.arrival or '10:00' }}"></label>
+    <label data-show="availability reschedule new">Mulai <input type="time" name="start" value="{{ data.start or '09:00' }}"></label>
+    <label data-show="availability reschedule new">Selesai <input type="time" name="end" value="{{ data.end or '11:00' }}"></label>
+    <label data-show="demand">Kursi tambahan <input type="number" name="count" min="1" max="10" value="{{ data.get('count',1) }}"></label>
+    <label data-show="new">Nama posisi <input name="name" maxlength="100" value="{{ data.name }}"></label><label data-show="new">Keterampilan wajib <input name="skill" maxlength="80" value="{{ data.skill }}"></label>
+    <label data-show="new">Divisi <input name="division" value="{{ data.division }}"></label><label data-show="new">Lokasi <input name="location" value="{{ data.location }}"></label>
+    <label data-show="new">Prioritas <select name="priority">{% for v in ('Critical','High','Normal') %}<option {{ 'selected' if data.priority == v }}>{{ v }}</option>{% endfor %}</select></label>
+    </div><div><button class="btn primary">Bandingkan rencana</button></div>
+  </form>
+</section>
+{% endif %}
+<section class="panel"><h2>Riwayat insiden</h2>
+{% if state.incidents %}<div class="table-wrap"><table><thead><tr><th>Insiden</th><th>Waktu WIB</th><th>Kursi terdampak</th><th>Masih kosong</th><th>Status</th></tr></thead><tbody>{% for r in state.incidents|reverse %}<tr><th>{{ r.description }}</th><td>{{ r.at[:16]|replace('T',' ') }}</td><td>{{ r.affected|join(', ') or '—' }}</td><td>{{ r.remaining|join(', ') or '—' }}</td><td>{% if r.status == 'open' %}Perlu tindak lanjut<form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="rev" value="{{ rev }}"><input type="hidden" name="incident_id" value="{{r.id}}"><button class="btn" name="action" value="close">Periksa dan tutup</button></form>{% else %}Tertangani{% endif %}</td></tr>{% endfor %}</tbody></table></div>{% else %}<p class="empty">Belum ada insiden yang diterapkan pada acara ini.</p>{% endif %}
+</section>
+<script defer src="{{ url_for('static',filename='ops.js') }}"></script>
+{% endblock %}

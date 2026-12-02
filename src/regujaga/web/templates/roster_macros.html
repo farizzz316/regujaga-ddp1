@@ -1,0 +1,12 @@
+{% macro hidden(rev=none) -%}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% if rev is not none %}<input type="hidden" name="rev" value="{{ rev }}">{% endif %}{%- endmacro %}
+{% macro text(name,label,value='',required=false,type='text',extra='') -%}
+<label>{{ label }}<input type="{{ type }}" name="{{ name }}" value="{{ value }}" {% if required %}required{% endif %} {{ extra|safe }}></label>
+{%- endmacro %}
+{% macro select(name,label,options,value='') -%}
+<label>{{ label }}<select name="{{ name }}">{% for key in options %}<option value="{{ key }}" {{ 'selected' if key == value }}>{{ options[key] if options is mapping else key }}</option>{% endfor %}</select></label>
+{%- endmacro %}
+{% macro delete_button(id,rev,kind) -%}
+<form method="post" class="actions" data-confirm="Hapus {{ kind }} ini?">
+{{ hidden(rev) }}<input type="hidden" name="action" value="delete"><input type="hidden" name="id" value="{{ id }}">
+<label><input type="checkbox" name="confirmed" value="yes" required> Konfirmasi hapus {{ kind }}</label>
+<button class="btn danger">Hapus</button></form>{%- endmacro %}

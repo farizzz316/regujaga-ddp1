@@ -1,0 +1,123 @@
+"""Integrasi papan operasional, batas pekerjaan dan persetujuan penempatan."""
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from threading import Event
+from unittest import TestCase, mock
+
+import _setup
+from regujaga.datasets import demo_state
+from regujaga.engine import solve
+from regujaga.web import create_app, store
+from regujaga.web.board import matrix_data
+
+
+class BoardTests(TestCase):
+    def setUp(self):
+        temp = TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.app = create_app({"DATABASE": str(Path(temp.name) / "board.sqlite3"),
+                               "TESTING": True, "CSRF_ENABLED": False})
+        self.client = self.app.test_client()
+        with self.app.app_context():
+            state = demo_state("greedy", size=5)
+            state["assignments"] = {}
+            self.eid = store.create_event(state)
+        self.base = f"/e/{self.eid}"
+
+    def snapshot(self):
+        with self.app.app_context():
+            return store.get_event(self.eid)
+
+    def edit(self, pid, action, **fields):
+        _, rev = self.snapshot()
+        return self.client.post(self.base + "/board/seat", data=dict(pid=pid, action=action, rev=rev, **fields))
+
+    def submit(self, path, **fields):
+        _, rev = self.snapshot()
+        response = self.client.post(self.base + path, data=dict(rev=rev, **fields))
+        self.assertEqual(response.status_code, 303)
+        url = response.location
+        self.assertIn("/jobs/", url)
+        future = self.app.extensions["regujaga_jobs"][url.rsplit("/", 1)[1]][2]
+        return url, future
+
+    def test_manual_assignment_lock_conflict_unlock_remove(self):
+        self.edit("P001", "assign", vid="V001")
+        self.edit("P001", "lock")
+        self.edit("P001", "assign", vid="V002")
+        self.edit("P002", "assign", vid="V001")
+        state, rev = self.snapshot()
+        self.assertEqual(state["locks"], {"P001": "V001"})
+        self.assertEqual(state["assignments"], {"P001": "V001"})
+        self.assertEqual(rev, 3)
+        page = self.client.get(self.base + "/board/seat?pid=P002").get_data(as_text=True)
+        self.assertIn("Waktu bertabrakan dengan P001", page)
+        self.edit("P001", "unlock")
+        self.edit("P001", "assign", vid="")
+        self.assertFalse(self.snapshot()[0]["assignments"])
+
+    def test_views_queries_and_explanation(self):
+        self.edit("P001", "assign", vid="V001")
+        for view in ("table", "calendar", "timeline", "person", "division", "location"):
+            with self.subTest(view=view):
+                page = self.client.get(self.base + "/board", query_string={"view": view, "q": "Nara"})
+                self.assertEqual(page.status_code, 200)
+                self.assertIn("P001", page.get_data(as_text=True))
+                self.assertNotIn("P002", page.get_data(as_text=True))
+        detail = self.client.get(self.base + "/board/seat?pid=P001").get_data(as_text=True)
+        self.assertIn("Dampak penempatan pada skor", detail)
+        self.assertEqual(self.client.get(self.base + "/board/seat?pid=XXX").status_code, 404)
+
+    def test_matrix_shortage_and_contiguous_availability(self):
+        state = demo_state("langka", 5)
+        state["volunteers"]["V001"]["availability"] = [[480, 525], [525, 570]]
+        state["assignments"] = {}
+        data = matrix_data(state)
+        self.assertIn((480, "Interpretasi", 3, 1), data["deficits"])
+        idx = data["windows"].index((480, 570))
+        self.assertEqual(data["availability"]["V001"][idx], "Tersedia")
+        self.assertEqual(self.client.get(self.base + "/matrix").status_code, 200)
+
+    def test_experiment_same_snapshot_then_solver_draft(self):
+        url, future = self.submit("/lab/run", nodes=50, seconds=.5)
+        future.result(timeout=10)
+        self.assertEqual(self.client.get(url, follow_redirects=True).status_code, 200)
+        state, _ = self.snapshot()
+        self.assertEqual(state["benchmark_rev"], 1)
+        self.assertEqual(len(state["benchmarks"]), 5)
+        self.assertTrue(all(row["violations"] == 0 for row in state["benchmarks"]))
+        self.assertEqual(state["assignments"], {})
+        _, future = self.submit("/board/optimize", save="draft", method="improved")
+        draft_id = future.result(timeout=10)
+        self.assertTrue(draft_id)
+        self.assertEqual(self.snapshot()[0]["assignments"], {})
+        with self.app.app_context():
+            self.assertEqual(len(store.drafts(self.eid)), 1)
+        _, future = self.submit("/board/optimize", method="optimized", nodes=300)
+        future.result(timeout=10)
+        state, _ = self.snapshot()
+        self.assertEqual(state["assignments"], state["last_run"]["assignment"])
+        self.assertGreater(len(state["assignments"]), 0)
+
+    def test_slow_worker_cannot_replace_new_revision(self):
+        entered, release = Event(), Event()
+
+        def delayed(*args, **kwargs):
+            entered.set()
+            if not release.wait(timeout=5):
+                raise RuntimeError("Pekerja tidak dilepaskan oleh pengujian")
+            return solve(*args, **kwargs)
+
+        with mock.patch("regujaga.web.board.solve", side_effect=delayed):
+            url, future = self.submit("/board/optimize", method="greedy")
+            try:
+                self.assertTrue(entered.wait(3))
+                self.assertEqual(self.client.get(url).headers["Refresh"], "1")
+                self.edit("P001", "assign", vid="V002")
+            finally:
+                release.set()
+            with self.assertRaises(ValueError):
+                future.result(timeout=10)
+        self.assertEqual(self.snapshot()[0]["assignments"], {"P001": "V002"})
+        response = self.client.get(url, follow_redirects=True)
+        self.assertIn("Hasil tidak diterapkan", response.get_data(as_text=True))

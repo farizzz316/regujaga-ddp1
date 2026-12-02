@@ -58,6 +58,14 @@ def load_project(volunteer_path: str | Path, position_path: str | Path) -> tuple
     return volunteers, positions
 
 
+def safe_csv_cell(value):
+    """Lindungi teks masukan pengguna ketika CSV dibuka dalam spreadsheet."""
+    if isinstance(value, str) and (value.startswith(("\t", "\r", "\n"))
+                                   or value.lstrip().startswith(("=", "+", "-", "@"))):
+        return "'" + value
+    return value
+
+
 def export_schedule(path: str | Path, positions: list[Position],
                     volunteers: list[Volunteer], result: ScheduleResult) -> None:
     validate_data(volunteers, positions)
@@ -75,8 +83,9 @@ def export_schedule(path: str | Path, positions: list[Position],
             writer.writerow(("position_id", "slot", "role", "location", "volunteer_id", "volunteer_name", "status"))
             for p in positions:
                 vid = result.assignment[p.id]
-                writer.writerow((p.id, p.slot, p.role, p.location, vid or "",
-                                 names[vid] if vid else "", "TERISI" if vid else "KOSONG"))
+                row = (p.id, p.slot, p.role, p.location, vid or "",
+                       names[vid] if vid else "", "TERISI" if vid else "KOSONG")
+                writer.writerow(safe_csv_cell(value) for value in row)
         temporary.replace(target)
     finally:
         if temporary is not None:

@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block content %}
+<a href="{{url_for('board.schedule',eid=eid)}}">Kembali ke papan jadwal</a>
+<div class="page-head"><div><h1>{{p.name}}</h1><p class="muted">{{p.id}} · {{p.priority}} · {{p.division}} · {{p.location}} · {{clock(p.start)}}–{{clock(p.end)}}</p></div></div>
+<section class="panel"><div class="panel-head"><h2>Penempatan manual</h2><span class="badge {{'success' if vid else 'warning'}}">{{ 'Terkunci' if p.id in state.locks else ('Terisi' if vid else 'Kosong') }}</span></div>
+<p>{{state.volunteers[vid].name if vid else 'Belum ada petugas.'}}{% if p.notes %} · {{p.notes}}{% endif %}</p>
+{% macro fields(action) %}<input type="hidden" name="csrf_token" value="{{csrf_token()}}"><input type="hidden" name="rev" value="{{rev}}"><input type="hidden" name="pid" value="{{p.id}}"><input type="hidden" name="action" value="{{action}}">{% endmacro %}
+<div class="actions">{% if p.id not in state.locks %}<form class="toolbar" method="post" data-confirm="Simpan perubahan penempatan ini?">{{fields('assign')}}<label>Petugas<select name="vid"><option value="">Kosongkan posisi</option>{% for v in eligible %}<option value="{{v.id}}" {% if vid==v.id %}selected{% endif %}>{{v.name}} · {{v.id}}</option>{% endfor %}</select></label><button class="btn primary">Simpan penempatan</button></form>{% endif %}
+{% if vid %}<form method="post">{{fields('unlock' if p.id in state.locks else 'lock')}}<button class="btn">{{'Buka kunci' if p.id in state.locks else 'Kunci penugasan'}}</button></form>{% endif %}</div></section>
+<section class="panel"><h2>Kelayakan kandidat</h2><p>{{eligible|length}} dari {{candidates|length}} relawan dapat mengisi posisi ini dengan penempatan lain saat ini.</p>
+{% if vid %}<p>Penempatan ini mengisi satu posisi {{p.priority}} dengan {{p.end-p.start}} menit tugas. Preferensi peran {{ 'sesuai' if impact.preference else 'tidak tercatat untuk peran ini' }}.</p>
+<details><summary>Dampak penempatan pada skor</summary><p>Dibandingkan mengosongkan kursi ini dengan penugasan lain tetap, perubahan komponen ketimpangan jumlah tugas adalah {{'%+d'|format(impact.task_spread)}} dan perubahan komponen ketimpangan menit kerja {{'%+d'|format(impact.minute_spread)}}. Nilai yang lebih kecil menunjukkan beban lebih merata menurut fungsi objektif.</p></details>{% endif %}
+{% if not eligible and candidates %}<p>Untuk mencari susunan lain, periksa penyebab per relawan dan jalankan kembali optimasi. Kelayakan di sini dihitung untuk satu posisi.</p>{% endif %}
+{% if counts %}<details><summary>Ringkasan hambatan</summary><ul>{% for reason,n in counts.most_common() %}<li>{{reason}} · {{n}} kandidat</li>{% endfor %}</ul></details>{% endif %}
+{% if candidates %}<div class="table-wrap"><table><thead><tr><th>Relawan</th><th>Divisi</th><th>Keputusan berdasarkan aturan</th></tr></thead><tbody>{% for v, failures in candidates %}<tr>
+<td>{{v.name}} <small class="muted">{{v.id}}</small></td><td>{{v.division}}</td><td>{{ failures|join(' · ') if failures else 'Memenuhi syarat penugasan ini' }}</td></tr>{% endfor %}</tbody></table></div>
+{% else %}<p class="empty">Tambahkan relawan untuk memeriksa kandidat.</p>{% endif %}</section>
+{% endblock %}

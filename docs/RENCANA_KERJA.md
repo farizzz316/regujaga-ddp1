@@ -35,3 +35,16 @@ Jika **3 anggota**, gabungkan peran 4 pada anggota 1–3. Setiap orang harus bis
 - [ ] README relevan dengan hasil akhir; tidak memuat fitur yang belum berfungsi.
 - [ ] Video <= 15 menit; URL dapat dibuka publik.
 - [ ] Review dengan asdos dan catat koreksi.
+
+## Daftar issue untuk review ReguJaga 2.0
+
+Penanggung jawab berikut berupa peran yang dapat dipilih kelompok. Catat nama atau tautan PR setelah anggota benar-benar mengambil tugas.
+
+| Issue yang dapat diambil | Penanggung jawab | Kriteria selesai dan bukti |
+|---|---|---|
+| Validasi operasional satu acara | Data dan pengguna | Wawancara berizin. Catat satu kejadian pembatalan dan periksa satuan waktu, prioritas, keterampilan dan istirahat dengan koordinator. Simpan ringkasan anonim. |
+| Verifikasi objektif dan anggaran pencarian | Algoritma | Telusuri satu kasus kecil di atas kertas. Bandingkan dengan output lima metode pada perangkat kelompok. Laporkan jumlah node, cakupan, batas dan kondisi mesin. |
+| Uji Windows 3.14 bersama pengguna | Antarmuka | Jalankan launcher dari ZIP baru. Lakukan impor, persetujuan pemulihan, check-in/out dan ekspor ke Excel. Catat langkah, masalah dan perbaikan nyata. |
+| Audit draf dan siapkan demo | QA dan dokumentasi | Uji dua tab pada revisi berbeda dan restore versi lama. Review PR, dokumentasikan temuan aktual, lalu rekam video dengan porsi penjelasan setiap anggota. |
+
+Tanggal pengumpulan sesuai brief adalah **10 Desember 2026 pukul 23.59 WIB**. Verifikasi kanal pengumpulan dan izin akses video pada pengumuman kelas.
