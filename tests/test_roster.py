@@ -8,8 +8,7 @@ import _setup
 
 from regujaga.datasets import SCENARIOS, demo_state
 from regujaga.web import create_app
-from regujaga.web.store import empty_state, get_event, validate_state
-from regujaga.web.roster import availability
+from regujaga.web.store import get_event, validate_state
 
 
 def sample_files():

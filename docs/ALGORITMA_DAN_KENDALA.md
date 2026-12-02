@@ -2,8 +2,6 @@
 
 Untuk aplikasi web 2.0, lihat [kendala interval, prioritas, recovery, dan batas pencarian](ALGORITMA_V2.md). Bagian berikut mendeskripsikan model slot diskret pada aplikasi Tkinter.
 
-# Kontrak Data, Kendala, dan Pembuktian Hasil
-
 ## 1. Definisi
 
 - **Volunteer**: `id`, `name`, `roles` (set), `available_slots` (set), `max_tasks` (integer >= 0).

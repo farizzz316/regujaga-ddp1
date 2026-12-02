@@ -30,6 +30,10 @@ flowchart LR
 | `web/templates`, `web/static` | Komponen Jinja, CSS responsif dan interaksi browser |
 | `solver.py`, `ui.py` | Jalur desktop terpisah untuk model lama dengan slot diskret |
 
+### Jalur V1 dan impor CSV
+
+`run.py` membuka Tkinter melalui `regujaga.app`. GUI dan `demo.py` menggunakan `models.py`, `rules.py`, `baseline.py`, `solver.py`, serta `csv_io.py`. Importir V2 di `web/roster.py` memanggil `csv_io.load_project`, lalu memetakan slot V1 ke interval V2. Ekspor web dan desktop juga memakai `csv_io.safe_csv_cell`. Ketiga pasangan CSV di `data/demo/` melayani contoh desktop dan CLI. [Panduan desktop](DESKTOP.md)
+
 ### Dari insiden ke jadwal yang disetujui
 
 ```mermaid
