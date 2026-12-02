@@ -1,0 +1,49 @@
+# Arsitektur ReguJaga 2.0
+
+Satu komputer koordinator menjalankan proses Flask di loopback. Setiap URL operasional membawa ID acara. Rute mengambil snapshot acara dan nomor revisinya. Solver dan simulator dapat mengolah snapshot secara terpisah dari koneksi database.
+
+```mermaid
+flowchart LR
+  Browser -->|form + token sesi| Flask
+  Flask --> Roster
+  Flask --> Board
+  Flask --> Operasi
+  Flask --> Laporan
+  Roster --> Store
+  Board --> Worker --> Engine
+  Operasi --> Engine
+  Operasi --> Store
+  Worker -->|hasil dan revisi sumber| Store
+  Store -->|transaksi| SQLite
+  SQLite --> Laporan --> Jinja --> Browser
+```
+
+| Modul | Tanggung jawab |
+|---|---|
+| `run_web.py`, `web/__init__.py` | Startup, pembatasan host, validasi token formulir, konfigurasi dan error HTTP |
+| `web/roster.py`, `datasets.py` | Konfigurasi acara, profil, kursi, data demo dan impor slot legacy |
+| `engine.py` | Kendala keras, peringkat jadwal, greedy dan pencarian mendalam |
+| `web/board.py` | Penyuntingan kursi, worker, matriks kapasitas dan eksperimen |
+| `operations.py`, `web/operations.py` | Dampak insiden, pemulihan, simulasi dan pencatatan kehadiran |
+| `web/store.py`, `web/history.py` | Validasi agregat acara, revisi, draft, restore dan impor cadangan |
+| `web/dashboard.py` | Statistik, agregasi laporan dan ekspor dari snapshot aktif |
+| `web/templates`, `web/static` | Komponen Jinja, CSS responsif dan interaksi browser |
+| `solver.py`, `ui.py` | Jalur desktop terpisah untuk model lama dengan slot diskret |
+
+### Dari insiden ke jadwal yang disetujui
+
+```mermaid
+flowchart TD
+  A[Snapshot acara dan nomor revisi] --> B[Terapkan gangguan di memori]
+  B --> C[Hitung recovery dengan jadwal awal]
+  B --> D[Hitung ulang global]
+  C --> E[Bandingkan kursi dan relawan terdampak]
+  D --> E
+  E --> F{Koordinator menerapkan?}
+  F -->|Ya| G{Revisi masih sama dan usulan sah?}
+  F -->|Tidak| H[Jadwal aktif tetap tersedia]
+  G -->|Ya| I[Transaksi menyimpan insiden dan versi baru]
+  G -->|Tidak| J[Muat ulang kondisi terbaru]
+```
+
+Revisi mencegah penimpaan ketika koordinator memakai dua tab atau hasil worker tiba sesudah jadwal berubah. Aplikasi menyimpan waktu penugasan sebagai menit lokal sejak tengah malam pada satu tanggal acara. Biaya salin snapshot dan pertumbuhan riwayat merupakan pertukaran untuk kemudahan audit dalam proyek lokal. [ERD dan transaksi](DATABASE_SCHEMA.md) · [Alur DFS dan bound](ALGORITMA_V2.md)

@@ -8,7 +8,26 @@ python -m unittest discover -s tests -v
 
 Uji integrasi membuat jendela Tk dan menekan tombol lewat `invoke()`. Uji mengganti dialog pemilih berkas dan kotak pesan agar bisa berjalan otomatis. Di desktop Linux, gunakan sesi grafis biasa. Di Linux tanpa monitor, gunakan `xvfb-run -a python -m unittest discover -s tests -v` jika Xvfb terpasang. Periksa jumlah `skipped` pada ringkasan. Tanpa Tk atau layar, tiga uji GUI akan dilewati.
 
-## Hasil pada salinan proyek
+## Pengujian versi web 2.0
+
+Pada 2 Desember 2026 suite berisi 86 pengujian. Seluruhnya lulus di Linux dengan Python 3.12 dan 3.14 serta layar X11 virtual. Sebelum pengembangan, 39 uji pada baseline `8a56a99` juga lulus. Gunakan lingkungan virtual yang sudah dipasangi dependensi. Konfigurasi CI menjalankan unittest pada Ubuntu dan Windows dengan Python 3.10 dan 3.14. Periksa hasil untuk commit yang hendak dikumpulkan di [GitHub Actions](https://github.com/farizzz316/regujaga-ddp1/actions/workflows/test.yml).
+
+- Uji mesin membandingkan kedua pencarian eksak dengan enumerasi independen untuk 65 kasus kecil. Pengujian terarah memeriksa prioritas, waktu, kapasitas, kunci, pemecah seri dan penghentian pencarian.
+- Uji integrasi memakai Flask test client dan SQLite sementara. Contohnya transaksi gagal, pekerja dengan revisi lama, pemulihan draf, preview CSV/JSON, isolasi acara, ekspor, CSRF, kehadiran, persetujuan insiden dan simulasi tanpa mutasi.
+- Smoke test Chromium membuat acara dari UI, menerapkan optimasi, memeriksa bahwa pratinjau insiden belum mengubah data, menerapkan pemulihan, menjalankan simulasi, membaca hasil unduhan CSV, dan membuka papan melalui navigasi seluler. Uji menggunakan database sementara.
+- Pada pemeriksaan tata letak, dashboard ditinjau pada 1440 × 1000 dan 14 rute acara diperiksa pada 390 × 844. [Tangkapan layar](dashboard-v2.png)
+
+Untuk mengulang uji browser dengan Playwright (dependensi pengembangan opsional, lisensi Apache-2.0):
+
+```bash
+python -m pip install playwright
+python -m playwright install chromium
+python scripts/browser_smoke.py
+```
+
+Jika Chromium sudah ada, berikan path melalui `--chromium`. CI standar menjalankan unittest. Smoke test browser dijalankan terpisah. Uji file picker Windows di laptop anggota, tampilan saat scaling berbeda dan pembukaan CSV di Excel memerlukan pemeriksaan pengguna.
+
+## Hasil versi desktop 1.x
 
 Pada Debian Linux, 39 pengujian lulus tanpa ada yang dilewati pada Python 3.12.14 dengan Tk 9.0 dan Python 3.13.5 dengan Tk 8.6. Keduanya memakai layar virtual X11 pada mesin yang sama. Paket wheel juga berhasil dipasang di lingkungan virtual baru dan GUI memuat kedua posisi contoh.
 
