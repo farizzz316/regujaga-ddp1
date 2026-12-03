@@ -26,11 +26,11 @@ def create_app(config_dict=None):
     if config_dict:
         app.config.update(config_dict)
 
-    from . import board, dashboard, history, operations, roster, store
+    from . import board, dashboard, history, operations, planning, roster, store
     with app.app_context():
         Path(app.config["DATABASE"]).parent.mkdir(parents=True, exist_ok=True)
         store.init_db()
-    for module in (roster, board, operations, history, dashboard):
+    for module in (roster, board, operations, history, dashboard, planning):
         app.register_blueprint(module.bp)
 
     def csrf_token():
