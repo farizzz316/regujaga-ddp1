@@ -8,6 +8,7 @@ from statistics import mean, pstdev
 from flask import Blueprint, Response, abort, render_template, request
 
 from . import format_clock as clock
+from ..actuals import completed_assignments
 from ..csv_io import safe_csv_cell
 from ..engine import validate
 from .store import get_event, history
@@ -40,7 +41,8 @@ def summarize(state):
         else:
             vacant.append(pos)
     vacant.sort(key=lambda p: (PRIORITIES[p["priority"]], p["start"], p["id"]))
-    active = sum(v["status"] not in ("absent", "cancelled") for v in people.values())
+    active_ids = {vid for vid, v in people.items() if v["status"] not in ("absent", "cancelled")}
+    active = len(active_ids)
     available = sum(v["status"] not in ("absent", "cancelled") and bool(v["availability"])
                     and v["max_tasks"] > 0 and v["max_minutes"] > 0 for v in people.values())
     critical = sum(p["priority"] == "Critical" for p in seats.values())
@@ -55,6 +57,7 @@ def summarize(state):
     return {
         "active": active, "available": available, "people": len(people),
         "cancelled": cancelled, "seats": len(seats), "filled": nfilled,
+        "completed": len(completed_assignments(state)),
         "vacant": vacant, "coverage": percent(nfilled, len(seats)),
         "critical": critical, "critical_empty": critical_empty,
         "critical_coverage": percent(critical - critical_empty, critical),
@@ -69,12 +72,37 @@ def summarize(state):
         "distribution": sorted(Counter(loads.values()).items()),
         "divisions": dict(sorted(divisions.items())),
         "sessions": [(f"{clock(a)}–{clock(b)}", *counts) for (a, b), counts in sorted(sessions.items())],
-        "utilization": percent(sum(n > 0 for n in loads.values()), active),
+        "utilization": percent(sum(loads[vid] > 0 for vid in active_ids), active),
         "cancellation_rate": percent(cancelled, len(people)),
         "attendance_rate": percent(len(attended.intersection(assigned.items())), nfilled),
         "recovery_rate": percent(recovered, affected),
         "disruptions": sum(len(i.get("changed", [])) for i in incidents),
     }
+
+
+def preparation_step(state, metrics):
+    """Satu tindakan berikutnya dari data aktual dan masalah operasional terbuka."""
+    if state["status"] in ("Completed", "Archived"):
+        return "Tinjau laporan akhir", "Periksa penempatan, kehadiran, dan insiden untuk acara yang sudah ditutup.", "reports"
+    if not state["date"] or not state["location"]:
+        return "Lengkapi identitas acara", "Isi tanggal dan lokasi sebelum membagikan jadwal.", "settings"
+    if not metrics["people"]:
+        return "Daftarkan relawan pertama", "Isi keterampilan dan waktu tersedia relawan.", "volunteers?new=1#new"
+    if not metrics["seats"]:
+        return "Tentukan kebutuhan petugas", "Tambahkan posisi, jam kerja dan prioritas.", "positions?new=1#new"
+    if metrics["open_incidents"]:
+        return "Tinjau insiden terbuka", "Periksa petugas terdampak sebelum menyusun ulang jadwal.", "incidents"
+    if not metrics["available"]:
+        return "Periksa kapasitas relawan", "Belum ada relawan aktif dengan waktu dan kapasitas kerja.", "volunteers"
+    if metrics["conflicts"]:
+        return "Periksa pelanggaran aturan", "Buka papan untuk memeriksa penugasan aktif.", "board"
+    if not metrics["filled"]:
+        return "Susun jadwal pertama", "Hitung penempatan dengan kendala acara ini.", "board#optimize"
+    if metrics["vacant"]:
+        return "Periksa posisi yang kosong", "Bandingkan kandidat, keterampilan dan waktu untuk setiap kursi.", "board?status=vacant"
+    if metrics["critical"]:
+        return "Uji ketahanan posisi kritis", "Semua posisi terisi. Periksa akibat satu relawan absen.", "planning"
+    return "Tinjau cakupan jadwal", "Seluruh posisi terisi. Verifikasi penempatan per relawan dan divisi.", "reports"
 
 
 @bp.get("/e/<int:eid>/")
@@ -85,8 +113,10 @@ def overview(eid):
     for row in activity:
         instant = datetime.fromisoformat(row["created"].replace("Z", "+00:00"))
         row["local_time"] = instant.astimezone(wib).strftime("%d/%m/%Y %H.%M WIB")
+    metrics = summarize(state)
     return render_template("dashboard.html", eid=eid, state=state, rev=rev,
-                           title="Pusat operasi", m=summarize(state), activity=activity)
+                           title="Pusat operasi", m=metrics, activity=activity,
+                           next_step=preparation_step(state, metrics))
 
 
 def schedule_rows(state):

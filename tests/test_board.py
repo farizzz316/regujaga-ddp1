@@ -99,6 +99,20 @@ class BoardTests(TestCase):
         self.assertEqual(state["assignments"], state["last_run"]["assignment"])
         self.assertGreater(len(state["assignments"]), 0)
 
+    def test_no_time_keeps_all_82_active_assignments_and_revision(self):
+        state = demo_state("bentrok", 80, 42)
+        state["assignments"] = solve(state, "improved", time_limit=5)["assignment"]
+        self.assertEqual(len(state["assignments"]), 82)
+        with self.app.app_context():
+            self.eid = store.create_event(state)
+        self.base = f"/e/{self.eid}"
+        before = self.snapshot()
+        url, future = self.submit("/board/optimize", method="optimized", seconds=0, save="active")
+        self.assertIsNone(future.result(timeout=10))
+        self.assertEqual(self.snapshot(), before)
+        page = self.client.get(url, follow_redirects=True)
+        self.assertIn("Jadwal aktif tetap dipertahankan", page.get_data(as_text=True))
+
     def test_slow_worker_cannot_replace_new_revision(self):
         entered, release = Event(), Event()
 

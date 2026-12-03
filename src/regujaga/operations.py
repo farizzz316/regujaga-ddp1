@@ -5,7 +5,9 @@ from datetime import datetime, timedelta, timezone
 from math import ceil
 from random import Random
 
+from .actuals import completed_assignments
 from .engine import reasons, solve, validate
+from .handover import compare_proposals, describe_handover
 
 WIB = timezone(timedelta(hours=7))
 INCIDENT_TYPES = {
@@ -75,7 +77,7 @@ def next_id(mapping, prefix):
 
 def duplicate_seat(state, source, priority=None):
     seats = state["positions"]
-    pid = next_id(seats, "X")
+    pid = next_id(set(seats) | set(state.get("retired_ids", {}).get("positions", [])), "X")
     seats[pid] = dict(source, id=pid, priority=priority or source["priority"])
     return pid
 
@@ -98,6 +100,7 @@ def incident_state(original, data):
     positions, volunteers = state["positions"], state["volunteers"]
     old = state["assignments"]
     affected = set()
+    completed = completed_assignments(original)
     vid, pid = data.get("vid"), data.get("pid")
     subject = ""
     if typ in {"cancel", "absent", "late", "availability"}:
@@ -105,7 +108,23 @@ def incident_state(original, data):
         subject = v["name"]
         if v["status"] in {"absent", "cancelled"}:
             raise ValueError("Relawan sudah tercatat batal atau tidak hadir.")
-        if typ in {"cancel", "absent"}:
+        scope = data.get("scope_pid") if typ == "absent" else None
+        if scope:
+            p = lookup(positions, scope, "Shift")
+            if old.get(scope) != vid:
+                raise ValueError("Relawan tidak ditugaskan pada shift yang dipilih.")
+            if any(r["pid"] == scope and r["vid"] == vid and r.get("check_in") for r in state["attendance"]):
+                raise ValueError("Relawan sudah check-in pada shift tersebut.")
+            # Hilangkan hanya waktu shift yang dilaporkan dari ketersediaan.
+            windows = []
+            for start, end in v["availability"]:
+                if start < p["start"]:
+                    windows.append([start, min(end, p["start"])])
+                if end > p["end"]:
+                    windows.append([max(start, p["end"]), end])
+            v["availability"] = windows
+            subject += f" pada {scope}"
+        elif typ in {"cancel", "absent"}:
             v["status"] = {"cancel": "cancelled", "absent": "absent"}[typ]
         else:
             low, high = (minute(data.get("arrival")), 1440) if typ == "late" else interval(data)
@@ -114,7 +133,7 @@ def incident_state(original, data):
             if typ == "late":
                 v["status"] = "late"
         affected.update(p for p, assigned in old.items()
-                        if assigned == vid and reasons(state, p, vid, old))
+                        if p not in completed and assigned == vid and reasons(state, p, vid, old))
     elif typ == "new":
         name, skill = data.get("name", "").strip(), data.get("skill", "").strip()
         if not 1 <= len(name) <= 100 or not 1 <= len(skill) <= 80:
@@ -123,7 +142,7 @@ def incident_state(original, data):
         priority = data.get("priority")
         if priority not in {"Critical", "High", "Normal"}:
             raise ValueError("Prioritas tidak dikenal.")
-        pid = next_id(positions, "X")
+        pid = next_id(set(positions) | set(state.get("retired_ids", {}).get("positions", [])), "X")
         division = (data.get("division") or "").strip()
         location = (data.get("location") or "").strip()
         if not division or not location:
@@ -136,6 +155,8 @@ def incident_state(original, data):
         p = lookup(positions, pid, "Posisi")
         subject = p["name"]
         if typ == "reschedule":
+            if pid in completed:
+                raise ValueError("Shift yang telah selesai tidak dapat dijadwalkan ulang.")
             p["start"], p["end"] = interval(data)
             affected.add(pid)
         else:
@@ -177,6 +198,7 @@ def compare(original, state, affected, result):
                   if after[vid] != before[vid]}
     return dict(assignment=new, covered=len(new),
                 critical=sum(state["positions"][p]["priority"] == "Critical" for p in new),
+                high=sum(state["positions"][p]["priority"] == "High" for p in new),
                 changed=changed, people=people, peak=max(after.values(), default=0),
                 delta_workload=work_delta, recovered=[pid for pid in affected if pid in new],
                 remaining=sorted((set(affected) | old.keys()) - new.keys()), elapsed=result["elapsed"],
@@ -189,6 +211,7 @@ def recovery(original, data):
     for key, previous in (("minimal", original["assignments"]), ("global", None)):
         result = solve(state, previous=previous, max_nodes=1200, time_limit=0.55)
         plans[key] = compare(original, state, affected, result)
+        plans[key]["handover"] = describe_handover(state, original["assignments"], result["assignment"])
     recommendations = {}
     for pid in affected:
         # Uji kandidat pada rencana minimal dengan kursi tujuan dikosongkan.
@@ -200,7 +223,7 @@ def recovery(original, data):
             rows.append(dict(vid=vid, name=v["name"], blockers=blockers, minutes=loads[vid]))
         recommendations[pid] = sorted(rows, key=lambda row: (len(row["blockers"]), row["minutes"], row["vid"]))
     return state, dict(description=description, affected=affected, released=released,
-                       plans=plans, recommendations=recommendations)
+                       plans=plans, comparison=compare_proposals(plans), recommendations=recommendations)
 
 
 def record_recovery(original, data, assignment, mode, expected):
@@ -222,8 +245,10 @@ def record_recovery(original, data, assignment, mode, expected):
     state["incidents"].append(record)
     if data["type"] in {"absent", "cancel"}:
         for pid in affected:
+            if any(r["pid"] == pid and r["vid"] == data["vid"] for r in state["attendance"]):
+                continue
             state["attendance"].append(dict(pid=pid, vid=data["vid"],
-                                            status=state["volunteers"][data["vid"]]["status"],
+                                            status="absent" if data["type"] == "absent" else "cancelled",
                                             check_in=None, check_out=None, minutes=0, at=stamp))
     state["assignments"] = assignment
     state.pop("last_run", None)
@@ -234,10 +259,13 @@ def close_incident(state, incident_id):
     record = next((r for r in state["incidents"] if r["id"] == incident_id), None)
     if record is None or record["status"] != "open":
         raise ValueError("Insiden terbuka tidak ditemukan.")
-    uncovered = [pid for pid in record["affected"] if pid not in state["assignments"]]
+    withdrawn = [pid for pid in record["affected"] if pid not in state["positions"]]
+    uncovered = [pid for pid in record["affected"] if pid in state["positions"] and pid not in state["assignments"]]
     if uncovered:
         raise ValueError("Posisi terdampak yang belum terisi: " + ", ".join(uncovered))
-    record.update(status="resolved", closed_at=now(), remaining=[], recovered=record["affected"][:])
+    record.update(status="resolved", closed_at=now(), remaining=[], withdrawn=withdrawn,
+                  recovered=[pid for pid in record["affected"] if pid in state["assignments"]])
+    return withdrawn
 
 
 def simulate(original, data, selected=()):
@@ -333,7 +361,11 @@ def mark_attendance(state, pid, vid, action, stamp=None):
         elapsed = datetime.fromisoformat(stamp) - datetime.fromisoformat(opened["check_in"])
         if elapsed.total_seconds() < 0:
             raise ValueError("Waktu keluar mendahului check-in.")
+        completed = completed_assignments(state)
         opened.update(check_out=stamp, minutes=int(elapsed.total_seconds() // 60))
+        if state["assignments"].get(pid) == vid:
+            completed[pid] = vid
+        state["completed"] = completed
     elif action in {"present", "late"}:
         if any(r["pid"] == pid and r["vid"] == vid and r.get("check_in") for r in records):
             raise ValueError("Kehadiran pada shift ini sudah dicatat.")
