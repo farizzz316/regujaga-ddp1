@@ -26,13 +26,16 @@ flowchart LR
 | `web/board.py` | Penyuntingan kursi, worker, matriks kapasitas dan eksperimen |
 | `operations.py`, `web/operations.py` | Dampak insiden, pemulihan, simulasi dan pencatatan kehadiran |
 | `web/store.py`, `web/history.py` | Validasi agregat acara, revisi, draft, restore dan impor cadangan |
+| `resilience.py`, `reserves.py`, `web/planning.py` | Simulasi absensi dan batas kebutuhan profil pada salinan revisi aktif |
+| `actuals.py`, `capacity.py`, `handover.py` | Tugas yang sudah selesai, sertifikat kekurangan lokal dan alasan perpindahan petugas |
+| `strategy.py`, `web/board.py` | Membandingkan jadwal sah yang sudah dihitung dan meneruskan usulan terpilih ke draf |
 | `web/dashboard.py` | Statistik, agregasi laporan dan ekspor dari snapshot aktif |
 | `web/templates`, `web/static` | Komponen Jinja, CSS responsif dan interaksi browser |
 | `solver.py`, `ui.py` | Jalur desktop terpisah untuk model lama dengan slot diskret |
 
 ### Jalur V1 dan impor CSV
 
-`run.py` membuka Tkinter melalui `regujaga.app`. GUI dan `demo.py` menggunakan `models.py`, `rules.py`, `baseline.py`, `solver.py`, serta `csv_io.py`. Importir V2 di `web/roster.py` memanggil `csv_io.load_project`, lalu memetakan slot V1 ke interval V2. Ekspor web dan desktop juga memakai `csv_io.safe_csv_cell`. Ketiga pasangan CSV di `data/demo/` melayani contoh desktop dan CLI. [Panduan desktop](DESKTOP.md)
+`run.py` membuka Tkinter melalui `regujaga.app`. GUI dan `demo.py` menggunakan `models.py`, `rules.py`, `baseline.py`, `solver.py`, serta `csv_io.py`. Importir web di `web/roster_import.py` memakai definisi header dari `csv_io.py`. Ia memetakan slot V1 ke interval, memakai kembali jam yang tersimpan pada acara dan memvalidasi CSV interval maupun workbook dengan aturan formulir bersama di `web/roster_fields.py`. Ekspor web dan desktop juga memakai `csv_io.safe_csv_cell`. Ketiga pasangan CSV di `data/demo/` melayani contoh desktop dan CLI. [Panduan desktop](DESKTOP.md)
 
 ### Dari insiden ke jadwal yang disetujui
 
