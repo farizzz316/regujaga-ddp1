@@ -17,7 +17,7 @@ flowchart TD
     I -->|Kedaluwarsa| A
 ```
 
-Dalam Pusat insiden, pembatalan atau tidak hadir berlaku untuk seluruh acara. Terlambat memotong ketersediaan sebelum waktu kedatangan. Pengurangan ketersediaan mengambil irisan antara rentang lama dengan interval baru. Gangguan kebutuhan posisi mencakup pergeseran waktu, penambahan kursi sejenis, atau pembuatan posisi baru dengan keterampilan, prioritas dan lokasi tertentu.
+Pembatalan per acara memengaruhi tugas yang belum selesai. Laporan tidak hadir dapat dibatasi ke kursi terpilih. Check-out yang tercatat mempertahankan pemilik dan durasi kerja, termasuk ketika orang yang sama kemudian membatalkan. Terlambat memotong ketersediaan sebelum waktu kedatangan. Pengurangan ketersediaan mengambil irisan antara rentang lama dengan interval baru. Gangguan kebutuhan posisi mencakup pergeseran waktu, penambahan kursi sejenis, atau pembuatan posisi baru dengan keterampilan, prioritas dan lokasi tertentu.
 
 Kedua metode pemulihan memakai peringkat cakupan kritis, tinggi dan total yang sama. Mode perubahan minimum menambahkan jumlah kursi yang berbeda dari penempatan sebelumnya sebagai biaya berikutnya. Untuk kedua mode, anggaran pencarian interaktif terbatas sehingga hasil dapat bersifat sementara. Sistem membandingkan jumlah petugas yang berpindah, waktu proses, selisih jam kerja dalam menit, dan cakupan. Rekomendasi lokal menguji kandidat terhadap penugasan lain di rencana perubahan minimum. Validator mengembalikan penyebab konkret termasuk bentrok interval, batas tugas dan keterampilan yang kurang.
 

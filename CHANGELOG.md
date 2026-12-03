@@ -1,5 +1,15 @@
 # Riwayat perubahan
 
+## Branch perencanaan cadangan · sebelum rilis
+
+- Matriks menghitung matching maksimum per interval dan menunjukkan kelompok kursi yang bersaing mendapatkan relawan yang sama.
+- Uji N−1 mengukur cakupan semua kursi Critical ketika satu relawan aktif absen. Perbandingan cadangan menguji penambahan salinan satu profil dengan batas pencarian eksplisit.
+- Pratinjau pemulihan mengelompokkan perpindahan relawan dan kursi. Penempatan yang sudah selesai dipertahankan dalam keputusan berikutnya.
+- Impor menerima CSV interval, CSV v1 dan XLSX dua sheet. Tersedia templat, pemetaan kolom dan konfirmasi atas pratinjau SQLite. Pemetaan jam untuk slot v1 digunakan kembali pada impor berikutnya.
+
+- Lab membandingkan ketahanan langsung lima hasil solver dan jadwal aktif. Rekomendasi dapat ditinjau sebagai draf. Untuk acara kecil, telusuri jejak MRV/LCV aktual.
+- Dashboard mengarahkan koordinator ke langkah persiapan berikutnya dan memisahkan cakupan kritis, kapasitas serta konflik.
+
 ## 2.0.0 — Desember 2026
 
 - Antarmuka web lokal berbahasa Indonesia untuk pengelolaan beberapa acara. Data, revisi, draf dan transaksi memakai SQLite.

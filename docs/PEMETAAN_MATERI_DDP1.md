@@ -9,7 +9,7 @@ Gunakan tabel ini saat menelusuri repositori atau berlatih menjelaskan satu kepu
 | Variabel, tipe data, operator | `operations.py · minute` | Ubah dua bagian string jam dan menit menjadi integer. Untuk `"08:30"` hasilnya 510 menit sejak awal hari. |
 | Kondisi dan boolean | `engine.py · _workload` | Bandingkan jarak waktu dua shift dengan nol, waktu istirahat, kemudian kebutuhan perjalanan. Tunjukkan perbedaan antara jeda 0 dan −1 menit. |
 | Perulangan | `engine.py · covers` | Baca interval terurut dan majukan ujung waktu yang sudah tercakup. Contoh 08.00–09.00 dan 09.00–10.00 dapat menutup satu tugas dua jam. |
-| String dan parsing | `web/roster.py · parse_skills, availability` | Ubah teks formulir menjadi pemetaan level keterampilan dan daftar pasangan menit. Tunjukkan formulir menggunakan token yang sama seperti petunjuk pada layar. |
+| String dan parsing | `web/roster_fields.py · parse_skills, availability` | Ubah teks formulir menjadi pemetaan level keterampilan dan daftar pasangan menit. Tunjukkan formulir menggunakan token yang sama seperti petunjuk pada layar. |
 | Fungsi dan parameter | `engine.py · reasons` | Empat argumen (acara, kursi, relawan, penugasan) menghasilkan daftar pelanggaran lokal. Daftar kosong berarti kandidat memenuhi uji lokal. |
 | List, tuple | `engine.py · objective` | Kelompokkan daftar tugas tiap orang, kemudian bangun tuple biaya. Python membandingkan tuple dari kiri, sehingga satu kursi Critical lebih diutamakan daripada tambahan kursi Normal. |
 | Dictionary dan set | `engine.py · objective, _preferred` | Dictionary penugasan memetakan ID kursi ke ID relawan. Gabungan dua himpunan kunci menangkap kursi yang muncul atau hilang. Irisan preferensi dengan keterampilan mendeteksi kecocokan. |

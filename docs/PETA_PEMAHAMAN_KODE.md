@@ -8,7 +8,7 @@ Mulailah dari tindakan koordinator, lalu telusuri perpindahan data melalui formu
 |---|---|---|
 | Mulai aplikasi lokal | `run_web.py`, `web/__init__.py · create_app` | Di mana host lokal, database, blueprint dan pemeriksaan CSRF dikonfigurasi? |
 | Muat acara seminar sintetis | `datasets.py · demo_state`, `web/roster.py · events`, `web/store.py · create_event` | Mengapa dua acara bisa sama-sama mempunyai V001 tanpa mencampur penugasan? |
-| Tambah relawan dan posisi | `web/roster.py · volunteers, positions, parse_skills, availability` | Di mana level keahlian dan interval diterjemahkan dari formulir ke data terstruktur? |
+| Tambah relawan dan posisi | `web/roster.py · volunteers, positions`, `web/roster_fields.py · parse_skills, availability` | Di mana level keahlian dan interval diterjemahkan dari formulir ke data terstruktur? |
 | Periksa kekurangan sebelum optimasi | `web/board.py · matrix_data`, `engine.py · reasons` | Mengapa dua calon lokal pada tiap kursi belum menjamin semua kursi terisi serentak? |
 | Jalankan algoritma | `web/board.py · _submit, _run`, `engine.py · solve, objective, validate` | Kapan jadwal parsial boleh disebut terbukti optimal? Apa yang diperiksa lagi sebelum menyimpan hasil worker? |
 | Tetapkan dan kunci secara manual | `web/board.py · seat`, `engine.py · reasons, validate` | Bagaimana validator menguji pengganti pada kursi yang sudah berpenghuni? |
