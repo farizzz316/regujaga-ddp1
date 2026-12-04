@@ -274,7 +274,7 @@ def seat(eid):
                  vid=current, candidates=candidates, eligible=feasible, counts=counts, impact=impact, board_filters=board_filters)
 
 
-def matrix_data(state, row_page=1, time_page=1, skill_page=1):
+def matrix_data(state, row_page=1, time_page=1, skill_page=1, witness_page=1):
     from ..capacity import analyze_capacity
 
     positions = list(state["positions"].values())
@@ -304,7 +304,12 @@ def matrix_data(state, row_page=1, time_page=1, skill_page=1):
         availability[v["id"]] = row
     diagnosis = analyze_capacity(state)
     domains = diagnosis["domains"] or {}
+    worst = max(diagnosis["windows"], key=lambda w: w["deficit"], default=None)
+    seat_ids = worst["witness_seats"] if worst else []
+    witness_rows, witness_page, witness_pages = page(list(enumerate(seat_ids, 1)), witness_page, 16)
     return dict(windows=windows, skills=skills, availability=availability, diagnosis=diagnosis,
+                witness=worst if worst and worst["deficit"] else None,
+                witness_rows=witness_rows, witness_page=witness_page, witness_pages=witness_pages,
                 view_volunteers=volunteers, row_page=row_page, row_pages=row_pages,
                 time_page=time_page, time_pages=time_pages, skill_page=skill_page, skill_pages=skill_pages,
                 deficits=diagnosis["skill_deficits"],
@@ -315,7 +320,8 @@ def matrix_data(state, row_page=1, time_page=1, skill_page=1):
 def matrix(eid):
     state, rev = store.get_event(eid)
     matrix_view = matrix_data(state, request.args.get("row", 1, type=int),
-                              request.args.get("time", 1, type=int), request.args.get("skill", 1, type=int))
+                              request.args.get("time", 1, type=int), request.args.get("skill", 1, type=int),
+                              request.args.get("witness", 1, type=int))
     return _page("board_matrix.html", eid, state, rev, "Matriks kapasitas", **matrix_view)
 
 
