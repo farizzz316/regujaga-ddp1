@@ -219,6 +219,9 @@ def seat(eid):
     pid = request.values.get("pid", "")
     if pid not in state["positions"]:
         abort(404)
+    board_filters = {key: request.args[key] for key in ("q", "status") if request.args.get(key)}
+    if request.args.get("view") in VIEWS:
+        board_filters["view"] = request.args["view"]
     assignment = state["assignments"]
     locks = state["locks"]
     current = assignment.get(pid)
@@ -251,7 +254,7 @@ def seat(eid):
             flash("Penempatan disimpan.", "success")
         except ValueError as exc:
             flash(str(exc), "error")
-        return redirect(url_for("board.seat", eid=eid, pid=pid), code=303)
+        return redirect(url_for("board.seat", eid=eid, pid=pid, **board_filters), code=303)
     candidates = []
     counts = Counter()
     for vid, v in state["volunteers"].items():
@@ -268,7 +271,7 @@ def seat(eid):
         impact = dict(task_spread=after[4]-before[4], minute_spread=after[5]-before[5],
                       preference=before[6]-after[6])
     return _page("board_seat.html", eid, state, rev, "Detail penempatan", p=state["positions"][pid],
-                 vid=current, candidates=candidates, eligible=feasible, counts=counts, impact=impact)
+                 vid=current, candidates=candidates, eligible=feasible, counts=counts, impact=impact, board_filters=board_filters)
 
 
 def matrix_data(state, row_page=1, time_page=1, skill_page=1):
