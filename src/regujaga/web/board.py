@@ -203,9 +203,14 @@ def schedule(eid):
         groups[key].append(row)
     start = min((r["start"] for r in rows), default=0)
     end = max((r["end"] for r in rows), default=1440)
+    # Align the ruler to clock boundaries and leave room for legible labels on phones.
+    span = end - start
+    step = next(n for n in (1, 5, 15, 30, 60, 120, 240) if span <= 6 * n)
+    start = start // step * step
+    end = (end + step - 1) // step * step
     return _page("board.html", eid, state, rev, "Papan jadwal", rows=rows, seat_groups=groups,
                  view=view, views=VIEWS, query=request.args.get("q", ""), status=status,
-                 start=start, end=end)
+                 start=start, end=end, ticks=range(start, end + 1, step))
 
 
 @bp.route("/e/<int:eid>/board/seat", methods=["GET", "POST"])
@@ -214,6 +219,9 @@ def seat(eid):
     pid = request.values.get("pid", "")
     if pid not in state["positions"]:
         abort(404)
+    board_filters = {key: request.args[key] for key in ("q", "status") if request.args.get(key)}
+    if request.args.get("view") in VIEWS:
+        board_filters["view"] = request.args["view"]
     assignment = state["assignments"]
     locks = state["locks"]
     current = assignment.get(pid)
@@ -246,7 +254,7 @@ def seat(eid):
             flash("Penempatan disimpan.", "success")
         except ValueError as exc:
             flash(str(exc), "error")
-        return redirect(url_for("board.seat", eid=eid, pid=pid), code=303)
+        return redirect(url_for("board.seat", eid=eid, pid=pid, **board_filters), code=303)
     candidates = []
     counts = Counter()
     for vid, v in state["volunteers"].items():
@@ -263,10 +271,10 @@ def seat(eid):
         impact = dict(task_spread=after[4]-before[4], minute_spread=after[5]-before[5],
                       preference=before[6]-after[6])
     return _page("board_seat.html", eid, state, rev, "Detail penempatan", p=state["positions"][pid],
-                 vid=current, candidates=candidates, eligible=feasible, counts=counts, impact=impact)
+                 vid=current, candidates=candidates, eligible=feasible, counts=counts, impact=impact, board_filters=board_filters)
 
 
-def matrix_data(state, row_page=1, time_page=1, skill_page=1):
+def matrix_data(state, row_page=1, time_page=1, skill_page=1, witness_page=1):
     from ..capacity import analyze_capacity
 
     positions = list(state["positions"].values())
@@ -296,7 +304,12 @@ def matrix_data(state, row_page=1, time_page=1, skill_page=1):
         availability[v["id"]] = row
     diagnosis = analyze_capacity(state)
     domains = diagnosis["domains"] or {}
+    worst = max(diagnosis["windows"], key=lambda w: w["deficit"], default=None)
+    seat_ids = worst["witness_seats"] if worst else []
+    witness_rows, witness_page, witness_pages = page(list(enumerate(seat_ids, 1)), witness_page, 16)
     return dict(windows=windows, skills=skills, availability=availability, diagnosis=diagnosis,
+                witness=worst if worst and worst["deficit"] else None,
+                witness_rows=witness_rows, witness_page=witness_page, witness_pages=witness_pages,
                 view_volunteers=volunteers, row_page=row_page, row_pages=row_pages,
                 time_page=time_page, time_pages=time_pages, skill_page=skill_page, skill_pages=skill_pages,
                 deficits=diagnosis["skill_deficits"],
@@ -307,7 +320,8 @@ def matrix_data(state, row_page=1, time_page=1, skill_page=1):
 def matrix(eid):
     state, rev = store.get_event(eid)
     matrix_view = matrix_data(state, request.args.get("row", 1, type=int),
-                              request.args.get("time", 1, type=int), request.args.get("skill", 1, type=int))
+                              request.args.get("time", 1, type=int), request.args.get("skill", 1, type=int),
+                              request.args.get("witness", 1, type=int))
     return _page("board_matrix.html", eid, state, rev, "Matriks kapasitas", **matrix_view)
 
 

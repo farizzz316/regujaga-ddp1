@@ -9,8 +9,10 @@
 <section class="panel stack">
   <h2>{{ preview.description }}</h2>
   <p>{{ preview.affected|length }} posisi terdampak. {% if preview.released %}Kunci yang perlu dilepas: {{ preview.released|join(', ') }}.{% endif %}</p>
-  <div class="table-wrap"><table><thead><tr><th>Rencana</th><th>Terisi</th><th>Kritis terisi</th><th>Prioritas tinggi terisi</th><th>Dipulihkan</th><th>Perubahan</th><th>Relawan berubah</th><th>Beban puncak</th><th>Waktu</th></tr></thead>
-  <tbody>{% for key, plan in preview.plans.items() %}<tr><th>{{ modes[key] }}</th><td>{{ plan.covered }}/{{ altered.positions|length }}</td><td>{{ plan.critical }}</td><td>{{ plan.high }}</td><td>{{ plan.recovered|length }}/{{ preview.affected|length }}</td><td>{{ plan.changed|length }}</td><td>{{ plan.people|length }}</td><td>{{ plan.peak }} mnt</td><td>{{ '%.3f'|format(plan.elapsed) }} dtk</td></tr>{% endfor %}</tbody></table></div>
+  <div class="proposal-grid">{% for key,plan in preview.plans.items() %}
+  <section class="proposal"><h3>{{modes[key]}}</h3><div class="proposal-number">{{plan.covered}}<small> / {{altered.positions|length}} posisi terisi</small></div>
+  <dl class="key-values">{% for label,value in [('Kritis terisi',plan.critical),('Prioritas tinggi terisi',plan.high),('Kursi dipulihkan',plan.recovered|length ~ ' / ' ~ preview.affected|length),('Perubahan penempatan',plan.changed|length),('Relawan berubah',plan.people|length),('Beban puncak',plan.peak ~ ' mnt'),('Waktu pencarian','%.3f'|format(plan.elapsed) ~ ' dtk')] %}
+  <div><dt>{{label}}</dt><dd>{{value}}</dd></div>{% endfor %}</dl></section>{% endfor %}</div>
   {% set pair=preview.comparison %}
   <h3>Perbandingan dua usulan</h3>
   {% if pair.relationship == 'equal' %}
@@ -28,8 +30,8 @@
   {% if plan.handover.components %}
   <p>Panah mengikuti relawan lama → kursi → relawan baru. Seluruh perubahan diterapkan bersama setelah persetujuan. Jadwal akhir telah diperiksa terhadap semua kendala keras.</p>
   {% for component in plan.handover.components %}
-  <div class="stack"><strong>{{ {'chain':'Rantai','branch':'Percabangan','cycle':'Siklus'}[component.kind] }} {{ loop.index }}{% if component.kind == 'branch' and component.cyclic %} · mengandung siklus{% endif %}</strong>
-  {% if component.path %}<p>{% for node in component.path %}{{ node_label(node,altered) }}{% if not loop.last %} → {% endif %}{% endfor %}</p>
+  <div class="handover-chain"><strong>{{ {'chain':'Rantai','branch':'Percabangan','cycle':'Siklus'}[component.kind] }} {{ loop.index }}{% if component.kind == 'branch' and component.cyclic %} · mengandung siklus{% endif %}</strong>
+  {% if component.path %}<ol class="handover-path">{% for node in component.path %}<li><span class="handover-node {{node[0]}}">{{node_label(node,altered)}}</span>{% if not loop.last %}<span aria-hidden="true"> → </span>{% endif %}</li>{% endfor %}</ol>
   {% else %}
   <ul>{% for source,target in component.edges %}<li>{{ node_label(source,altered) }} → {{ node_label(target,altered) }}</li>{% endfor %}</ul>
   {% endif %}

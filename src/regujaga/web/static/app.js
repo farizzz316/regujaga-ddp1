@@ -81,4 +81,121 @@
       event.target.setAttribute('aria-busy', 'true');
     }
   });
+  const outcomeFilter = $('[data-outcome-filter]');
+  if (outcomeFilter) {
+    const rows = [...document.querySelectorAll('[data-outcome]')];
+    function showOutcomes() {
+      const selected = outcomeFilter.value;
+      rows.forEach(row => { row.hidden = Boolean(selected && row.dataset.outcome !== selected); });
+      $('[data-outcome-count]').textContent = rows.filter(row => !row.hidden).length + ' skenario ditampilkan';
+    }
+    $('[data-filter-controls]').hidden = false;
+    outcomeFilter.addEventListener('change', showOutcomes);
+    showOutcomes();
+    document.querySelectorAll('[data-try-absence]').forEach(link => link.addEventListener('click', event => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      const field = $('#profil-cadangan [name=vid]');
+      if (!field) return;
+      event.preventDefault();
+      field.value = link.dataset.tryAbsence;
+      field.scrollIntoView({block: 'center'});
+      field.focus({preventScroll: true});
+    }));
+  }
+
+  const attendance = $('[data-attendance-filter]');
+  if (attendance) {
+    const rows = [...document.querySelectorAll('[data-attendance-row]')];
+    const tools = $('[data-attendance-tools]');
+    tools.hidden = false;
+    attendance.addEventListener('input', () => {
+      const term = attendance.value.trim().toLocaleLowerCase('id');
+      rows.forEach(row => {
+        const identity = [row.cells[0].textContent, row.cells[2].textContent].join(' ');
+        row.hidden = !identity.toLocaleLowerCase('id').includes(term);
+      });
+      tools.querySelector('output').textContent = rows.filter(row => !row.hidden).length + ' penempatan ditampilkan';
+    });
+  }
+
+  const formatChoice = $('[data-format-choice]');
+  if (formatChoice) {
+    const select = formatChoice.querySelector('select');
+    function showFormat() {
+      document.querySelectorAll('[data-format]').forEach(group => {
+        group.hidden = group.dataset.format !== select.value;
+        group.disabled = group.hidden;
+        group.querySelectorAll('input[type=file]').forEach(input => { input.required = !group.hidden; });
+      });
+    }
+    formatChoice.hidden = false;
+    select.addEventListener('change', showFormat);
+    showFormat();
+  }
+
+  const selectedCount = $('[data-selected-count]');
+  if (selectedCount) {
+    const form = selectedCount.closest('form');
+    const update = () => {
+      const count = form.querySelectorAll('[name=selected]:checked').length;
+      selectedCount.textContent = count + ' relawan dipilih';
+      form.querySelector('button').disabled = count === 0;
+    };
+    form.addEventListener('change', update);
+    update();
+  }
+
+  let nextError = 0;
+  document.addEventListener('invalid', event => {
+    const input = event.target;
+    if (!input.matches('input,select,textarea')) return;
+    let note = document.getElementById(input.dataset.errorId || '');
+    if (!note) {
+      note = document.createElement('span');
+      note.id = 'field-error-' + (++nextError);
+      note.className = 'field-error';
+      input.dataset.errorId = note.id;
+      input.insertAdjacentElement('afterend', note);
+      input.setAttribute('aria-describedby', [input.getAttribute('aria-describedby'),note.id].filter(Boolean).join(' '));
+    }
+    note.textContent = input.validity.valueMissing ? 'Isi kolom ini sebelum melanjutkan.' : input.validationMessage;
+    input.setAttribute('aria-invalid', 'true');
+  }, true);
+  function clearError(event) {
+    const input = event.target;
+    if (!input.dataset.errorId || !input.validity.valid) return;
+    document.getElementById(input.dataset.errorId)?.remove();
+    const rest = input.getAttribute('aria-describedby').split(' ').filter(id => id !== input.dataset.errorId);
+    if (rest.length) input.setAttribute('aria-describedby',rest.join(' '));
+    else input.removeAttribute('aria-describedby');
+    input.removeAttribute('aria-invalid');
+    delete input.dataset.errorId;
+  }
+  document.addEventListener('input', clearError);
+  document.addEventListener('change', clearError);
+
+  const backForm = $('[data-back-form]');
+  if (backForm && document.referrer && new URL(document.referrer).origin === location.origin) {
+    backForm.hidden = false;
+    backForm.addEventListener('click', () => history.back());
+  }
+  // Make only overflowing data tables additional keyboard stops.
+  const tableObserver = new ResizeObserver(entries => {
+    entries.forEach(({target}) => {
+      if (target.clientWidth && target.scrollWidth > target.clientWidth + 1) {
+        target.tabIndex = 0;
+        target.setAttribute('role', 'region');
+        if (!target.hasAttribute('aria-label')) {
+          const title = target.closest('section, details')?.querySelector('h2, h3, summary');
+          target.setAttribute('aria-label', 'Tabel ' + (title?.textContent.trim() || 'data acara'));
+        }
+      } else if (!target.hasAttribute('data-fixed-tabstop')) {
+        target.removeAttribute('tabindex');
+      }
+    });
+  });
+  document.querySelectorAll('.table-wrap').forEach(table => {
+    if (table.hasAttribute('tabindex')) table.dataset.fixedTabstop = '';
+    tableObserver.observe(table);
+  });
 })();

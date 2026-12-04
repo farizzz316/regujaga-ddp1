@@ -1,12 +1,13 @@
 {% extends "base.html" %}
 {% block content %}
 <div class="page-head"><div><h1>Lab optimasi</h1><p class="muted">Bandingkan lima metode dengan data, kendala, dan prioritas acara yang sama.</p></div></div>
-<section class="panel"><h2>Eksperimen</h2>
+<nav class="view-tabs" aria-label="Bagian Lab"><a href="#eksperimen">Eksperimen</a><a href="#hasil">Hasil perbandingan</a><a href="#jejak">Jejak keputusan</a></nav>
+<section class="panel" id="eksperimen"><h2>Eksperimen</h2>
 <details><summary>Dataset acara · {{state.name}}</summary><ul>{% for event in events %}<li><a href="{{url_for('board.lab',eid=event.id)}}">{{event.name}}</a></li>{% endfor %}</ul></details>
 <form class="toolbar" method="post" action="{{url_for('board.experiment',eid=eid)}}"><input type="hidden" name="csrf_token" value="{{csrf_token()}}"><input type="hidden" name="rev" value="{{rev}}">
 <label>Batas node per pencarian<input name="nodes" type="number" value="10000" min="0" max="100000" required></label><label>Detik per pencarian<input type="number" name="seconds" step=".1" value="1" min="0" max="5" required></label>
 <button class="btn primary">Bandingkan algoritma</button></form></section>
-<section class="panel"><h2>Hasil perbandingan</h2>
+<section class="panel" id="hasil"><h2>Hasil perbandingan</h2>
 {% if state.benchmarks %}<p class="muted">Revisi masukan {{state.benchmark_rev}} · {{state.benchmark_total}} posisi · batas {{state.benchmark_limits[0]}} node dan {{state.benchmark_limits[1]}} detik. Jadwal aktif tetap tersedia di papan jadwal.</p>
 <div class="table-wrap"><table><thead><tr><th>Metode</th><th>Cakupan</th><th>Critical terisi</th><th>Beban puncak</th><th>Pelanggaran</th><th>Waktu (ms)</th><th>Node</th><th>Pruning</th><th>Status</th></tr></thead>
 <tbody>{% for r in state.benchmarks %}<tr><th>{{methods[r.method]}}</th><td>{{r.coverage}}/{{state.benchmark_total}}{% if state.benchmark_total %}<br><meter aria-label="Cakupan {{methods[r.method]}}" min="0" max="{{state.benchmark_total}}" value="{{r.coverage}}"></meter> {{ "%.0f"|format(100*r.coverage/state.benchmark_total) }}%{% endif %}</td><td>{{r.critical}}</td><td>{{r.max_load}}</td><td>{{r.violations}}</td><td>{{ "%.2f"|format(r.elapsed*1000) }}</td><td>{{r.nodes}}</td><td>{{r.pruned}}</td><td>{{statuses.get(r.status,r.status)}}</td></tr>{% endfor %}</tbody></table></div>
@@ -37,7 +38,7 @@
 {% if trace %}
 {% set titles = {'incumbent':'Perbarui jadwal terbaik','empty':'Propagasi kursi kosong','bound':'Pangkas cabang','mrv':'Pilih kursi dengan MRV','lcv':'Coba relawan menurut LCV','vacancy':'Coba cabang kursi kosong'} %}
 <div data-trace-player>
-<div class="toolbar" hidden data-trace-controls><button type="button" class="btn" data-back>Sebelumnya</button><button type="button" class="btn" data-forward>Berikutnya</button><output aria-live="polite" data-trace-status></output></div>
+<div class="toolbar" hidden data-trace-controls><button type="button" class="btn" data-back>Sebelumnya</button><button type="button" class="btn" data-forward>Berikutnya</button><output aria-live="polite" data-trace-status></output><label>Langkah<input type="range" min="1" max="{{trace|length}}" value="1" data-step-index></label></div>
 {% for step in trace %}<article data-trace-step>
 <h3>{{loop.index}}. {{titles[step.kind]}}</h3>
 {% if step.node == 0 %}<p>Inisialisasi sebelum DFS.</p>{% else %}<p>Simpul DFS {{step.node}}.</p>{% endif %}

@@ -1,7 +1,6 @@
 {% extends "base.html" %}
 {% block content %}
-<a href="{{url_for('board.schedule',eid=eid)}}">Kembali ke papan jadwal</a>
-<div class="page-head"><div><h1>{{p.name}}</h1><p class="muted">{{p.id}} · {{p.priority}} · {{p.division}} · {{p.location}} · {{clock(p.start)}}–{{clock(p.end)}}</p></div></div>
+<div class="page-head"><div><a class="return-link" href="{{url_for('board.schedule',eid=eid,**board_filters)}}">← Kembali ke papan jadwal</a><h1>{{p.name}}</h1><p class="muted">{{p.id}} · {{p.priority}} · {{p.division}} · {{p.location}} · {{clock(p.start)}}–{{clock(p.end)}}</p></div></div>
 <section class="panel"><div class="panel-head"><h2>Penempatan manual</h2><span class="badge {{'success' if vid else 'warning'}}">{{ 'Terkunci' if p.id in state.locks else ('Terisi' if vid else 'Kosong') }}</span></div>
 <p>{{state.volunteers[vid].name if vid else 'Belum ada petugas.'}}{% if p.notes %} · {{p.notes}}{% endif %}</p>
 {% macro fields(action) %}<input type="hidden" name="csrf_token" value="{{csrf_token()}}"><input type="hidden" name="rev" value="{{rev}}"><input type="hidden" name="pid" value="{{p.id}}"><input type="hidden" name="action" value="{{action}}">{% endmacro %}

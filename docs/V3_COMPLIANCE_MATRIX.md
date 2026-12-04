@@ -26,3 +26,6 @@ Cabang ini melanjutkan paket 2.0.0 dari commit `95e902a`. Huruf A–Q mengikuti 
 ## Membaca bukti
 
 Jalankan `python -m unittest discover -s tests -v` dari akar proyek. Untuk hanya memeriksa satu kelompok, gunakan misalnya `python -m unittest discover -s tests -p test_resilience.py -v`. Pada Linux headless gunakan Xvfb agar uji Tkinter ikut berjalan. Bukti waktu eksekusi, kendala mesin dan data sintetis dicatat terpisah dari bukti akademik. [Prosedur uji](PENGUJIAN.md) · [Benchmark](BENCHMARK_V3.md) · [Audit, pustaka dan roadmap](AUDIT_DAN_ROADMAP_V3.md)
+
+
+Pada branch antarmuka koordinator, matriks kapasitas menambahkan graf saksi serta tabel pasangan lokal. Uji integrasi memeriksa tiga kursi yang berbagi satu kandidat dan tepat satu sisi matching. Hasil N−1 bisa difilter, skenario dapat diteruskan ke perbandingan profil, dan jejak MRV/LCV memiliki penggeser langkah. Modul penjadwalan serta batas pembuktian tetap mengikuti matriks di atas. [Perubahan antarmuka](UI_UX_IMPROVEMENTS.md) · [Bukti QA](VISUAL_QA.md)
