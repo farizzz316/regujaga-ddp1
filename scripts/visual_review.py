@@ -23,7 +23,7 @@ PAGES = {"dashboard": "", "agenda": "board?view=timeline", "seat": "board/seat?p
          "profile": "volunteers?profile=V001", "empty-search": "board?q=TanpaKecocokan"}
 VIEWPORTS = {360: 800, 390: 844, 768: 1024, 1024: 768, 1366: 768, 1440: 900, 1920: 1080}
 CAPTURES = {"dashboard", "agenda", "n1", "recovery"}
-AXE_PAGES = {"dashboard", "agenda", "n1", "recovery", "people", "import", "lab", "attendance", "csv", "person-form", "shift-form"}
+AXE_PAGES = {"dashboard", "agenda", "n1", "recovery", "people", "import", "lab", "attendance", "csv", "person-form", "shift-form", "graph"}
 
 
 def audit(page, name, width, args, results):
@@ -74,6 +74,11 @@ def main():
                     if not response.ok:
                         raise RuntimeError(f"{route}: HTTP {response.status}")
                     audit(page, name, width, args, results)
+                page.goto(base + "matrix")
+                detail = page.locator("#bottleneck details")
+                graph = page.locator("#bukti-matching details")
+                (graph if graph.count() else detail.first).locator("summary").click()
+                audit(page, "graph", width, args, results)
                 page.goto(base + "import")
                 fmt = page.locator("[data-format-choice] select")
                 if fmt.count():

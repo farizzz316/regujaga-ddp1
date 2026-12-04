@@ -78,6 +78,17 @@ class BoardTests(TestCase):
         self.assertEqual(data["availability"]["V001"][idx], "Tersedia")
         self.assertEqual(self.client.get(self.base + "/matrix").status_code, 200)
 
+    def test_bottleneck_graph_shows_actual_candidates_and_matching(self):
+        with self.app.app_context():
+            eid = store.create_event(demo_state("langka", 8, 42))
+        page = self.client.get(f"/e/{eid}/matrix").get_data(as_text=True)
+        self.assertIn("3 kursi berbagi 1 kandidat", page)
+        for seat in ("P001", "P002", "P003"):
+            self.assertIn(f'data-seat="{seat}" data-person="V001"', page)
+        self.assertEqual(page.count('class="paired" data-seat='), 1)
+        self.assertEqual(page.count('class="possible" data-seat='), 2)
+        self.assertIn("Contoh pasangan lokal", page)
+
     def test_experiment_same_snapshot_then_solver_draft(self):
         url, future = self.submit("/lab/run", nodes=50, seconds=.5)
         future.result(timeout=10)
