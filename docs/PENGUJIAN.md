@@ -8,6 +8,32 @@ python -m unittest discover -s tests -v
 
 Uji integrasi membuat jendela Tk dan menekan tombol lewat `invoke()`. Uji mengganti dialog pemilih berkas dan kotak pesan agar bisa berjalan otomatis. Di desktop Linux, gunakan sesi grafis biasa. Di Linux tanpa monitor, gunakan `xvfb-run -a python -m unittest discover -s tests -v` jika Xvfb terpasang. Periksa jumlah `skipped` pada ringkasan. Tanpa Tk atau layar, tiga uji GUI akan dilewati.
 
+## Pengujian antarmuka koordinator
+
+Baseline a6bef8b memiliki 140 uji lulus. Pada branch antarmuka, 141 uji lulus di Linux pada Python 3.12.14 dan 3.14.10, termasuk tiga uji Tkinter di layar virtual. Uji tambahan membaca hasil graf pada halaman matriks dan memeriksa tiga sisi ke satu relawan, tepat satu pasangan matching, dan tabel pendamping. Startup Flask dan Tkinter dijalankan dari salinan bersih. Wheel berhasil dipasang dan memuat templat, enam CSV demo serta 26 modul. Untuk hasil Ubuntu/Windows pada revisi PR, lihat [GitHub Actions](https://github.com/farizzz316/regujaga-ddp1/actions/workflows/test.yml).
+
+Eksekusi benchmark yang sama tetap memvalidasi hard constraints untuk setiap keluaran. Empat dataset × lima metode × tiga ulangan menghasilkan **60 jadwal sah**. Dengan seed 42, 3.000 node dan 0,5 detik per run, metode MRV/LCV menghasilkan 5/7, 10/10, 32/32 dan 82/82 posisi terisi. Median waktunya berturut-turut 3,050, 65,828, 184,520 dan 500,123 ms di host uji. Hanya kasus pertama selesai dengan status optimal terbukti. Kasus kedua/ketiga berhenti pada batas node dan kasus keempat pada batas waktu. Perubahan antarmuka tidak mengubah fungsi objektif. [Benchmark V2 dan perencanaan](BENCHMARK_V3.md)
+
+Benchmark N−1 menggunakan anggaran 1 detik global, 1.200 node dan 0,05 detik per skenario, dengan tiga ulangan. Pada 8, 30, 80 dan 200 relawan, run yang dilaporkan sempat mencoba 8, 30, 60 dan 18 skenario. Median durasi 2,269, 88,821, 1.001,294 dan 1.002,023 ms. Pada contoh satu kursi interpreter, satu salinan profil yang sesuai cukup dan minimumnya terbukti. Tanpa kemampuan yang diperlukan, tiga tambahan masih kurang. Waktu dan jumlah percobaan sebelum cutoff akan bervariasi menurut mesin.
+
+Untuk mereproduksi smoke dan audit visual, dari lingkungan virtual proyek:
+
+```bash
+python -m pip install playwright
+python -m playwright install chromium
+python scripts/browser_smoke.py
+python scripts/visual_review.py --output output/ui
+```
+
+Untuk mengaktifkan pemeriksaan aksesibilitas yang sama, siapkan Node.js/npm pada komputer penguji dan jalankan:
+
+```bash
+npm install --prefix output/ui-tools axe-core@4.14.1
+python scripts/visual_review.py --output output/ui --axe output/ui-tools/node_modules/axe-core/axe.min.js
+```
+
+Berikan `--chromium /path/ke/chromium` jika memakai browser yang telah terpasang. Kedua skrip membuat database sementara. Output PNG dan JSON tersimpan di folder output lokal. Smoke operasional, tujuh viewport dan uji media cetak dijelaskan di [laporan QA](VISUAL_QA.md).
+
 ## Pengujian cabang perencanaan
 
 Pada Linux dengan Xvfb, 140 uji lulus di Python 3.12.14 dan 3.14.10, termasuk tiga uji Tkinter. Snapshot pengujian menggunakan basis data sementara. Smoke Chromium memeriksa formulir acara, analisis N−1, cadangan, persetujuan pembatalan, unduhan CSV dan navigasi dengan keyboard. Lebar layar yang diuji adalah 320, 375, 768 dan 1280 piksel. Perintah Playwright di bawah menjalankan alur tersebut.

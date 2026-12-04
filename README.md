@@ -4,11 +4,13 @@ Bila satu-satunya interpreter batal hadir, apakah kursi kritis masih bisa diisi?
 
 Proyek kelompok DDP1 (CSGE601020), Fasilkom UI, semester gasal 2026/2027. Aplikasi web berjalan di komputer koordinator dengan Python, Flask dan SQLite. Contoh acara bersifat sintetis. Pengembangan teknis dibantu Codex.
 
-![Uji empat kemungkinan absensi pada acara Keterampilan Langka dan perbedaan dampaknya pada kursi Critical](docs/perencanaan-cadangan.png)
+![Pusat operasi acara Keterampilan Langka. Enam dari sepuluh kursi terisi dan koordinator dapat langsung memeriksa empat kursi kosong.](docs/ui/dashboard-desktop-after.webp)
+
+[Tampilan sebelum dan sesudah](docs/VISUAL_QA.md) · [Alasan desain dan prototipe](DESIGN.md)
 
 ## Menjalankan aplikasi
 
-Gunakan Python 3.10 atau lebih baru. Unduh atau clone [branch perencanaan cadangan](https://github.com/farizzz316/regujaga-ddp1/tree/feature/resilient-planning). Di Windows, ekstrak folder proyek lalu klik **JALANKAN_REGUJAGA_V2.bat**. Launcher membuat lingkungan virtual, memeriksa dependensi dan membuka browser. Untuk PowerShell:
+Gunakan Python 3.10 atau lebih baru. Unduh atau clone [branch antarmuka koordinator](https://github.com/farizzz316/regujaga-ddp1/tree/feature/regujaga-v3-ui-ux-refinement). Di Windows, ekstrak folder proyek lalu klik **JALANKAN_REGUJAGA_V2.bat**. Launcher membuat lingkungan virtual, memeriksa dependensi dan membuka browser. Untuk PowerShell:
 
 ```powershell
 py -m venv .venv
@@ -38,6 +40,7 @@ Buka **http://127.0.0.1:5000**. Unduh dependensi pada instalasi pertama. Setelah
 
 | Kebutuhan | Dokumen |
 |---|---|
+| Mempelajari rancangan dan bukti visual | [Sistem desain](docs/DESIGN_SYSTEM.md) · [Audit UX](docs/UX_AUDIT.md) · [Perubahan per halaman](docs/UI_UX_IMPROVEMENTS.md) |
 | Mengenal alur aplikasi dan membaca laporan | [Panduan pengguna](docs/PANDUAN_PENGGUNA.md) |
 | Memahami model, objektif dan batas pencarian | [Algoritma](docs/ALGORITMA_V2.md) · [Perbandingan dengan V2 dan benchmark N−1](docs/BENCHMARK_V3.md) |
 | Memeriksa fitur dan keterbatasan | [Matriks kandidat V3](docs/V3_COMPLIANCE_MATRIX.md) · [Audit dan roadmap](docs/AUDIT_DAN_ROADMAP_V3.md) · [Changelog](CHANGELOG.md) |
