@@ -18,4 +18,6 @@ Siapkan dua acara sintetis baru, **Keterampilan Langka** dan **Jebakan Greedy**,
 | 11:10–12:40 | Ikuti satu jalur Flask → layanan penjadwalan → validator → SQLite. Tampilkan uji oracle kecil, uji transaksi impor, dan hasil suite tim. | Tunjukkan penggunaan list/dict, fungsi, perulangan serta konsep di luar kelas berupa matching dan optimasi leksikografis. Jelaskan batas waktu pencarian. |
 | 12:40–13:30 | Tutup dengan satu keputusan koordinator, temuan validasi nyata jika ada, dan riwayat PR yang benar-benar dikerjakan anggota. | Bedakan bukti kelayakan matematis dari bukti manfaat bagi pengguna. Sebutkan pekerjaan lanjutan yang didukung umpan balik. |
 
+Pada segmen matriks, buka **Periksa hubungan kursi dan kandidat**. Tunjuk satu garis utuh dan dua garis putus-putus pada saksi tiga kursi interpreter. Lanjutkan dari baris V001 pada hasil N−1 ke percobaan profil cadangan. Gunakan durasi segmen yang sama.
+
 **Sebelum menyerahkan.** Cek durasi akhir maksimal 15 menit, suara tiap anggota, keterbacaan teks dan akses tautan video. Untuk rekaman ulang, muat kembali demo baru agar percobaan dimulai dari kondisi yang sama. Sembunyikan akun, token, dan data relawan asli.

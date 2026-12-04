@@ -1,5 +1,13 @@
 # Riwayat perubahan
 
+## Antarmuka koordinator · sebelum rilis
+
+- Pusat operasi menampilkan rasio terisi dan tindakan yang dapat dilakukan. Menu mengikuti urutan menyiapkan acara, menjadwalkan, menguji ketahanan, mencatat pelaksanaan dan membuka arsip.
+- Linimasa menempatkan shift pada sumbu jam. Pemeriksaan kursi dan penguncian mempertahankan filter ketika koordinator kembali. Matriks menunjukkan graf serta tabel saksi kekurangan yang dihitung solver kapasitas.
+- Hasil N−1 dapat difilter dan diteruskan ke uji cadangan. Dua proposal pemulihan dapat dibandingkan per metrik, dan jejak Lab memiliki penggeser langkah.
+- Formulir impor, penanda validasi, pencarian kehadiran, perbandingan revisi dan tata cetak diperbarui. Font, ikon dan lisensi tersedia lokal.
+- Pengujian browser tambahan mencakup alur pengembalian cadangan, termasuk perlindungan catatan check-out. [Bukti visual dan QA](docs/VISUAL_QA.md)
+
 ## Branch perencanaan cadangan · sebelum rilis
 
 - Matriks menghitung matching maksimum per interval dan menunjukkan kelompok kursi yang bersaing mendapatkan relawan yang sama.

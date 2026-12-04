@@ -22,7 +22,7 @@ PAGES = {"dashboard": "", "agenda": "board?view=timeline", "seat": "board/seat?p
          "person-form": "volunteers?new=1", "shift-form": "positions?new=1",
          "profile": "volunteers?profile=V001", "empty-search": "board?q=TanpaKecocokan"}
 VIEWPORTS = {360: 800, 390: 844, 768: 1024, 1024: 768, 1366: 768, 1440: 900, 1920: 1080}
-CAPTURES = {"dashboard", "agenda", "n1", "recovery"}
+CAPTURES = {"dashboard", "agenda", "n1", "recovery", "graph"}
 AXE_PAGES = {"dashboard", "agenda", "n1", "recovery", "people", "import", "lab", "attendance", "csv", "person-form", "shift-form", "graph"}
 
 
@@ -77,7 +77,9 @@ def main():
                 page.goto(base + "matrix")
                 detail = page.locator("#bottleneck details")
                 graph = page.locator("#bukti-matching details")
-                (graph if graph.count() else detail.first).locator("summary").click()
+                witness = graph if graph.count() else detail.first
+                witness.locator("summary").click()
+                witness.evaluate("el => el.scrollIntoView({block: 'center'})")
                 audit(page, "graph", width, args, results)
                 page.goto(base + "import")
                 fmt = page.locator("[data-format-choice] select")
