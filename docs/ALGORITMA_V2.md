@@ -19,7 +19,7 @@ Semua komponen berikut dibandingkan dari kiri ke kanan. Perbaikan pada komponen 
 |---|---|---|
 | 1–3 | Maksimalkan Critical, High, lalu total terisi | Hitung kursi, termasuk tiap kursi tambahan pada peran yang sama |
 | 4 | Minimalkan gangguan | Banyak ID kursi dengan penghuni berbeda antara versi awal dan usulan, termasuk pergantian dari/ke kosong. Komponen ini bernilai nol pada penghitungan global |
-| 5–6 | Ratakan distribusi jumlah dan menit tugas | Untuk N relawan aktif (termasuk yang mengerjakan nol tugas), hitung N × Σx² − (Σx)², setara dengan jumlah kuadrat selisih semua pasangan. Nol untuk N=0 |
+| 5–6 | Ratakan distribusi jumlah dan menit tugas | Untuk N orang (semua relawan aktif serta petugas nonaktif yang sudah menyelesaikan tugas), hitung N × Σx² − (Σx)², setara dengan jumlah kuadrat selisih semua pasangan. Nol untuk N=0 |
 | 7 | Maksimalkan kecocokan preferensi | Satu poin untuk penugasan yang nama peran atau salah satu keterampilannya disukai relawan |
 | 8–10 | Minimalkan pemakaian cadangan, perpindahan lokasi, lalu waktu tunggu | Hitung penugasan cadangan, perubahan lokasi antarshift berurutan, dan total menit jeda antarshift bagi tiap relawan |
 | Terakhir | Pecahkan seri | Baca kursi menurut ID terurut. Prioritaskan kursi terisi, lalu ID relawan terkecil menurut urutan Unicode Python |
