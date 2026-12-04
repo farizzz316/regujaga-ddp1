@@ -2,7 +2,7 @@
 {% block content %}
 <div class="page-head"><div><h1>Simulator skenario</h1><p>Uji perubahan kapasitas pada salinan acara. Jadwal aktif tetap tersimpan.</p></div></div>
 <section class="panel"><h2>Parameter gangguan</h2>
-<form method="post" class="stack" data-ops-form><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="rev" value="{{ rev }}">
+<form method="post" action="#hasil-simulasi" class="stack" data-ops-form><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="rev" value="{{ rev }}">
 <div class="form-grid">
 <label>Skenario<select name="scenario" data-switch>{% for k,v in scenarios.items() %}<option value="{{ k }}" {{ 'selected' if data.get('scenario') == k }}>{{ v }}</option>{% endfor %}</select></label>
 <label>Pengulangan<input type="number" name="repeat" min="1" max="30" value="{{ data.get('repeat',5) }}"></label>
@@ -17,8 +17,8 @@
 <div><button class="btn primary">Jalankan simulasi</button></div>
 </form></section>
 {% if result %}
-<section class="panel"><h2>Hasil {{ result.records|length }} percobaan</h2>
-<div class="grid-3"><div><strong>{{ '%.1f'|format(result.mean) }}%</strong><p>Cakupan rata-rata</p></div><div><strong>{{ '%.1f'|format(result.minimum) }}%</strong><p>Cakupan terendah</p></div><div><strong>{{ result.critical_failures }}/{{ result.records|length }}</strong><p>Percobaan dengan kursi kritis kosong</p></div></div>
+<section class="panel" id="hasil-simulasi"><h2>Hasil {{ result.records|length }} percobaan</h2>
+<div class="grid-3 simulation-results"><div><strong>{{ '%.1f'|format(result.mean) }}%</strong><p>Cakupan rata-rata</p></div><div><strong>{{ '%.1f'|format(result.minimum) }}%</strong><p>Cakupan terendah</p></div><div><strong>{{ result.critical_failures }}/{{ result.records|length }}</strong><p>Percobaan dengan kursi kritis kosong</p></div></div>
 <p>Rata-rata {{ '%.1f'|format(result.mean_replaced) }} petugas diganti per percobaan. Jumlah cadangan terbanyak yang ditugaskan adalah {{ result.max_reserve }} orang. Kebutuhan tambahan bergantung pada keterampilan dan waktu lowong.</p>
 {% if result.vulnerable %}<h3>Posisi rentan</h3><div class="table-wrap"><table><thead><tr><th>Posisi</th><th>Frekuensi kosong</th></tr></thead><tbody>{% for pid,n in result.vulnerable %}<tr><td>{{ state.positions.get(pid,{}).get('name','Posisi tambahan') }} · {{ pid }}</td><td><progress value="{{n}}" max="{{ result.records|length }}" aria-label="Frekuensi kosong"></progress> {{ n }}/{{ result.records|length }}</td></tr>{% endfor %}</tbody></table></div>{% endif %}
 <h3>Rincian percobaan · seed {{ result.seed }}</h3>

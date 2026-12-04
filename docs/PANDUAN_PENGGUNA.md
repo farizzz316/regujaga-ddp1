@@ -1,5 +1,9 @@
 # Panduan koordinator
 
+## Memilih langkah dari pusat operasi
+
+Buka acara dan baca **Cakupan jadwal** bersama angka terisi dan kebutuhan. Status acara di samping tanggal mengikuti pengaturan koordinator. Klik tindakan di sisi cakupan untuk melanjutkan pekerjaan yang disarankan. Di **Penempatan per sesi dan divisi**, pilih **Sesi** untuk mencari jam yang kekurangan orang atau **Divisi** untuk melihat pembagian antarunit. Gunakan **Cari menu** atau Ctrl+K untuk berpindah halaman.
+
 ## Siapkan acara
 
 Buka **Daftar acara** untuk membuat acara kosong atau memuat salah satu dari delapan contoh sintetis. Ukuran contoh menentukan jumlah relawan, seed menentukan variasi keterampilan. **Konfigurasi acara** mengatur tanggal, lokasi, jam operasi, divisi, kategori dan waktu pindah lokasi. Duplikasi menyalin konfigurasi dan kebutuhan kursi untuk acara baru.
@@ -7,6 +11,8 @@ Buka **Daftar acara** untuk membuat acara kosong atau memuat salah satu dari del
 Di **Relawan**, masukkan keterampilan dengan level, batas tugas, batas menit, jeda istirahat dan rentang tersedia. Pilih beberapa orang sebelum mengirim perubahan massal. Gunakan pencarian dan filter untuk menemukan profil, beban dan riwayatnya. Di **Posisi & shift**, tentukan interval mulai dan selesai, keahlian minimum, prioritas dan jumlah petugas. Tiga petugas menghasilkan tiga kursi yang dapat diisi terpisah. Shift 08.00–10.00 dan 10.00–12.00 dapat dikerjakan orang yang sama jika kapasitas, istirahat dan perpindahan mengizinkan.
 
 ### Mengimpor data acara
+
+Pilih **Format unggahan**. Excel memerlukan satu workbook, sedangkan pilihan CSV menampilkan dua masukan dan dua tautan templat. Berkas disimpan sesudah pratinjau disetujui.
 
 Di **Impor data**, pilih satu workbook XLSX yang memiliki tepat dua sheet bernama `volunteers` dan `positions`, atau dua CSV UTF-8 berpemisah koma. Unduh templat dari halaman tersebut agar nama kolom langsung dikenali. Kedua tabel harus menggunakan format yang sama. Salah satu boleh berisi header saja. Isi maksimal 1.000 baris per tabel, gabungan unggahan maksimal 2 MiB termasuk formulir, dan XLSX maksimal 8 MiB setelah dibuka. Gunakan nilai biasa untuk sel kerja dan format teks untuk ID dengan nol awal.
 
@@ -26,11 +32,17 @@ Pengguna versi desktop dapat mengimpor `volunteers.csv` dan `positions.csv` lama
 3. Pada **Papan jadwal**, pilih metode, batas node dan waktu, lalu pilih hasil aktif atau draf. Setelah pekerjaan latar selesai, lihat kursi yang masih kosong. Buka kursi untuk memeriksa hambatan konkret tiap calon, menugaskan manual, mengunci atau melepas kunci. Gunakan agenda harian, linimasa atau kelompok relawan/divisi/lokasi sesuai pekerjaan.
 4. Gunakan **Riwayat jadwal** untuk memeriksa draf, menyetujui hasil, membandingkan dua revisi atau memulihkan penempatan. Jika acara berubah saat tab lama terbuka, muat ulang dan periksa kembali kandidat.
 
+Di tampilan **Linimasa**, posisi blok mengikuti jam sesungguhnya. Pilih blok untuk memeriksa kandidat atau mengunci petugas. **Kembali ke papan jadwal** membuka kembali tampilan dengan pencarian dan filter yang dipilih. Pada layar sentuh, geser isi linimasa untuk membaca waktu di luar layar. Tabel tersedia melalui tab **Tabel**.
+
 ## Menguji target kritis sebelum acara
 
 Di **Matriks kapasitas**, periksa kelompok kursi yang berjalan bersamaan. Jika tiga kursi hanya mempunyai dua kandidat berbeda, sekurangnya satu akan kosong pada interval itu. Perhatikan ID kursi dan kandidat pada bukti. Kekurangan antarinterval dapat melibatkan orang yang sama. Untuk memeriksa durasi, waktu istirahat dan perjalanan sepanjang hari, jalankan optimasi papan jadwal.
 
 Di **Perencanaan cadangan**, pilih **Uji ketahanan N−1**. Setiap skenario menghilangkan satu relawan aktif, lalu menguji apakah semua posisi Critical tetap terisi. Lihat jumlah kursi kritis kosong pada jadwal awal sebelum membaca dampak tambahan. Hasil **Target tercapai** memiliki contoh penempatan yang sah. **Kekurangan terbukti** berarti pencarian menuntaskan pembuktian untuk skenario itu. **Belum pasti** berarti batas pencarian menghalangi kesimpulan, sedangkan **Belum diuji** berarti anggaran keseluruhan habis sebelum skenario tersebut. Jika acara belum memiliki posisi Critical, tetapkan prioritas yang benar di **Posisi & shift**.
+
+Di **Bukti kekurangan** pada matriks, buka **Periksa hubungan kursi dan kandidat**. Garis utuh menunjukkan contoh pasangan lokal, garis putus-putus menunjukkan kandidat lain. Tabel memuat nama orang serta ID. Kelompok besar ditampilkan sebagai tabel. Bukti berlaku pada interval yang ditampilkan.
+
+Pada hasil N−1, pilih **Hasil yang ditampilkan** untuk menyaring kesimpulan. Buka **Rincian** pada skenario yang sudah dihitung. Pilih **Bandingkan cadangan untuk relawan ini** untuk mengisi pilihan relawan absen.
 
 Untuk menilai perekrutan, pilih relawan yang diasumsikan absen dan profil kandidat yang mungkin dicari. **Bandingkan cadangan** menunjukkan jadwal dengan nol dan satu salinan hipotetis profil itu. Tabel berikutnya menguji tambahan hingga batas pilihan 1–4 orang dengan profil yang sama. Baca perbedaan antara minimum terbukti, rentang, belum diketahui dan batas yang belum cukup. Hasil berlaku pada aturan acara, target dan jenis profil tersebut. Periksa ketersediaan calon sebenarnya sebelum merekrut atau mengubah roster.
 
@@ -54,3 +66,9 @@ Buka **Kehadiran** untuk mencatat check-in, terlambat dan check-out. Dari petuga
 | Konflik dan waktu | Konflik mengikuti hasil pemeriksaan aturan. Waktu diambil dari eksekusi solver yang tercatat. |
 
 Rasio tanpa denominator tampil sebagai tanda pisah atau nilai kosong. Buka **Laporan**, pilih jenis keluaran, gunakan filter, lalu unduh CSV atau cetak halaman. Di **Cadangan data**, ekspor JSON untuk satu acara dan tinjau sebelum restore. Untuk menyimpan seluruh riwayat semua acara, gunakan prosedur [backup SQLite](DATABASE_SCHEMA.md).
+
+## Mengikuti jejak dan memulihkan data
+
+Di **Lab optimasi**, buka **Jejak keputusan**, jalankan jejak pada acara kecil lalu gunakan penggeser **Langkah** atau tombol sebelumnya/berikutnya. Penanda menunjukkan langkah aktual dan batas rekaman.
+
+Di **Kehadiran**, cari nama, ID petugas atau posisi untuk menemukan baris pencatatan. Periksa identitas sebelum check-out. Cadangan JSON lama yang akan menghilangkan check-out tersebut ditolak. Untuk pemulihan yang sah, unduh cadangan pada **Cadangan data**, pilih berkas, periksa tabel sebelum/sesudah lalu konfirmasi. **Batalkan pemulihan** membawa Anda kembali tanpa menerapkan pratinjau.
