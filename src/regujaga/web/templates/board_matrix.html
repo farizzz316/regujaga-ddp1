@@ -10,7 +10,7 @@
 <p>Setiap kelompok kursi yang berjalan bersamaan memiliki cukup kandidat berbeda pada pemeriksaan lokal. Gunakan optimasi untuk memeriksa pembagian tugas sepanjang hari.</p>
 {% elif diagnosis.status=='complete' %}<p class="empty">Belum ada kursi yang membutuhkan analisis. Kursi yang telah selesai tidak disertakan.</p>{% endif %}
 {% if diagnosis.windows %}<div class="table-wrap"><table><thead><tr><th>Interval</th><th>Kursi berjalan</th><th>Kapasitas lokal</th><th>Kekurangan</th><th>Bukti</th></tr></thead><tbody>
-{% for w in diagnosis.windows %}<tr><td>{{ clock(w.start) }}–{{ clock(w.end) }}</td><td>{{w.demand}}</td><td>{{w.matched_count}}</td><td><span class="badge {{'warning' if w.deficit else 'success'}}">{{w.deficit}}</span></td><td>
+{% for w in diagnosis.windows %}<tr><td>{{ clock(w.start) }}–{{ clock(w.end) }}</td><td>{{w.demand}}</td><td>{{w.matched_count}} / {{w.demand}}<progress value="{{w.matched_count}}" max="{{w.demand}}" aria-label="Kapasitas interval {{clock(w.start)}}"></progress></td><td><span class="badge {{'warning' if w.deficit else 'success'}}">{{w.deficit}}</span></td><td>
 {% if w.deficit %}<details><summary>Lihat kelompok kursi</summary>
 <p><strong>{{ w.witness_seats|length }} kursi</strong> bersama-sama hanya memiliki <strong>{{w.witness_candidates|length}} kandidat</strong>. Setiap relawan hanya bisa mengisi satu kursi pada waktu ini.</p>
 <p>Kursi: {% for pid in w.witness_seats %}<a href="{{url_for('board.seat',eid=eid,pid=pid)}}">{{pid}}</a>{{ ', ' if not loop.last }}{% endfor %}</p>
@@ -27,7 +27,7 @@
 <button class="btn">Tampilkan matriks</button></form>{% endif %}
 <section class="panel" id="matriks"><h2>Ketersediaan per interval</h2>{% if state.volunteers and windows %}
 <div class="table-wrap"><table><thead><tr><th>Relawan</th>{% for a,b in windows %}<th>{{clock(a)}}–{{clock(b)}}</th>{% endfor %}</tr></thead><tbody>
-{% for v in view_volunteers %}<tr><th>{{v.name}}</th>{% for entry in availability[v.id] %}<td>{{entry}}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>
+{% for v in view_volunteers %}<tr><th>{{v.name}}</th>{% for entry in availability[v.id] %}<td class="capacity-cell {{'available' if entry=='Tersedia' else 'unavailable' if entry=='Tidak tersedia' else 'assigned'}}">{{entry}}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>
 <p class="muted">ID posisi berarti relawan bertugas pada sebagian atau seluruh interval. Dua tugas berurutan dapat muncul pada kolom interval panjang yang sama.</p>
 {% else %}<p class="empty">Tambahkan relawan dan interval posisi untuk melihat ketersediaan.</p>{% endif %}</section>
 <section class="panel"><h2>Tingkat keterampilan</h2>{% if state.volunteers and skills %}<div class="table-wrap"><table><thead><tr><th>Relawan</th>{% for skill in skills %}<th>{{skill}}</th>{% endfor %}</tr></thead><tbody>

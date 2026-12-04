@@ -1,15 +1,15 @@
 {% extends 'base.html' %}{% from 'roster_macros.html' import hidden,text,select with context %}
 {% block content %}
-<div class="page-head"><h1>Daftar acara</h1><a class="btn primary" href="#buat">Buat acara</a></div>
+<div class="page-head"><div><h1>Daftar acara</h1><p>{{events|length}} acara tersimpan di komputer ini</p></div><a class="btn primary" href="#buat">Buat acara</a></div>
 <section class="panel"><div class="table-wrap"><table>
 <thead><tr><th>Acara</th><th>Status</th><th></th></tr></thead><tbody>
-{% for event in events %}<tr><td><strong>{{ event.name }}</strong></td><td><span class="badge">{{ event.status }}</span></td>
+{% for event in events %}<tr><td><a class="row-title" href="/e/{{event.id}}/">{{ event.name }}</a></td><td><span class="badge">{{ event.status }}</span></td>
 <td><a href="/e/{{ event.id }}/">Buka acara</a></td></tr>{% else %}<tr><td colspan="3" class="empty">Belum ada acara. Buat acara pertama atau muat demo.</td></tr>{% endfor %}
 </tbody></table></div></section>
 <div class="grid-2"><section class="panel" id="buat"><h2>Buat acara</h2>
 <form method="post" class="stack">{{ hidden() }}<input type="hidden" name="action" value="create">
 {{ text('name','Nama acara','',true) }}<button class="btn primary">Buat acara kosong</button></form></section>
-<section class="panel"><h2>Muat acara demo</h2><form class="stack" method="post">{{ hidden() }}
+<section class="panel"><h2>Muat acara demo</h2><p class="muted">Coba alur kerja dengan data sintetis di acara terpisah.</p><form class="stack" method="post">{{ hidden() }}
 <input type="hidden" name="action" value="demo">{{ select('scenario','Skenario sintetis',scenarios,'seminar') }}
 <div class="form-grid">{{ text('size','Jumlah relawan',8,true,'number','min="2" max="500"') }}{{ text('seed','Seed acak',42,true,'number','min="0" max="4294967295"') }}</div>
 <button class="btn">Muat acara demo</button></form></section></div>

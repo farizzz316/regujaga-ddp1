@@ -203,9 +203,14 @@ def schedule(eid):
         groups[key].append(row)
     start = min((r["start"] for r in rows), default=0)
     end = max((r["end"] for r in rows), default=1440)
+    # Align the ruler to clock boundaries and leave room for legible labels on phones.
+    span = end - start
+    step = next(n for n in (1, 5, 15, 30, 60, 120, 240) if span <= 6 * n)
+    start = start // step * step
+    end = (end + step - 1) // step * step
     return _page("board.html", eid, state, rev, "Papan jadwal", rows=rows, seat_groups=groups,
                  view=view, views=VIEWS, query=request.args.get("q", ""), status=status,
-                 start=start, end=end)
+                 start=start, end=end, ticks=range(start, end + 1, step))
 
 
 @bp.route("/e/<int:eid>/board/seat", methods=["GET", "POST"])

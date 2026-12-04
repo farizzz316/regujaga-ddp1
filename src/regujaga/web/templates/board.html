@@ -1,6 +1,37 @@
 {% extends "base.html" %}
 {% block content %}
-<div class="page-head"><div><h1>Papan jadwal</h1><p class="muted">{{ state.name }} · {{ state.date }} · {{ state.assignments|length }} dari {{ state.positions|length }} posisi terisi</p></div></div>
+<div class="page-head"><div><h1>Papan jadwal</h1><p class="muted">{{ state.name }} · {{ state.date }} · {{ state.assignments|length }} dari {{ state.positions|length }} posisi terisi</p></div><a href="#optimize" class="btn">Susun penempatan ↓</a></div>
+<section class="panel">
+<nav class="view-tabs" aria-label="Tampilan papan">{% for key,label in views.items() %}
+<a href="{{url_for('board.schedule',eid=eid,view=key,q=query,status=status)}}" {% if view==key %}aria-current="page"{% endif %}>{{label}}</a>{% endfor %}</nav>
+<form class="toolbar" method="get">
+<input type="hidden" name="view" value="{{view}}">
+<label>Cari posisi atau relawan<input type="search" name="q" value="{{ query }}" placeholder="Nama, divisi, atau lokasi"></label>
+<label>Status<select name="status">{% for k,v in [('', 'Semua posisi'),('vacant','Kosong'),('filled','Terisi'),('locked','Terkunci')] %}<option value="{{k}}" {% if k==status %}selected{% endif %}>{{v}}</option>{% endfor %}</select></label><button class="btn">Tampilkan</button>{% if query or status %}<a href="{{url_for('board.schedule',eid=eid,view=view)}}">Hapus filter</a>{% endif %}
+</form>
+{% macro seat_table(items) %}<div class="table-wrap"><table><thead><tr><th>Posisi</th><th>Waktu</th><th>Relawan</th><th>Prioritas</th><th>Penempatan</th></tr></thead><tbody>{% for p in items %}
+<tr><td><a href="{{ url_for('board.seat',eid=eid,pid=p.id) }}">{{ p.name }}</a><br><small class="muted">{{ p.id }} · {{ p.division }} · {{ p.location }}</small></td>
+<td>{{ clock(p.start) }}–{{ clock(p.end) }}</td><td>{{ p.volunteer }}</td>
+<td><span class="badge {{ 'danger' if p.priority=='Critical' else ('warning' if p.priority=='High' else '') }}">{{ p.priority }}</span></td>
+<td><span class="badge {{ 'success' if p.vid else 'warning' }}">{{ 'Terkunci' if p.locked else ('Terisi' if p.vid else 'Kosong') }}</span></td></tr>{% endfor %}</tbody></table></div>{% endmacro %}
+{% if not rows %}<p class="empty">{{ 'Tidak ada posisi yang cocok dengan filter.' if state.positions else 'Belum ada posisi dalam acara ini.' }}</p>
+{% elif view=='table' %}{{ seat_table(rows) }}
+{% elif view=='timeline' %}
+<div class="timeline-pan" role="region" tabindex="0" aria-label="Linimasa penugasan, geser ke samping untuk melihat seluruh waktu">
+<div class="timeline" style="--grid-step:{{100 / (ticks|length-1)}}%">
+<div class="lane axis"><span>Posisi · {{rows|length}}</span><div class="time-scale">
+{% for t in ticks %}<span style="left:{{100*(t-start)/(end-start)}}%">{{clock(t)}}</span>{% endfor %}</div></div>
+{% for p in rows %}<div class="lane"><div class="lane-label"><a href="{{url_for('board.seat',eid=eid,pid=p.id)}}">{{p.name}}</a><small>{{p.id}} · {{p.location}}</small></div>
+<div class="time-track"><a class="shift-block {{'scheduled' if p.vid else 'vacant'}}" href="{{url_for('board.seat',eid=eid,pid=p.id)}}"
+ style="left:{{100*(p.start-start)/(end-start)}}%;width:{{100*(p.end-p.start)/(end-start)}}%"
+ aria-label="{{p.name}} · {{clock(p.start)}}–{{clock(p.end)}} · {{p.volunteer}}{{' · Terkunci' if p.locked}}"
+ title="{{clock(p.start)}}–{{clock(p.end)}} · {{p.volunteer}}">{{p.volunteer if p.vid else 'Kosong'}}{{' · Terkunci' if p.locked}}</a></div></div>{% endfor %}
+</div></div>
+{% else %}
+{% if view=='calendar' %}<h3>Agenda harian · {{state.date}}</h3>{% endif %}
+{% for label,items in seat_groups|dictsort %}<h3>{{ label or 'Tanpa kelompok' }}</h3>{{ seat_table(items) }}{% endfor %}
+{% endif %}
+</section>
 <section id="optimize" class="panel">
 <div class="panel-head"><h2>Susun penempatan</h2></div>
 <form class="toolbar" method="post" action="{{ url_for('board.optimize',eid=eid) }}">
@@ -12,29 +43,5 @@
 <button class="btn primary" type="submit">Optimalkan jadwal</button>
 </form>
 {% if state.last_run is defined and state.last_run %}<p class="muted">Hasil perhitungan terakhir · {{ methods.get(state.last_run.method, state.last_run.method) }} · {{ statuses.get(state.last_run.status, state.last_run.status) }} · {{ state.last_run.nodes }} node · {{ "%.3f"|format(state.last_run.elapsed) }} detik</p>{% endif %}
-</section>
-<section class="panel">
-<div class="panel-head"><h2>Penempatan</h2></div>
-<form class="toolbar" method="get">
-<label>Tampilan<select name="view">{% for k,v in views.items() %}<option value="{{ k }}" {% if view==k %}selected{% endif %}>{{ v }}</option>{% endfor %}</select></label>
-<label>Cari posisi atau relawan<input type="search" name="q" value="{{ query }}" placeholder="Nama, divisi, atau lokasi"></label>
-<label>Status<select name="status">{% for k,v in [('', 'Semua posisi'),('vacant','Kosong'),('filled','Terisi'),('locked','Terkunci')] %}<option value="{{k}}" {% if k==status %}selected{% endif %}>{{v}}</option>{% endfor %}</select></label><button class="btn">Tampilkan</button>
-</form>
-{% macro seat_table(items) %}<div class="table-wrap"><table><thead><tr><th>Posisi</th><th>Waktu</th><th>Relawan</th><th>Prioritas</th><th>Penempatan</th></tr></thead><tbody>{% for p in items %}
-<tr><td><a href="{{ url_for('board.seat',eid=eid,pid=p.id) }}">{{ p.name }}</a><br><small class="muted">{{ p.id }} · {{ p.division }} · {{ p.location }}</small></td>
-<td>{{ clock(p.start) }}–{{ clock(p.end) }}</td><td>{{ p.volunteer }}</td>
-<td><span class="badge {{ 'danger' if p.priority=='Critical' else ('warning' if p.priority=='High' else '') }}">{{ p.priority }}</span></td>
-<td><span class="badge {{ 'success' if p.vid else 'warning' }}">{{ 'Terkunci' if p.locked else ('Terisi' if p.vid else 'Kosong') }}</span></td></tr>{% endfor %}</tbody></table></div>{% endmacro %}
-{% if not rows %}<p class="empty">{{ 'Tidak ada posisi yang cocok dengan filter.' if state.positions else 'Belum ada posisi dalam acara ini.' }}</p>
-{% elif view=='table' %}{{ seat_table(rows) }}
-{% elif view=='timeline' %}
-<div class="table-wrap"><table><thead><tr><th>Posisi</th><th>Waktu</th><th>Rentang {{ clock(start) }}–{{ clock(end) }}</th><th>Relawan</th></tr></thead><tbody>
-{% for p in rows %}<tr><td><a href="{{ url_for('board.seat',eid=eid,pid=p.id) }}">{{p.name}} · {{p.id}}</a></td><td>{{clock(p.start)}}–{{clock(p.end)}}</td>
-<td><svg role="img" aria-label="{{clock(p.start)}}–{{clock(p.end)}}" width="180" height="12" viewBox="0 0 180 12"><rect width="180" height="12" fill="#e8edf4" rx="3"/><rect x="{{180*(p.start-start)/(end-start)}}" width="{{180*(p.end-p.start)/(end-start)}}" height="12" rx="3" fill="{{'#2563eb' if p.vid else '#b45309'}}"/></svg></td>
-<td>{{p.volunteer}}{% if p.locked %} · Terkunci{% endif %}</td></tr>{% endfor %}</tbody></table></div>
-{% else %}
-{% if view=='calendar' %}<h3>Agenda harian · {{state.date}}</h3>{% endif %}
-{% for label,items in seat_groups|dictsort %}<h3>{{ label or 'Tanpa kelompok' }}</h3>{{ seat_table(items) }}{% endfor %}
-{% endif %}
 </section>
 {% endblock %}

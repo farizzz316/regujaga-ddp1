@@ -1,12 +1,12 @@
 {% extends 'base.html' %}{% from 'roster_macros.html' import hidden,text,select with context %}
 {% block content %}<div class="page-head"><h1>Pengaturan acara</h1><a class="btn" href="/events">Daftar acara</a></div>
 <section class="panel"><form method="post" class="stack">{{ hidden(rev) }}<input type="hidden" name="action" value="save">
-<div class="form-grid">{{ text('name','Nama acara',state.name,true) }}{{ text('date','Tanggal',state.date,false,'date') }}
+<fieldset><legend>Identitas acara</legend><div class="form-grid">{{ text('name','Nama acara',state.name,true) }}{{ text('date','Tanggal',state.date,false,'date') }}
 {{ text('location','Lokasi',state.location) }}{{ select('status','Status saat disimpan',statuses,state.status) }}
-{{ text('opens','Jam buka',state.opens|roster_clock,true) }}{{ text('closes','Jam tutup',state.closes|roster_clock,true) }}
+</div></fieldset><fieldset><legend>Jam operasi dan pembagian tugas</legend><div class="form-grid">{{ text('opens','Jam buka',state.opens|roster_clock,true) }}{{ text('closes','Jam tutup',state.closes|roster_clock,true) }}
 {{ text('travel','Perpindahan antarlokasi (menit)',state.travel,true,'number','min="0" max="1440"') }}
 {{ text('divisions','Divisi (pisahkan dengan ;)',state.divisions|join('; ')) }}
-{{ text('categories','Kategori posisi (pisahkan dengan ;)',state.categories|join('; ')) }}</div>
+{{ text('categories','Kategori posisi (pisahkan dengan ;)',state.categories|join('; ')) }}</div></fieldset>
 <label>Deskripsi<textarea name="description">{{ state.description }}</textarea></label>
 <button class="btn primary">Simpan pengaturan</button></form></section>
 <div class="grid-2"><section class="panel"><h2>Duplikasi konfigurasi</h2><form class="stack" method="post">{{ hidden(rev) }}<input type="hidden" name="action" value="duplicate">

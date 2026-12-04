@@ -4,9 +4,10 @@
 <div class="page-head"><div><h1>Kehadiran relawan</h1><p>Catat kedatangan dan kepulangan setiap petugas menggunakan waktu WIB.</p></div></div>
 {% if missing %}<div class="notice warning" role="status">Shift sedang berjalan dan belum ada check-in: {{ missing|join(', ') }}.</div>{% endif %}
 <section class="panel"><h2>Petugas per shift</h2>
+{% if state.assignments %}<div class="filter-tools" data-attendance-tools hidden><label>Cari petugas atau posisi<input type="search" data-attendance-filter></label><output aria-live="polite"></output></div>{% endif %}
 {% if state.assignments %}<div class="table-wrap"><table><thead><tr><th>Posisi</th><th>Waktu WIB</th><th>Petugas</th><th>Status</th><th>Tindakan</th></tr></thead><tbody>
 {% for pid,vid in state.assignments|dictsort %}{% set p=state.positions[pid] %}{% set r=latest.get((pid,vid),{}) %}
-<tr><th>{{p.name}} · {{pid}}</th><td>{{ p.start|clock }}–{{ p.end|clock }}</td><td>{{state.volunteers[vid].name}} · {{ vid }}</td>
+<tr data-attendance-row><th>{{p.name}} · {{pid}}</th><td>{{ p.start|clock }}–{{ p.end|clock }}</td><td>{{state.volunteers[vid].name}} · {{ vid }}</td>
 <td>{{ 'Selesai' if r.get('check_out') else ('Terlambat' if r.get('status') == 'late' else 'Hadir') if r.get('check_in') else 'Belum hadir' }}</td>
 <td><div class="actions">
 {% if not r.get('check_in') %}{{ operation(pid,vid,'present','Check-in') }}{{ operation(pid,vid,'late','Hadir terlambat') }}<a href="{{url_for('operations.incidents',eid=eid,type='absent',vid=vid,scope_pid=pid)}}">Laporkan tidak hadir</a><a href="{{url_for('operations.incidents',eid=eid,type='cancel',vid=vid)}}">Izin atau batal</a>
