@@ -1,5 +1,5 @@
 {% from 'dashboard_icons.html' import icon %}
-{% set groups = [('Operasional', [('', 'Pusat operasi', 'grid'), ('board','Papan jadwal','board'), ('incidents','Pusat insiden','incident'), ('attendance','Kehadiran','attend')]), ('Data acara', [('volunteers','Relawan','people'), ('positions','Posisi & shift','flag'), ('matrix','Matriks kapasitas','matrix'), ('import','Impor data','import')]), ('Evaluasi', [('simulate','Simulasi','pulse'), ('lab','Lab optimasi','lab'), ('reports','Laporan','report'), ('history','Riwayat jadwal','history')]), ('Pengaturan', [('settings','Konfigurasi acara','settings'), ('backup','Cadangan data','backup')])] %}
+{% set groups = [('Operasional', [('', 'Pusat operasi', 'grid'), ('board','Papan jadwal','board'), ('incidents','Pusat insiden','incident'), ('attendance','Kehadiran','attend')]), ('Data acara', [('volunteers','Relawan','people'), ('positions','Posisi & shift','flag'), ('matrix','Matriks kapasitas','matrix'), ('import','Impor data','import')]), ('Evaluasi', [('planning','Perencanaan cadangan','layers'), ('simulate','Simulasi','pulse'), ('lab','Lab optimasi','lab'), ('reports','Laporan','report'), ('history','Riwayat jadwal','history')]), ('Pengaturan', [('settings','Konfigurasi acara','settings'), ('backup','Cadangan data','backup')])] %}
 {% set prefix = '/e/' ~ eid ~ '/' if eid else '' %}
 <!doctype html>
 <html lang="id"><head>
@@ -12,8 +12,9 @@
 <a href="#content" class="skip">Langsung ke konten</a>
 <div class="shell">
 <aside class="rail" id="sidebar" aria-label="Navigasi utama">
-<a class="brand" href="/events"><svg width="33" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect fill="#4988ff" width="34" height="34" rx="9"/><path fill="white" d="M8 8h8v7H8zm10 0h8v4a3 3 0 0 1-3 3h-5zM8 18h8v8h-5a3 3 0 0 1-3-3z"/><path fill="#b4d9ff" d="m18 18 8 8h-8z"/></svg><strong>ReguJaga</strong><small>2.0</small></a>
+<a class="brand" href="/events"><svg width="33" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect fill="#4988ff" width="34" height="34" rx="9"/><path fill="white" d="M8 8h8v7H8zm10 0h8v4a3 3 0 0 1-3 3h-5zM8 18h8v8h-5a3 3 0 0 1-3-3z"/><path fill="#b4d9ff" d="m18 18 8 8h-8z"/></svg><strong>ReguJaga</strong></a>
 <a class="event-switch" href="/events" title="Pilih atau buat acara">{{ icon('layers',19) }}<span><small>Acara aktif</small><b>{{ state.name if state is defined and state else 'Pilih acara' }}</b></span>{{icon('down',14)}}</a>
+<button type="button" id="close-nav" class="drawer-close">{{icon('close',16)}} Tutup navigasi</button>
 <nav>
 {% if eid %}{% for heading, items in groups %}
 <section class="nav-group"><h2>{{heading}}</h2>
@@ -22,7 +23,7 @@
 {% endfor %}</section>{% endfor %}
 {% else %}<a class="nav-item selected" href="/events">{{icon('calendar')}}<span>Daftar acara</span></a>{% endif %}
 </nav>
-<div class="rail-foot">{{icon('monitor',16)}} Aplikasi lokal <span>v2.0</span></div>
+<div class="rail-foot">{{icon('monitor',16)}} Aplikasi lokal <span>v2.0.0</span></div>
 </aside>
 <div class="rail-shade" id="rail-shade" hidden></div>
 <div class="workspace">

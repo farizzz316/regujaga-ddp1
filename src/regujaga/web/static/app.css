@@ -73,3 +73,17 @@ dialog::backdrop{background:#11213580}.menu-list{max-height:45vh;overflow:auto;m
 @media(max-width:940px){.rail{display:none;position:fixed;left:0;bottom:0;width:230px}.rail.open{display:flex}.rail-shade{display:block;background:#0d1c3377;position:fixed;inset:0;z-index:7}.hamburger{display:inline-flex}.shell{display:block}.topbar{height:52px}.grid-3{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:680px){.page-head{gap:12px}.page-head>.actions{width:100%}.dash-grid,.grid-2,.grid-3,.form-grid{grid-template-columns:minmax(0,1fr)}.kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.crumb-event,.search-button span,.search-button kbd{display:none}.topbar{padding:0 12px}.crumb{gap:6px}.panel-head{gap:8px}main{padding:18px 12px 28px}.kpi-title{font-size:11px}.kpi{min-height:95px}.kpi svg{width:15px}.event-meta{font-size:11px;gap:7px}.drop-list{left:0;right:auto}.toolbar>*{min-width:0}.event-meta span{overflow-wrap:anywhere}.page-head h1{overflow-wrap:anywhere}.bar-row{min-width:0}}
 @media print{.rail,.rail-shade,.topbar,.actions,.no-print,.notice,.skip,.dropdown{display:none!important}.shell,.workspace,main{display:block;max-width:none;padding:0;background:white}.panel{border:none;padding:0;box-shadow:none}.table-wrap{overflow:visible}table{font-size:10pt}th,td{padding:4px}.page-head h1{font-size:20pt}thead{display:table-header-group}tr{break-inside:avoid}body,:root{background:white;color:black}}
+
+/* Perencanaan dan langkah persiapan acara. */
+.drawer-close{display:none}
+.next-step{flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 16px;margin:0 0 16px;display:flex;align-items:center;gap:12px}
+.next-step h2{font-size:14px;margin:0}.next-step p{margin:2px 0 0;font-size:13px;color:var(--muted)}.next-step .btn{margin-left:auto}
+.step-glyph{color:var(--blue);background:var(--soft);border-radius:6px;display:grid;place-items:center;width:34px;height:34px;flex:none}
+.planning-modules{align-items:start}.planning-modules p{margin-bottom:10px}.planning-modules [role=status]{color:var(--muted);font-size:12px}
+.plan-results{scroll-margin-top:12px}.plan-results>p{margin:8px 0}.plan-results summary{font-size:13px}
+.outcome-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:14px 0;gap:8px}
+.outcome-grid>div{padding:10px;border:1px solid var(--line);border-radius:6px}.outcome-grid dt{font-size:12px;color:var(--muted)}.outcome-grid dd{margin:2px 0;font-size:22px;font-weight:650}
+@media(max-width:940px){.drawer-close{display:flex;background:transparent;color:#fff;border:1px solid #52667c;margin-bottom:12px;min-height:44px}.topbar .hamburger,.topbar .search-button{min-width:44px;min-height:44px}.rail.open .nav-item{min-height:44px}}
+@media(max-width:680px){.next-step{flex-wrap:wrap}.next-step .step-glyph{display:none}.next-step .btn{margin-left:0}.outcome-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.planning-modules button{width:100%;min-height:44px}.plan-results .table-wrap{border:1px solid var(--line);border-radius:5px}.plan-results .table-wrap th:first-child{position:sticky;left:0;background:#f3f6f9}.plan-results .table-wrap tbody th:first-child{background:white}}
+
+.setup-checks{flex-basis:100%;font-size:13px}.setup-checks summary{color:var(--muted)}.setup-checks ol{margin-bottom:0}.setup-checks li{padding:3px 0}

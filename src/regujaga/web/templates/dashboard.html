@@ -9,8 +9,21 @@
 {% for dest,label,g in [('volunteers?new=1#new','Tambah relawan','people'),('positions?new=1#new','Buat posisi','flag'),('import','Impor data','import'),('incidents','Laporkan pembatalan','incident'),('simulate','Jalankan simulasi','pulse'),('reports?format=csv','Unduh jadwal CSV','download')] %}<a href="{{path~dest}}">{{icon(g,16)}}{{label}}</a>{% endfor %}</div></details>
 <a class="btn primary" href="{{path}}board#optimize">{{icon('bolt',16)}} Optimalkan jadwal</a></div>
 </div>
+<section class="next-step" aria-labelledby="next-step-heading">
+<div class="step-glyph">{{icon('list',20)}}</div><div><h2 id="next-step-heading">Langkah berikutnya</h2><p>{{next_step[1]}}</p></div>
+<a class="btn" href="{{path ~ next_step[2]}}">{{next_step[0]}} {{icon('arrow',15)}}</a>
+{% if state.status not in ('Archived','Completed') %}
+<details class="setup-checks"><summary>Periksa tahapan persiapan</summary><ol>
+<li><a href="{{path}}settings">Konfigurasi acara</a> · {{'Tanggal dan lokasi terisi' if state.date and state.location else 'Lengkapi tanggal dan lokasi'}}</li>
+<li><a href="{{path}}volunteers">Data relawan</a> · {{m.available}} tersedia dari {{m.people}} terdaftar</li>
+<li><a href="{{path}}positions">Kebutuhan posisi</a> · {{m.seats}} kursi, {{m.critical}} kritis</li>
+<li><a href="{{path}}matrix">Kapasitas keterampilan dan waktu</a> · Periksa kandidat per interval</li>
+<li><a href="{{path}}board">Susun jadwal</a> · {{m.filled}}/{{m.seats}} kursi terisi</li>
+<li><a href="{{path}}planning">Uji rencana cadangan</a> · {% if m.critical %}Target {{m.critical}} posisi kritis{% else %}Belum ada posisi kritis{% endif %}</li>
+<li><a href="{{path}}history">Periksa draf dan persetujuan</a></li>
+</ol></details>{% endif %}</section>
 <section class="kpis" aria-label="Ringkasan acara">
-<div class="kpi leading"><div class="kpi-title">{{icon('board')}} Cakupan jadwal</div><strong>{{('%g' % m.coverage) if m.coverage is not none else '—'}}{% if m.coverage is not none %}<small>%</small>{% endif %}</strong><span>{{m.filled}} dari {{m.seats}} posisi terisi</span></div>
+<div class="kpi leading"><div class="kpi-title">{{icon('board')}} Cakupan jadwal</div><strong>{{('%g' % m.coverage) if m.coverage is not none else '—'}}{% if m.coverage is not none %}<small>%</small>{% endif %}</strong><span>{{m.filled}} dari {{m.seats}} posisi terisi{% if m.completed %} · {{m.completed}} selesai{% endif %}</span></div>
 <div class="kpi"><div class="kpi-title">{{icon('people')}} Relawan aktif</div><strong>{{m.active}}</strong><span>{{m.people}} terdaftar · {{m.cancelled}} batal</span></div>
 <div class="kpi"><div class="kpi-title">{{icon('flag')}} Posisi kosong</div><strong>{{m.vacant|length}}</strong><span>{{m.critical_empty}} kritis · {{m.high_empty}} prioritas tinggi</span></div>
 <div class="kpi"><div class="kpi-title">{{icon('incident')}} Insiden terbuka</div><strong>{{m.open_incidents}}</strong><a href="{{path}}incidents">Pusat insiden {{icon('arrow',14)}}</a></div>
@@ -27,7 +40,7 @@
 <div class="chart-foot"><span><i class="swatch blue"></i>Terisi</span><span><i class="swatch pale"></i>Kosong</span></div>
 </section>
 <section class="panel risks"><div class="panel-head"><div><h2>Prioritas penempatan</h2><p class="muted">Pos kosong menurut urgensi dan waktu mulai.</p></div>{{icon('flag',19)}}</div>
-{% for p in m.vacant[:4] %}<div class="risk-row"><span class="risk-dot {{p.priority|lower}}"></span><div><strong>{{p.name}}</strong><small>{{p.start|clock}}–{{p.end|clock}} · {{p.location}}</small></div><span class="badge {{'danger' if p.priority=='Critical' else 'warning' if p.priority=='High' else ''}}">{{p.priority}}</span></div>
+{% for p in m.vacant[:4] %}<div class="risk-row"><span class="risk-dot {{p.priority|lower}}"></span><div><a href="{{url_for('board.seat',eid=eid,pid=p.id)}}"><strong>{{p.name}} · {{p.id}}</strong></a><small>{{p.start|clock}}–{{p.end|clock}} · {{p.location}}</small></div><span class="badge {{'danger' if p.priority=='Critical' else 'warning' if p.priority=='High' else ''}}">{{p.priority}}</span></div>
 {% else %}<div class="quiet-state">{{icon('check',23)}}<b>{{'Semua posisi sudah terisi' if m.seats else 'Belum ada kebutuhan posisi'}}</b></div>{% endfor %}
 <a class="panel-link" href="{{path}}board">Buka papan jadwal {{icon('arrow',15)}}</a></section>
 </div>
@@ -43,7 +56,7 @@
 <div class="dash-grid lower"><section class="panel"><div class="panel-head"><h2>Perbandingan algoritma</h2><a href="{{path}}lab">Buka lab {{icon('arrow',14)}}</a></div>
 {% if state.get('benchmarks') %}<small class="muted">Dataset revisi {{state.get('benchmark_rev','—')}}</small><div class="table-wrap"><table><thead><tr><th>Metode</th><th>Terisi</th><th>Kritis terisi</th><th>Detik</th></tr></thead><tbody>{% for b in state.benchmarks %}<tr><td>{{b.method}}</td><td>{{b.coverage}}</td><td>{{b.critical}}</td><td>{{'%.4f'|format(b.elapsed)}}</td></tr>{% endfor %}</tbody></table></div>{% else %}<p class="empty">Jalankan perbandingan di Lab optimasi untuk melihat hasil pengukuran acara ini.</p>{% endif %}</section>
 <section class="panel"><div class="panel-head"><h2>Kesiapan jadwal</h2>{{icon('attend')}}</div>
-<p class="readiness"><span class="badge {{'warning' if m.conflicts or m.vacant or not m.seats else 'success'}}">{{'Perlu diperiksa' if m.conflicts else 'Menunggu data' if not m.seats else 'Perlu petugas' if m.vacant else 'Siap'}}</span></p>
-<p>{{m.conflicts|length}} pelanggaran aturan · {{m.filled}} penempatan aktif</p>
-<a class="panel-link" href="{{path}}reports?kind=summary">Lihat ringkasan indikator {{icon('arrow',15)}}</a></section></div>
+<p>{{m.filled}}/{{m.seats}} posisi terisi · {{m.conflicts|length}} pelanggaran aturan · {{m.open_incidents}} insiden terbuka</p>
+<p>{% if m.critical %}{{m.critical-m.critical_empty}}/{{m.critical}} posisi kritis terisi.{% else %}Belum ada posisi berprioritas Critical.{% endif %}</p>
+<a class="panel-link" href="{{path}}planning">Periksa skenario cadangan {{icon('arrow',15)}}</a></section></div>
 {% endblock %}

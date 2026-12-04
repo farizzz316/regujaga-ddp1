@@ -8,8 +8,10 @@ from flask import (Blueprint, abort, current_app, flash, make_response, redirect
                    render_template, request, url_for)
 
 from . import format_clock as clock
-from ..engine import covers, objective, reasons, solve, validate
+from ..engine import (TRACE_LIMIT, TRACE_MAX_PEOPLE, TRACE_MAX_SEATS, covers, objective,
+                      reasons, solve, validate)
 from . import store
+from ..strategy import select_portfolio
 
 
 bp = Blueprint("board", __name__)
@@ -50,32 +52,50 @@ def _limits():
 def _run(app, eid, state, rev, kind, method, nodes, seconds):
     with app.app_context():
         if kind in ("schedule", "draft"):
-            result = solve(state, method=method, max_nodes=nodes, time_limit=seconds)
+            active = state["assignments"] if kind == "schedule" else None
+            result = solve(state, method=method, max_nodes=nodes, time_limit=seconds, incumbent=active)
             errors = validate(state, result["assignment"])
             if errors:
                 raise ValueError("Hasil gagal diverifikasi: " + "; ".join(errors))
             if kind == "draft":
                 return store.create_draft(eid, result["assignment"], state["locks"], rev,
                                           f"Usulan dari {METHODS[method]}")
+            if result["status"] in {"node_limit", "time_limit"} and result["assignment"] == active:
+                if store.get_event(eid)[1] != rev:
+                    raise ValueError("Revisi berubah selama perhitungan. Muat ulang papan.")
+                return None
             state["assignments"] = result["assignment"]
             state["last_run"] = result
             reason = f"Susun jadwal dengan {METHODS[method]}"
         else:
             comparison = []
+            runs = {}
             for key in METHODS:
                 result = solve(state, method=key, max_nodes=nodes, time_limit=seconds)
+                runs[key] = result
                 counts = Counter(result["assignment"].values())
                 row = {k: v for k, v in result.items() if k != "assignment"}
                 row["distribution"] = {vid: counts[vid] for vid in state["volunteers"]}
                 row["violations"] = len(validate(state, result["assignment"]))
                 comparison.append(row)
+            portfolio = select_portfolio(state, runs)
             state["benchmarks"] = comparison
             state["benchmark_rev"] = rev
             state["benchmark_total"] = len(state["positions"])
             state["benchmark_limits"] = [nodes, seconds]
             reason = "Bandingkan lima algoritma pada snapshot acara"
         # Compare-and-swap di transaksi write; pekerjaan lama selalu ditolak.
-        return store.save_event(eid, state, rev, reason)
+        saved_rev = store.save_event(eid, state, rev, reason)
+        if kind == "lab":
+            # Jadwal usulan hanya berasal dari pekerjaan lokal ini. Cadangan JSON
+            # atau hasil benchmark lama tidak dapat menyisipkan usulan draf.
+            with _jobs_lock:
+                cache = app.extensions.setdefault("regujaga_strategies", {})
+                cache.pop(eid, None)
+                if len(cache) >= 16:
+                    del cache[next(iter(cache))]
+                cache[eid] = (saved_rev, portfolio)
+        return saved_rev
 
 
 def _submit(eid, kind):
@@ -139,7 +159,10 @@ def job(eid, token):
             if kind == "draft":
                 flash(f"Draf {saved} tersedia untuk ditinjau pada riwayat jadwal.", "success")
                 return redirect(f"/e/{eid}/history")
-            flash(f"Perhitungan selesai dan tersimpan pada revisi {saved}.", "success")
+            if saved is None:
+                flash("Batas pencarian tercapai. Jadwal aktif tetap dipertahankan.")
+            else:
+                flash(f"Perhitungan selesai dan tersimpan pada revisi {saved}.", "success")
         except (ValueError, LookupError) as exc:
             flash(f"Hasil tidak diterapkan. {exc}", "error")
         except Exception:
@@ -243,12 +266,22 @@ def seat(eid):
                  vid=current, candidates=candidates, eligible=feasible, counts=counts, impact=impact)
 
 
-def matrix_data(state):
+def matrix_data(state, row_page=1, time_page=1, skill_page=1):
+    from ..capacity import analyze_capacity
+
     positions = list(state["positions"].values())
     volunteers = list(state["volunteers"].values())
     windows = sorted({(p["start"], p["end"]) for p in positions})
     skills = sorted({k for p in positions for k in p["skills"]} |
                     {k for v in volunteers for k in v["skills"]})
+    def page(items, requested, size):
+        count = max(1, (len(items) + size - 1) // size)
+        index = max(1, min(requested, count))
+        return items[(index - 1) * size:index * size], index, count
+
+    volunteers, row_page, row_pages = page(volunteers, row_page, 60)
+    windows, time_page, time_pages = page(windows, time_page, 16)
+    skills, skill_page, skill_pages = page(skills, skill_page, 16)
     occupied = defaultdict(list)
     for pid, vid in state["assignments"].items():
         occupied[vid].append(state["positions"][pid])
@@ -261,29 +294,55 @@ def matrix_data(state):
                          and covers(v["availability"], start, end))
             row.append(", ".join(tasks) if tasks else ("Tersedia" if available else "Tidak tersedia"))
         availability[v["id"]] = row
-    domains = {p["id"]: {v["id"] for v in volunteers
-                         if not reasons(state, p["id"], v["id"], state["locks"])} for p in positions}
-    # Pada satu waktu, tiap orang hanya dapat mengisi satu kursi. Periksa
-    # kebutuhan serentak untuk tiap keterampilan, termasuk multiskill.
-    deficits = []
-    for minute in sorted({p["start"] for p in positions}):
-        active = [p for p in positions if p["start"] <= minute < p["end"]]
-        for skill in sorted({s for p in active for s in p["skills"]}):
-            seats = [p for p in active if skill in p["skills"]]
-            supply = set().union(*(domains[p["id"]] for p in seats))
-            if len(supply) < len(seats):
-                deficits.append((minute, skill, len(seats), len(supply)))
-    return dict(windows=windows, skills=skills, availability=availability, deficits=deficits,
+    diagnosis = analyze_capacity(state)
+    domains = diagnosis["domains"] or {}
+    return dict(windows=windows, skills=skills, availability=availability, diagnosis=diagnosis,
+                view_volunteers=volunteers, row_page=row_page, row_pages=row_pages,
+                time_page=time_page, time_pages=time_pages, skill_page=skill_page, skill_pages=skill_pages,
+                deficits=diagnosis["skill_deficits"],
                 scarcity=sorted(domains.items(), key=lambda item: (len(item[1]), item[0])))
 
 
 @bp.get("/e/<int:eid>/matrix")
 def matrix(eid):
     state, rev = store.get_event(eid)
-    return _page("board_matrix.html", eid, state, rev, "Matriks kapasitas", **matrix_data(state))
+    matrix_view = matrix_data(state, request.args.get("row", 1, type=int),
+                              request.args.get("time", 1, type=int), request.args.get("skill", 1, type=int))
+    return _page("board_matrix.html", eid, state, rev, "Matriks kapasitas", **matrix_view)
 
 
-@bp.get("/e/<int:eid>/lab")
+def _portfolio_for_revision(eid, rev):
+    with _jobs_lock:
+        cached = current_app.extensions.get("regujaga_strategies", {}).get(eid)
+    if cached and cached[0] == rev:
+        return cached[1]
+    return None
+
+
+@bp.post("/e/<int:eid>/lab/proposal")
+def strategy_draft(eid):
+    state, rev = store.get_event(eid)
+    _revision(rev)
+    portfolio = _portfolio_for_revision(eid, rev)
+    goal = request.form.get("goal")
+    if not portfolio or goal not in portfolio["winners"]:
+        raise ValueError("Hitung ulang perbandingan Lab pada revisi ini untuk membuat draf.")
+    method = portfolio["winners"][goal]
+    if method == "active":
+        raise ValueError("Pilihan ini sudah merupakan jadwal aktif.")
+    assignment = portfolio["assignments"][method]
+    draft = store.create_draft(eid, assignment, state["locks"], rev,
+                               f"Pilihan {goal} dari Lab · {METHODS[method]}")
+    return redirect(url_for("history.timeline", eid=eid, draft=draft, _anchor="usulan"), code=303)
+
+
+@bp.route("/e/<int:eid>/lab", methods=["GET", "POST"])
 def lab(eid):
     state, rev = store.get_event(eid)
-    return _page("board_lab.html", eid, state, rev, "Lab optimasi", events=store.list_events())
+    trace, result = [], None
+    if request.method == "POST":
+        _revision(rev)
+        result = solve(state, method="optimized", max_nodes=1200, time_limit=0.35, trace=trace)
+    return _page("board_lab.html", eid, state, rev, "Lab optimasi", events=store.list_events(),
+                 portfolio=_portfolio_for_revision(eid, rev), trace=trace, trace_result=result, trace_limit=TRACE_LIMIT,
+                 max_people=TRACE_MAX_PEOPLE, max_seats=TRACE_MAX_SEATS)

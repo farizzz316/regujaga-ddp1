@@ -28,16 +28,17 @@ def signer():
 def incidents(eid):
     state, rev = get_event(eid)
     data = {"type": request.args.get("type", "cancel"), "vid": request.args.get("vid", ""),
-            "pid": request.args.get("pid", "")}
+            "pid": request.args.get("pid", ""), "scope_pid": request.args.get("scope_pid", "")}
     ctx = dict(types=INCIDENT_TYPES, data=data, preview=None)
     if request.method == "POST":
         try:
             current_revision(rev)
             if request.form.get("action") == "close":
                 incident_id = request.form.get("incident_id", "")
-                close_incident(state, incident_id)
+                withdrawn = close_incident(state, incident_id)
                 save_event(eid, state, rev, f"Insiden {incident_id} ditutup setelah pemeriksaan cakupan")
-                flash("Semua posisi terdampak terisi. Insiden ditutup.", "success")
+                flash("Insiden ditutup. " + (f"Kebutuhan ditarik: {', '.join(withdrawn)}." if withdrawn
+                                             else "Semua posisi terdampak terisi."), "success")
                 return redirect(url_for(".incidents", eid=eid))
             if request.form.get("action") == "apply":
                 try:
@@ -53,7 +54,7 @@ def incidents(eid):
                 save_event(eid, updated, rev, updated["incidents"][-1]["description"])
                 flash("Insiden dan jadwal pemulihan telah disimpan.", "success")
                 return redirect(url_for(".incidents", eid=eid))
-            keys = ("type", "vid", "pid", "count", "arrival", "start", "end", "name", "skill",
+            keys = ("type", "vid", "pid", "scope_pid", "count", "arrival", "start", "end", "name", "skill",
                     "division", "location", "priority")
             data = {key: request.form.get(key, "") for key in keys}
             ctx["data"] = data

@@ -5,7 +5,7 @@ Pengguna utama adalah koordinator relawan yang bekerja pada satu komputer. Keput
 | Kebutuhan operasional | Implementasi dan cara memeriksa |
 |---|---|
 | Memisahkan acara | Buat dua acara dengan ID relawan yang sama. Data, riwayat, insiden dan draf mengikuti ID acara pada URL. Konfigurasi dapat disalin dan acara dapat diarsipkan. |
-| Menyiapkan kapasitas | Kelola profil dan shift, gandakan kursi, atur level keterampilan, batas kerja dan jam istirahat. Pratinjau impor CSV lama menunjukkan konversi slot ke interval. |
+| Menyiapkan kapasitas | Kelola profil dan shift, gandakan kursi, atur level keterampilan, batas kerja dan jam istirahat. Pratinjau menerima CSV dan XLSX. Pemetaan slot legacy berlaku untuk impor berikutnya pada acara yang sama. |
 | Mendeteksi kekurangan | Periksa matriks waktu dan keahlian pada contoh Keterampilan Langka. Jumlah kandidat lokal merupakan indikasi awal. |
 | Menyusun jadwal sah | Bandingkan lima metode. Posisi Critical dan High mendapat prioritas. Jadwal parsial, kunci yang bertentangan, batas pencarian dan bukti optimalitas dibedakan. |
 | Menetapkan hasil | Gunakan papan untuk mengisi, mengosongkan, mengunci atau mengganti petugas. Simpan hasil pencarian sebagai jadwal atau draf. |
@@ -19,7 +19,7 @@ Pengguna utama adalah koordinator relawan yang bekerja pada satu komputer. Keput
 - Setiap acara memakai satu tanggal dan menit lokal dalam hari itu. Kalender adalah agenda harian. Jadwal lintas tengah malam atau beberapa hari memerlukan perluasan model.
 - Perjalanan memakai satu durasi minimum antarlokasi yang berbeda. Perhitungan belum memakai jarak geografis atau matriks rute per pasangan lokasi.
 - Draf dan riwayat tersimpan di SQLite. Pekerjaan solver berjalan dalam proses server. Restart menghentikan pekerjaan latar yang belum tersimpan.
-- Ekspor spreadsheet menggunakan CSV. Cetak ke PDF memakai browser. Belum ada penulis berkas XLSX native.
+- Ekspor spreadsheet menggunakan CSV. Cetak ke PDF memakai browser. Templat impor XLSX juga dapat diunduh.
 - Simulator memakai asumsi gangguan dan heuristik deterministik. Hasilnya belum dikalibrasi menggunakan data lapangan. Penerapan gangguan nyata dilakukan melalui Pusat insiden.
 - Belum tersedia pengaturan peran akun, sinkronisasi antarperangkat, perbandingan CP-SAT atau layanan optimasi eksternal. Implementasi saat ini ditujukan untuk localhost.
 

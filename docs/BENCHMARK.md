@@ -40,3 +40,5 @@ Kolom node menunjukkan simpul DFS. Greedy dan hill climbing tidak mengunjungi si
 - **Skalabilitas.** Waktu berbanding ukuran dan struktur input. Saat banyak kandidat setara, memeriksa setiap pemecah seri membutuhkan waktu. LCV juga membayar biaya evaluasi per pilihan. Operasi yang dibatasi waktu dapat berhenti pada titik yang berbeda di laptop lain.
 
 Untuk menambahkan satu dataset festival, jalankan `python scripts/benchmark_v2.py --stress 120 --seed 7 --nodes 10000 --seconds 1 --repeat 3`. Opsi `--stress` menerima 2–500 relawan, dan `--repeat` menerima 1–100 pengulangan. Anggaran node dan waktu boleh nol. Gunakan jumlah pengulangan ganjil agar waktu median dan metrik penjadwalan pada satu baris berasal dari percobaan yang sama. Pengukuran waktu koordinasi manusia memerlukan uji lapangan terpisah.
+
+Perbandingan dari commit baseline ke cabang perencanaan, termasuk uji N−1 sampai 200 relawan dan eksperimen cadangan, tersedia pada [benchmark pengembangan](BENCHMARK_V3.md).

@@ -1,14 +1,14 @@
-# ReguJaga 2.0
+# ReguJaga · Perencanaan cadangan relawan
 
-ReguJaga membantu koordinator menjawab dua pertanyaan saat ada relawan berhalangan. Posisi mana yang kehilangan petugas, dan perubahan jadwal apa yang dapat memulihkannya? Aplikasi membandingkan beberapa penempatan, memperlihatkan siapa yang akan berpindah, dan menyimpan keputusan koordinator beserta riwayatnya.
+Bila satu-satunya interpreter batal hadir, apakah kursi kritis masih bisa diisi? ReguJaga membantu koordinator memeriksa kapasitas pada tiap interval, menguji ketidakhadiran satu relawan, dan membandingkan profil cadangan sebelum mengubah jadwal. Saat insiden benar-benar terjadi, koordinator melihat perubahan per kursi dan per orang, menyetujui rencana, lalu memeriksa riwayatnya.
 
 Proyek kelompok DDP1 (CSGE601020), Fasilkom UI, semester gasal 2026/2027. Aplikasi web berjalan di komputer koordinator dengan Python, Flask dan SQLite. Contoh acara bersifat sintetis. Pengembangan teknis dibantu Codex.
 
-![Dashboard acara sintetis ReguJaga](docs/dashboard-v2.png)
+![Uji empat kemungkinan absensi pada acara Keterampilan Langka dan perbedaan dampaknya pada kursi Critical](docs/perencanaan-cadangan.png)
 
 ## Menjalankan aplikasi
 
-Gunakan Python 3.10 atau lebih baru. Ambil proyek dari [branch main](https://github.com/farizzz316/regujaga-ddp1/tree/main). Di Windows, ekstrak folder proyek lalu klik **JALANKAN_REGUJAGA_V2.bat**. Launcher membuat lingkungan virtual, memeriksa dependensi dan membuka browser. Untuk PowerShell:
+Gunakan Python 3.10 atau lebih baru. Unduh atau clone [branch perencanaan cadangan](https://github.com/farizzz316/regujaga-ddp1/tree/feature/resilient-planning). Di Windows, ekstrak folder proyek lalu klik **JALANKAN_REGUJAGA_V2.bat**. Launcher membuat lingkungan virtual, memeriksa dependensi dan membuka browser. Untuk PowerShell:
 
 ```powershell
 py -m venv .venv
@@ -28,19 +28,19 @@ Buka **http://127.0.0.1:5000**. Unduh dependensi pada instalasi pertama. Setelah
 
 ## Percobaan pertama
 
-1. Pada halaman acara, muat demo **Jebakan Greedy**. Pilih ukuran kecil agar seluruh pohon pencarian mudah diperiksa.
-2. Buka **Lab optimasi**. Bandingkan algoritma pada snapshot yang sama. Lihat apakah memakai relawan multikeahlian di kursi pertama mengosongkan kursi kedua.
-3. Buka **Papan jadwal**. Periksa alasan kandidat untuk satu kursi dan jalankan optimasi. Di matriks kapasitas, cocokkan hasil dengan keterampilan serta jam tersedia.
-4. Buka **Pusat insiden**. Coba pembatalan relawan yang bertugas. Periksa dua alternatif dan perubahan penghuni kursi sebelum menerapkan pilihan.
-5. Di **Simulasi**, ulangi percobaan gangguan dengan seed tetap. Bandingkan cakupan dan kerentanan kursi dengan jadwal aktif. Ekspor laporan atau tinjau perubahan lewat riwayat.
+1. Di **Daftar acara**, muat **Keterampilan Langka** dengan 4 relawan dan seed 42. Pada **Matriks kapasitas**, buka kelompok kursi pukul 08.00–09.30. Tiga kursi interpreter memerlukan tiga orang sekaligus, sementara hanya V001 menguasai Interpretasi tingkat 3.
+2. Di **Papan jadwal**, optimalkan dan terapkan jadwal. Periksa kursi kritis P003. Total enam kursi tidak semuanya dapat diisi meski P003 memperoleh petugas.
+3. Di **Perencanaan cadangan**, jalankan **Uji ketahanan N−1**. Periksa baris V001. Bandingkan hasil tanpa tambahan dengan satu calon cadangan hipotetis yang memiliki profil V001. Bukti jumlah minimum berlaku untuk profil serta target Critical pada percobaan tersebut.
+4. Di **Pusat insiden**, pratinjau pembatalan relawan. Periksa kursi terdampak dan siapa yang berpindah sebelum menyetujui. Di **Simulasi**, bandingkan gangguan acak menggunakan seed tetap.
+5. Untuk data sendiri, buat acara kosong lalu unduh templat dari **Impor data**, isi sepasang CSV atau satu workbook XLSX, periksa pratinjau, dan konfirmasi.
 
 ## Panduan proyek
 
 | Kebutuhan | Dokumen |
 |---|---|
 | Mengenal alur aplikasi dan membaca laporan | [Panduan pengguna](docs/PANDUAN_PENGGUNA.md) |
-| Memahami model, objektif dan batas pencarian | [Algoritma](docs/ALGORITMA_V2.md) · [Benchmark](docs/BENCHMARK.md) |
-| Memeriksa fitur dan keterbatasan | [Kebutuhan produk](docs/PRODUCT_REQUIREMENTS.md) · [Changelog](CHANGELOG.md) |
+| Memahami model, objektif dan batas pencarian | [Algoritma](docs/ALGORITMA_V2.md) · [Perbandingan dengan V2 dan benchmark N−1](docs/BENCHMARK_V3.md) |
+| Memeriksa fitur dan keterbatasan | [Matriks kandidat V3](docs/V3_COMPLIANCE_MATRIX.md) · [Audit dan roadmap](docs/AUDIT_DAN_ROADMAP_V3.md) · [Changelog](CHANGELOG.md) |
 | Menelusuri implementasi | [Arsitektur](docs/ARSITEKTUR.md) · [Skema database](docs/DATABASE_SCHEMA.md) · [Pemetaan DDP1](docs/PEMETAAN_MATERI_DDP1.md) |
 | Mengulang pemeriksaan | [Pengujian](docs/PENGUJIAN.md) · [Validasi dengan koordinator](docs/VALIDASI_PENGGUNA.md) |
 | Menyiapkan penyerahan | [Pekerjaan anggota](docs/RENCANA_KERJA.md) · [Kontribusi](CONTRIBUTING.md) · [Skenario video](docs/SKENARIO_DEMO.md) |
@@ -50,6 +50,7 @@ Jalankan seluruh suite dari akar proyek dengan interpreter virtual environment:
 ```bash
 python -m unittest discover -s tests -v
 python scripts/benchmark_v2.py
+python scripts/benchmark_planning.py
 ```
 
 Data tersimpan di `instance/regujaga.sqlite3`. Simpan backup sebelum mengganti komputer atau folder instalasi. Simpan data peserta di luar Git. Pengujian otomatis memvalidasi perilaku aplikasi. Pengukuran manfaat operasional memerlukan uji dengan koordinator dan persetujuan penggunaan data mereka.
