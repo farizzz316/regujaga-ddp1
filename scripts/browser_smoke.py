@@ -1,15 +1,18 @@
 """Uji alur browser di database sementara. Memerlukan Playwright dan Chromium."""
 import argparse
 import csv
+import json
 from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory
 from threading import Thread
 
+from openpyxl import load_workbook
 from playwright.sync_api import sync_playwright
 from werkzeug.serving import make_server
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+from regujaga.engine import validate
 from regujaga.web import create_app
 from regujaga.web.store import get_event
 
@@ -26,6 +29,17 @@ def check_planning(page, app, event):
     result.get_by_role("heading", name="Hasil uji N−1").wait_for()
     assert result.locator("tbody tr").count() == len(active)
     assert sum(int(t) for t in result.locator("dd").all_text_contents()) == len(active)
+    row = result.locator("tr[data-outcome]").filter(has=page.locator("details")).first
+    # Filter a verdict that actually exists in this run, then follow its scenario.
+    verdict = row.get_attribute("data-outcome")
+    result.locator("[data-outcome-filter]").select_option(verdict)
+    assert set(result.locator("tr[data-outcome]:visible").evaluate_all(
+        "rows => rows.map(r => r.dataset.outcome)")) == {verdict}
+    row.locator("summary").click()
+    link = row.locator("[data-try-absence]")
+    expected_id = link.get_attribute("data-try-absence")
+    link.click()
+    assert page.get_by_label("Relawan yang absen").input_value() == expected_id
     page.get_by_label("Relawan yang absen").select_option(active[0])
     page.get_by_label("Profil cadangan hipotetis").select_option(active[-1])
     page.get_by_label("Batas cadangan tambahan").select_option("2")
@@ -61,6 +75,126 @@ def check_mobile_drawer(page):
     page.locator('#sidebar a[href$="/board"]').click()
     page.get_by_role("heading", name="Papan jadwal").wait_for()
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+
+
+def check_import_and_draft(page, app, event, folder):
+    """Use the downloadable template and verify when the active schedule changes."""
+    page.goto(event + "import")
+    fmt = page.get_by_label("Format unggahan")
+    fmt.select_option("csv")
+    assert page.locator("[name=volunteers]").is_visible() and page.locator("[name=workbook]").is_disabled()
+    fmt.select_option("xlsx")
+    with page.expect_download() as download:
+        page.get_by_role("link", name="Unduh templat Excel").click()
+    source = folder / "peserta.xlsx"
+    download.value.save_as(source)
+    book = load_workbook(source)
+    book["volunteers"].append(["V1", "Dini", "Bahasa:2", "08:00-12:00", 1])
+    book["positions"].append(["P1", "Interpreter", "Aula", "08:00", "09:00", "Bahasa:2", "", "Critical"])
+    book.save(source)
+    book.close()
+    page.locator("[name=workbook]").set_input_files(source)
+    page.get_by_role("button", name="Pratinjau impor").click()
+    page.get_by_text("1 relawan dan 1 posisi akan ditambahkan.").wait_for()
+    with app.app_context():
+        assert not get_event(2)[0]["volunteers"]
+    page.get_by_role("button", name="Simpan hasil impor").click()
+
+    page.goto(event + "volunteers")
+    page.get_by_role("link", name="Edit", exact=True).click()
+    page.get_by_label("Nama", exact=True).fill("")
+    page.get_by_role("button", name="Simpan relawan").click()
+    assert page.locator('[name=name][aria-invalid=true]').is_visible()
+    page.locator("[name=name]").fill("Dini Demo")
+    assert not page.locator("[name=name]").get_attribute("aria-invalid")
+    page.get_by_role("button", name="Simpan relawan").click()
+    page.get_by_role("checkbox", name="Pilih Dini Demo").check()
+    assert "1 relawan dipilih" in page.locator("[data-selected-count]").inner_text()
+    page.goto(event + "positions")
+    page.get_by_role("link", name="Edit", exact=True).click()
+    page.get_by_label("Lokasi", exact=True).fill("Aula Utama")
+    page.get_by_role("button", name="Simpan posisi").click()
+    with app.app_context():
+        state, _ = get_event(2)
+        assert state["volunteers"]["V1"]["name"] == "Dini Demo"
+        assert state["positions"]["P1"]["location"] == "Aula Utama"
+
+    page.goto(event + "lab")
+    page.get_by_role("button", name="Jalankan jejak").click()
+    slider = page.get_by_role("slider", name="Langkah")
+    slider.focus()
+    page.keyboard.press("End")
+    assert slider.input_value() == slider.get_attribute("max")
+    assert page.get_by_role("button", name="Berikutnya").is_disabled()
+    page.keyboard.press("Home")
+    assert page.get_by_role("button", name="Sebelumnya").is_disabled()
+    page.get_by_role("button", name="Bandingkan algoritma").click()
+    assert page.locator("#hasil tbody tr").count() == 5
+    page.get_by_role("button", name="Tinjau draf nominal").click()
+    with app.app_context():
+        assert not get_event(2)[0]["assignments"]
+    page.get_by_role("button", name="Setujui draf ini").click()
+    with app.app_context():
+        state, _ = get_event(2)
+        assert state["assignments"] == {"P1": "V1"} and not validate(state, state["assignments"])
+
+    page.goto(event + "board?view=timeline&q=Interpreter&status=filled")
+    page.locator(".shift-block").click()
+    page.get_by_role("button", name="Kunci penugasan").click()
+    page.get_by_role("link", name="Kembali ke papan jadwal").click()
+    assert page.locator("[name=q]").input_value() == "Interpreter"
+    assert "Terkunci" in page.locator(".shift-block").inner_text()
+    page.goto(event + "history")
+    assert "perubahan kunci" in page.locator(".diff-summary").inner_text()
+
+
+def check_backup_and_attendance(page, app, event, folder):
+    page.goto(event + "backup")
+    with page.expect_download() as download:
+        page.get_by_role("link", name="Unduh cadangan revisi").click()
+    backup = folder / "acara.json"
+    download.value.save_as(backup)
+    page.goto(event + "attendance")
+    search = page.get_by_label("Cari petugas atau posisi")
+    search.fill("Tidak ada petugas ini")
+    assert page.locator("[data-attendance-row]:visible").count() == 0
+    search.fill("Dini")
+    page.get_by_role("button", name="Check-in").click()
+    page.get_by_role("button", name="Check-out").click()
+    with app.app_context():
+        checked, rev = get_event(2)
+        assert checked["attendance"][-1]["check_out"]
+    page.goto(event + "backup")
+    page.get_by_label("Berkas cadangan").set_input_files(backup)
+    page.get_by_role("button", name="Periksa berkas").click()
+    assert "shift selesai" in page.locator(".error-panel").inner_text().lower()
+    with app.app_context():
+        assert get_event(2) == (checked, rev)
+
+    # Restore a backup that includes the completed shift, after changing only a note.
+    page.goto(event + "backup")
+    with page.expect_download() as download:
+        page.get_by_role("link", name="Unduh cadangan revisi").click()
+    download.value.save_as(backup)
+    saved = json.loads(backup.read_text(encoding="utf-8"))["event"]
+    page.goto(event + "volunteers?edit=V1")
+    page.get_by_label("Catatan operasional").fill("Catatan setelah cadangan")
+    page.get_by_role("button", name="Simpan relawan").click()
+    with app.app_context():
+        edited, rev = get_event(2)
+        assert edited["volunteers"]["V1"]["notes"] != saved["volunteers"]["V1"]["notes"]
+    page.goto(event + "backup")
+    page.get_by_label("Berkas cadangan").set_input_files(backup)
+    page.get_by_role("button", name="Periksa berkas").click()
+    page.get_by_role("heading", name="Pratinjau pemulihan").wait_for()
+    with app.app_context():
+        assert get_event(2) == (edited, rev)
+    page.get_by_role("button", name="Gunakan cadangan ini").click()
+    with app.app_context():
+        restored, new_rev = get_event(2)
+        assert restored["attendance"] == saved["attendance"] and new_rev == rev + 1
+        assert restored["assignments"] == saved["assignments"]
+        assert restored["volunteers"]["V1"]["notes"] == saved["volunteers"]["V1"]["notes"]
 
 
 def check(browser, app, origin):
@@ -105,6 +239,11 @@ def check(browser, app, origin):
     with open(download.value.path(), encoding="utf-8-sig", newline="") as handle:
         rows = list(csv.reader(handle))
     assert len(rows) == 1 + len(active["positions"])
+    page.emulate_media(media="print")
+    assert page.locator(".report-sheet").is_visible()
+    assert not page.locator(".rail").is_visible()
+    assert not page.locator("button[data-print]").is_visible()
+    page.emulate_media(media="screen")
     for route in ("", "settings", "volunteers", "positions", "board", "matrix", "import", "lab",
                   "attendance", "history", "backup"):
         response = page.goto(event + route)
@@ -115,8 +254,13 @@ def check(browser, app, origin):
     page.get_by_label("Nama acara", exact=True).fill("Acara baru untuk pengujian")
     page.get_by_role("button", name="Buat acara kosong").click()
     page.get_by_role("link", name="Lengkapi identitas acara").wait_for()
+    page.set_viewport_size({"width": 1366, "height": 768})
+    with TemporaryDirectory() as tmp:
+        empty_event = page.url
+        check_import_and_draft(page, app, empty_event, Path(tmp))
+        check_backup_and_attendance(page, app, empty_event, Path(tmp))
     assert not errors, errors
-    print("Lulus: buat demo, optimasi, pratinjau dan penerapan insiden, simulasi, N−1, kebutuhan cadangan, panduan setup, CSV, keyboard seluler.")
+    print("Lulus: buat demo, optimasi, pratinjau dan penerapan insiden, simulasi, N−1, kebutuhan cadangan, panduan setup, CSV/cetak, keyboard seluler, impor XLSX, edit relawan dan shift, jejak, benchmark, draf, kunci, riwayat, check-in/out dan restore JSON.")
 
 
 def main():
