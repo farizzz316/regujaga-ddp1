@@ -1,4 +1,5 @@
 """Regresi lintas modul berdasarkan kegagalan tugas nyata pada audit V2."""
+from contextlib import closing
 from copy import deepcopy
 import json
 from pathlib import Path
@@ -144,7 +145,7 @@ class IntegrityV3Test(unittest.TestCase):
 
     def test_wrong_database_same_version_fails_during_startup(self):
         path = self.db.parent / "keuangan.db"
-        with sqlite3.connect(path) as db:
+        with closing(sqlite3.connect(path)) as db, db:
             db.execute("CREATE TABLE transaksi(nilai INTEGER)")
             db.execute("INSERT INTO transaksi VALUES(120)")
             db.execute("PRAGMA user_version=1")

@@ -87,15 +87,18 @@ def read_tables(files, aliases):
     if workbook:
         if any(files.get(t) for t in TABLES) or not workbook.filename.lower().endswith(".xlsx"):
             raise ValueError("Pilih satu XLSX atau sepasang CSV.")
+        # Request dibatasi 2 MiB. BytesIO menyediakan seekable() untuk zipfile
+        # juga pada Python 3.10, termasuk bila unggahan Flask memakai spool.
+        stream = io.BytesIO(workbook.read())
         try:
-            with ZipFile(workbook.stream) as archive:
+            with ZipFile(stream) as archive:
                 members = archive.infolist()
                 if len(members) > 150 or sum(m.file_size for m in members) > 8 * 1024 * 1024:
                     raise ValueError("Workbook terlalu besar setelah dibuka (maksimum 8 MiB, 150 bagian).")
                 if any(m.filename.lower().endswith("vbaproject.bin") for m in members):
                     raise ValueError("Workbook bermakro tidak didukung.")
-            workbook.stream.seek(0)
-            book = load_workbook(workbook.stream, read_only=True, data_only=False, keep_links=False)
+            stream.seek(0)
+            book = load_workbook(stream, read_only=True, data_only=False, keep_links=False)
             try:
                 if set(book.sheetnames) != set(TABLES):
                     raise ValueError("Workbook memerlukan tepat dua sheet: volunteers dan positions.")
