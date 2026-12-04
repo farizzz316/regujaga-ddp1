@@ -10,7 +10,15 @@ import time
 
 from flask import current_app
 
+from ..actuals import completed_assignments
+
 SCHEMA_VERSION = 1
+SCHEMA_COLUMNS = {
+    "events": {"id", "rev", "name", "status"},
+    "versions": {"event_id", "rev", "reason", "created", "payload"},
+    "schedule_drafts": {"id", "event_id", "base_rev", "reason", "payload"},
+    "import_previews": {"token", "event_id", "base_rev", "expires", "payload"},
+}
 SCHEMA = """
 CREATE TABLE events (
     id INTEGER PRIMARY KEY,
@@ -70,6 +78,10 @@ def init_db():
     with connection(write=True) as db:
         version = db.execute("PRAGMA user_version").fetchone()[0]
         if version == SCHEMA_VERSION:
+            for table, required in SCHEMA_COLUMNS.items():
+                columns = {r["name"] for r in db.execute("SELECT name FROM pragma_table_info(?)", (table,))}
+                if not required <= columns:
+                    raise ValueError(f"Skema SQLite tidak sesuai. Tabel {table} ReguJaga tidak lengkap.")
             return
         if version or db.execute("SELECT 1 FROM sqlite_master WHERE name NOT LIKE 'sqlite_%'").fetchone():
             raise ValueError("Skema SQLite tidak dikenali. Gunakan basis data ReguJaga yang sesuai.")
@@ -178,6 +190,28 @@ def validate_state(state):
     for pid, vid in state["locks"].items():
         _require(state["assignments"].get(pid) == vid, f"Penugasan terkunci {pid} harus dipertahankan.")
     _validate_logs(state)
+    if "completed" in state:
+        _mapping(state["completed"], "shift selesai")
+        checkouts = {(r["pid"], r["vid"]) for r in state["attendance"] if r.get("check_out")}
+        for pid, vid in state["completed"].items():
+            _text(vid, "relawan shift selesai", True)
+            _require((pid, vid) in checkouts and state["assignments"].get(pid) == vid,
+                     f"Shift selesai {pid} harus sesuai dengan penugasan dan catatan check-out.")
+    slots = state.get("legacy_slots", {})
+    _mapping(slots, "pemetaan slot CSV")
+    for name, span in slots.items():
+        _text(name, "label slot", True)
+        _require(isinstance(span, list) and len(span) == 2, "Pemetaan slot CSV invalid.")
+        _interval(*span)
+        _require(span[1] - span[0] == 60, "Durasi slot CSV harus 60 menit.")
+    ranges = sorted(slots.values())
+    _require(all(a[1] <= b[0] for a, b in zip(ranges, ranges[1:])), "Pemetaan slot CSV bertabrakan.")
+    retired = state.get("retired_ids", {})
+    _mapping(retired, "ID arsip")
+    for key, codes in retired.items():
+        _require(key in ("volunteers", "positions"), "Jenis ID arsip invalid.")
+        _labels(codes, key)
+        _require(not (set(codes) & state[key].keys()), "ID arsip dipakai kembali.")
     errors = validate(state, state["assignments"])
     if errors:
         raise ValueError(" · ".join(errors[:8]))
@@ -288,13 +322,52 @@ def _match(actual, submitted):
              "Revisi acara berubah. Muat ulang halaman dan periksa perubahan.")
 
 
+def _check_transition(db, eid, previous, proposed):
+    # Sinkronkan penanda arsip meskipun JSON yang dipulihkan berasal dari V2.
+    result = proposed.copy()
+    retired = {}
+    for collection in ("volunteers", "positions"):
+        stale = set(previous.get("retired_ids", {}).get(collection, ()))
+        stale.update(result.get("retired_ids", {}).get(collection, ()))
+        stale.update(previous[collection].keys() - result[collection].keys())
+        added = result[collection].keys() - previous[collection].keys()
+        if added:
+            # Riwayat V2 dapat memiliki penghapusan sebelum penanda arsip diperkenalkan.
+            found = db.execute("""SELECT DISTINCT entity.key FROM versions v,
+                                      json_each(v.payload, ?) entity
+                                  WHERE v.event_id=? AND entity.key IN (SELECT value FROM json_each(?))""",
+                               ("$." + collection, eid, _encode(sorted(added))))
+            stale.update(row[0] for row in found)
+        reused = stale & result[collection].keys()
+        _require(not reused, f"ID arsip tidak dapat dipakai lagi: {', '.join(sorted(reused)[:5])}.")
+        if stale:
+            retired[collection] = sorted(stale)
+    if retired:
+        result["retired_ids"] = retired
+
+    actual = completed_assignments(previous)
+    if actual:
+        new_actual = completed_assignments(result)
+        old_logs = {(r["pid"], r["vid"]): r for r in previous["attendance"] if r.get("check_out")}
+        new_logs = {(r["pid"], r["vid"]): r for r in result["attendance"] if r.get("check_out")}
+        for pid, vid in actual.items():
+            _require(old_logs.get((pid, vid)) == new_logs.get((pid, vid)),
+                     f"Catatan durasi dan kehadiran shift selesai {pid} harus dipertahankan.")
+            _require(result["assignments"].get(pid) == vid and new_actual.get(pid) == vid,
+                     f"Pertahankan penugasan dan check-out untuk shift selesai {pid}.")
+            _require(all(previous["positions"][pid][k] == result["positions"][pid][k]
+                         for k in ("start", "end", "location")),
+                     f"Waktu dan lokasi shift selesai {pid} sudah tercatat.")
+        result["completed"] = new_actual
+    return result
+
+
 def _save(db, eid, state, rev, reason):
     _text(reason, "alasan perubahan", True)
-    current = db.execute("SELECT rev FROM events WHERE id=?", (eid,)).fetchone()
-    if current is None:
-        raise LookupError("Acara tidak ditemukan.")
-    _match(current["rev"], rev)
+    previous, actual = _load(db, eid)
+    _match(actual, rev)
     validate_state(state)
+    state = _check_transition(db, eid, previous, state)
     db.execute("INSERT INTO versions(event_id,rev,reason,payload) VALUES(?,?,?,?)",
                (eid, rev + 1, reason, _encode(state)))
     db.execute("UPDATE events SET rev=?,name=?,status=? WHERE id=?",
@@ -328,11 +401,29 @@ def _apply_schedule(state, assignments, locks):
     validate_state(state)
 
 
+def _schedule_version(db, eid, source):
+    past, _ = _load(db, eid, source)
+    # Sebelum V3, ID dapat dihapus lalu ditambahkan lagi. Periksa kontinuitas
+    # untuk kursi dan orang yang benar-benar akan ditetapkan dari revisi sumber.
+    roles = set(past["assignments"].values())
+    seats = set(past["assignments"])
+    for row in db.execute("SELECT payload FROM versions WHERE event_id=? AND rev>?", (eid, source)):
+        snapshot = json.loads(row["payload"])
+        if not (roles <= snapshot["volunteers"].keys() and seats <= snapshot["positions"].keys()):
+            raise ValueError("Identitas kursi atau relawan pernah dihapus sejak revisi sumber.")
+    return past
+
+
+def schedule_version(eid, source):
+    with connection() as db:
+        return _schedule_version(db, eid, source)
+
+
 def restore_schedule(eid, source, rev):
     with connection(write=True) as db:
         state, actual = _load(db, eid)
         _match(actual, rev)
-        past, _ = _load(db, eid, source)
+        past = _schedule_version(db, eid, source)
         _apply_schedule(state, past["assignments"], past["locks"])
         return _save(db, eid, state, actual, f"Pemulihan jadwal dari revisi {source}")
 
@@ -383,8 +474,14 @@ def stage_import(eid, state, rev):
     token = secrets.token_urlsafe(24)
     now = int(time.time())
     with connection(write=True) as db:
-        _, actual = _load(db, eid)
+        previous, actual = _load(db, eid)
         _match(actual, rev)
+        for key in ("volunteers", "positions"):
+            for code in previous[key].keys() & state[key].keys():
+                if previous[key][code]["name"] != state[key][code]["name"]:
+                    raise ValueError(f"ID {code} mengacu ke nama berbeda. Pulihkan ke acara kosong "
+                                     "atau periksa identitas dan nama pada roster dahulu.")
+        state = _check_transition(db, eid, previous, state)
         db.execute("DELETE FROM import_previews WHERE expires <= ?", (now,))
         db.execute("INSERT INTO import_previews VALUES(?,?,?,?,?)", (token, eid, rev, now + 900, _encode(state)))
     return token

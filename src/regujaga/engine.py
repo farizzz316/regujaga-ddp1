@@ -3,6 +3,8 @@ from collections import Counter, defaultdict
 from math import isfinite
 from time import perf_counter
 
+from .actuals import completed_assignments
+
 
 PRIORITY = {"Critical": 0, "High": 1, "Normal": 2}
 UNAVAILABLE = {"absent", "cancelled"}
@@ -59,6 +61,11 @@ def reasons(state, pid, vid, assignment):
         return [f"Posisi {pid} tidak ditemukan."]
     if vid not in people:
         return [f"Relawan {vid} tidak ditemukan."]
+    completed = completed_assignments(state)
+    if pid in completed:
+        if completed[pid] != vid:
+            return ["Shift telah selesai dan petugas aktual tidak dapat diganti."]
+        return []
     vol, pos = people[vid], positions[pid]
     peers = [positions[k] for k, v in assignment.items() if v == vid and k != pid and k in positions]
     errors = _eligible(vol, pos) + _workload(vol, pos, peers, state.get("travel", 0))
@@ -72,6 +79,9 @@ def validate(state, assignment):
     errors = []
     for pid, vid in assignment.items():
         errors.extend(f"{pid}: {why}" for why in reasons(state, pid, vid, assignment))
+    for pid, vid in completed_assignments(state).items():
+        if assignment.get(pid) != vid:
+            errors.append(f"{pid}: shift selesai wajib mencatat petugas aktual {vid}.")
     for pid, vid in state.get("locks", {}).items():
         if assignment.get(pid) != vid:
             errors.append(f"{pid}: penugasan terkunci untuk {vid} wajib dipertahankan.")
@@ -104,7 +114,7 @@ def objective(state, assignment, previous=None):
         for first, second in zip(shifts, shifts[1:]):
             moves += first["location"] != second["location"]
             waiting += second["start"] - first["end"]
-    n = sum(v["status"] not in UNAVAILABLE for v in people.values())
+    n = sum(v["status"] not in UNAVAILABLE or vid in by_person for vid, v in people.items())
     changes = 0 if previous is None else sum(assignment.get(k) != previous.get(k)
                                               for k in assignment.keys() | previous.keys())
     return (-counts["Critical"], -counts["High"], -len(assignment), changes,
@@ -112,7 +122,13 @@ def objective(state, assignment, previous=None):
             -matched, reserves, moves, waiting)
 
 
-def solve(state, method="optimized", previous=None, max_nodes=10000, time_limit=1.0):
+TRACE_LIMIT = 32
+TRACE_MAX_SEATS = 12
+TRACE_MAX_PEOPLE = 16
+
+
+def solve(state, method="optimized", previous=None, max_nodes=10000, time_limit=1.0, *,
+          incumbent=None, trace=None):
     """Cari jadwal tanpa memutasi state. Batas waktu dalam detik, node untuk DFS."""
     if method not in METHODS:
         raise ValueError("Metode penjadwalan tidak dikenal.")
@@ -123,7 +139,10 @@ def solve(state, method="optimized", previous=None, max_nodes=10000, time_limit=
     started = perf_counter()
     deadline = started + time_limit
     people, positions = state["volunteers"], state["positions"]
-    locked = dict(state.get("locks", {}))
+    if trace is not None and (method != "optimized" or len(positions) > TRACE_MAX_SEATS
+                              or len(people) > TRACE_MAX_PEOPLE):
+        raise ValueError(f"Jejak MRV/LCV tersedia hingga {TRACE_MAX_SEATS} kursi dan {TRACE_MAX_PEOPLE} relawan.")
+    locked = {**state.get("locks", {}), **completed_assignments(state)}
     issues = validate(state, locked)
     if issues:
         raise ValueError("Penugasan terkunci tidak valid. " + " ".join(issues))
@@ -140,12 +159,24 @@ def solve(state, method="optimized", previous=None, max_nodes=10000, time_limit=
         return objective(state, assignment, previous), signature
 
     best_rank = rank(best)
+    # Pengusul jadwal (mis. board atau analisis gangguan) dapat memberikan
+    # saksi layak. Verifikasi selalu dilakukan, termasuk pada budget nol.
+    if incumbent is not None:
+        invalid = validate(state, incumbent)
+        if invalid:
+            raise ValueError("Jadwal awal tidak valid. " + " ".join(invalid))
+        candidate_rank = rank(incumbent)
+        if candidate_rank < best_rank:
+            best, best_rank = incumbent.copy(), candidate_rank
 
     def consider():
         nonlocal best, best_rank
         candidate = rank(work)
         if candidate < best_rank:
             best, best_rank = work.copy(), candidate
+            if trace is not None and len(trace) < TRACE_LIMIT:
+                trace.append(dict(kind="incumbent", node=nodes, assignment=best.copy(),
+                                  score=list(best_rank[0])))
 
     def fits(pid, vid):
         return not _workload(people[vid], positions[pid], loads[vid], state.get("travel", 0))
@@ -185,6 +216,7 @@ def solve(state, method="optimized", previous=None, max_nodes=10000, time_limit=
                 place(pid, choices[0])
         consider()
         if method == "local":
+            work = best.copy()
             # Hill climbing: isi kursi kosong atau ganti penghuni satu kursi.
             # Pertahankan hanya perubahan legal dengan biaya yang lebih kecil.
             improving = True
@@ -238,6 +270,9 @@ def solve(state, method="optimized", previous=None, max_nodes=10000, time_limit=
                 # Domain hanya menyusut. Posisi tanpa kandidat pasti kosong di cabang ini.
                 viable = {k: vs for k, vs in remaining.items() if vs}
                 forced_empty += len(remaining) - len(viable)
+                if trace is not None and len(trace) < TRACE_LIMIT and len(remaining) > len(viable):
+                    trace.append(dict(kind="empty", node=nodes, assignment=work.copy(),
+                                      empty=sorted(remaining.keys() - viable.keys())))
                 if not viable:
                     consider()
                     return
@@ -245,8 +280,15 @@ def solve(state, method="optimized", previous=None, max_nodes=10000, time_limit=
                 upper_cost = (-possible["Critical"], -possible["High"], -sum(possible.values()))
                 if upper_cost > best_rank[0][:3]:
                     pruned += 1
+                    if trace is not None and len(trace) < TRACE_LIMIT:
+                        trace.append(dict(kind="bound", node=nodes, assignment=work.copy(),
+                                          possible=[-x for x in upper_cost],
+                                          best=[-x for x in best_rank[0][:3]]))
                     return
                 pid = min(viable, key=lambda k: (len(viable[k]), PRIORITY[positions[k]["priority"]], k))
+                if trace is not None and len(trace) < TRACE_LIMIT:
+                    trace.append(dict(kind="mrv", node=nodes, pid=pid, assignment=work.copy(),
+                                      counts={k: len(values) for k, values in viable.items()}))
                 rest = {k: values for k, values in viable.items() if k != pid}
 
                 # LCV menghitung opsi yang hilang akibat pilihan ini; hanya domain
@@ -260,6 +302,10 @@ def solve(state, method="optimized", previous=None, max_nodes=10000, time_limit=
                     ranked.append((len(lost), vid, lost))
                 for _, vid, lost in sorted(ranked):
                     place(pid, vid)
+                    if trace is not None and len(trace) < TRACE_LIMIT:
+                        trace.append(dict(kind="lcv", node=nodes, pid=pid, vid=vid, assignment=work.copy(),
+                                          lost=sorted(lost),
+                                          ranking=[(v, n) for n, v, _ in sorted(ranked)]))
                     child = {k: ([other for other in vs if other != vid] if k in lost else vs)
                              for k, vs in rest.items()}
                     yield child
@@ -272,6 +318,8 @@ def solve(state, method="optimized", previous=None, max_nodes=10000, time_limit=
                         place(pid, vid)
                         yield rest
                         undo(pid)
+            if trace is not None and len(trace) < TRACE_LIMIT:
+                trace.append(dict(kind="vacancy", node=nodes, pid=pid, assignment=work.copy()))
             yield rest  # Pertimbangkan kursi kosong walau ada kandidat yang layak.
 
         if method in {"backtracking", "optimized"}:

@@ -13,4 +13,6 @@ Sumber berikut diperiksa pada 1 Desember 2026. Produk komersial dipakai untuk me
 | [Flask Testing](https://flask.palletsprojects.com/en/stable/tutorial/tests/) | Isolasi konfigurasi uji dan simulasi permintaan HTTP dengan test client. |
 | [HTML dialog](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/dialog) | Acuan interaksi dialog pada browser modern. |
 
+Rujukan matching, penjadwalan cadangan dan penjelasan komparatif tersedia dalam [laporan audit dan pustaka penelitian](AUDIT_DAN_ROADMAP_V3.md). Importir XLSX memakai openpyxl (MIT) dengan defusedxml (PSF).
+
 Flask, Werkzeug, Jinja2, MarkupSafe, itsdangerous, Click, dan Blinker menggunakan lisensi BSD-3-Clause. Paket dipasang melalui pip. SQLite berada di domain publik. Aset CSS, JavaScript dan ikon aplikasi disimpan lokal. OR-Tools dan layanan penjadwalan komersial tidak diperlukan saat menjalankan aplikasi.

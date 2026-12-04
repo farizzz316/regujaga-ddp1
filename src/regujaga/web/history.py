@@ -22,7 +22,7 @@ def timeline(eid):
             if action == "restore":
                 store.restore_schedule(eid, source, submitted)
             else:
-                past = store.version(eid, source)
+                past = store.schedule_version(eid, source)
                 store.create_draft(eid, past["assignments"], past["locks"], submitted,
                                    f"Jadwal dari revisi {source}")
         elif action in ("approve", "discard"):

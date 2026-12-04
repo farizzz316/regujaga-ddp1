@@ -8,7 +8,13 @@ python -m unittest discover -s tests -v
 
 Uji integrasi membuat jendela Tk dan menekan tombol lewat `invoke()`. Uji mengganti dialog pemilih berkas dan kotak pesan agar bisa berjalan otomatis. Di desktop Linux, gunakan sesi grafis biasa. Di Linux tanpa monitor, gunakan `xvfb-run -a python -m unittest discover -s tests -v` jika Xvfb terpasang. Periksa jumlah `skipped` pada ringkasan. Tanpa Tk atau layar, tiga uji GUI akan dilewati.
 
-## Pengujian versi web 2.0
+## Pengujian cabang perencanaan
+
+Pada Linux dengan Xvfb, 140 uji lulus di Python 3.12.14 dan 3.14.10, termasuk tiga uji Tkinter. Snapshot pengujian menggunakan basis data sementara. Smoke Chromium memeriksa formulir acara, analisis N−1, cadangan, persetujuan pembatalan, unduhan CSV dan navigasi dengan keyboard. Lebar layar yang diuji adalah 320, 375, 768 dan 1280 piksel. Perintah Playwright di bawah menjalankan alur tersebut.
+
+Untuk mendalami satu kegagalan potensial, jalankan `python -m unittest discover -s tests -p test_integrity_v3.py -v` atau ganti pola dengan `test_capacity.py`. Periksa hasil per metode dan ukuran acara pada laporan terpisah. [Matriks uji algoritma](V3_COMPLIANCE_MATRIX.md) · [Benchmark](BENCHMARK_V3.md)
+
+## Pengujian baseline web 2.0
 
 Audit akhir menjalankan 86 uji pada awal pemeriksaan dan menambahkan satu uji regresi untuk batas parameter benchmark. Pada 2 Desember 2026 seluruh 87 uji lulus di Linux dengan Python 3.12.14 dan 3.14.10. X11 virtual memungkinkan ketiga uji Tkinter ikut berjalan. Gunakan lingkungan virtual yang sudah dipasangi dependensi. Konfigurasi CI menjalankan unittest pada Ubuntu dan Windows dengan Python 3.10 dan 3.14. Periksa hasil untuk commit yang hendak dikumpulkan di [GitHub Actions](https://github.com/farizzz316/regujaga-ddp1/actions/workflows/test.yml).
 
