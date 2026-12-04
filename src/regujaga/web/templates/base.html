@@ -12,13 +12,14 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#18352f">
 <title>{{ title|default('Acara',true) }} · ReguJaga</title>
+<link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='mark.svg') }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
 <script defer src="{{ url_for('static', filename='app.js') }}"></script>
 {% block head %}{% endblock %}</head><body>
 <a href="#content" class="skip">Langsung ke konten</a>
 <div class="shell">
 <aside class="rail" id="sidebar" aria-label="Navigasi utama">
-<a class="brand" href="/events"><svg width="33" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect fill="#126454" width="34" height="34" rx="9"/><path fill="white" d="M8 8h8v7H8zm10 0h8v4a3 3 0 0 1-3 3h-5zM8 18h8v8h-5a3 3 0 0 1-3-3z"/><path fill="#b6d99b" d="m18 18 8 8h-8z"/></svg><strong>ReguJaga</strong></a>
+<a class="brand" href="/events"><img alt="" width="33" height="34" src="{{ url_for('static', filename='mark.svg') }}"><strong>ReguJaga</strong></a>
 <a class="event-switch" href="/events" aria-label="Ganti atau buat acara" title="Pilih atau buat acara">{{ icon('layers',19) }}<span><small>Acara aktif</small><b>{{ state.name if state is defined and state else 'Pilih acara' }}</b></span>{{icon('down',14)}}</a>
 <button type="button" id="close-nav" class="drawer-close">{{icon('close',16)}} Tutup navigasi</button>
 <nav aria-label="Menu acara">
