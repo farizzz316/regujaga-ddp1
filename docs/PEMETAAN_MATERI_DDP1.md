@@ -1,5 +1,7 @@
 # Pemetaan materi DDP1
 
+Untuk demonstrasi, telusuri satu pembatalan dari fungsi Python sampai tampilan. `operations.incident_state` membentuk snapshot setelah gangguan. `operations.recovery` membandingkan dua hasil pencarian. Templat insiden mengiterasi ID kursi berubah untuk mengambil nama dari dictionary penugasan sebelum, sesudah gangguan, dan usulan. Penggeser di browser hanya memilih langkah yang ditampilkan. Contoh lain adalah pengujian irisan interval di `web/board.py` dan MRV/LCV pada jejak aktual. [Bukti demonstrasi](BOTANICAL_COMMAND.md)
+
 Contoh tambahan untuk diskusi kelompok adalah penyaringan kursi berdasarkan interval serta pemakaian status solver ketika memilih skenario absensi terendah. [Verifikasi antarmuka V3](VERIFIKASI_ANTARMUKA_V3.md)
 
 

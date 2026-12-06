@@ -1,5 +1,12 @@
 # Riwayat perubahan
 
+## Botanical Command · Immersive Edition · kandidat V3
+
+- Panduan dapat menghitung pemulihan contoh sebelum pengguna memilih membuat acara.
+- Papan menerima rentang waktu bersama sesi, tampilan, pencarian dan status. Pengguna dapat membuka posisi dari indeks atau jam pada grafik.
+- Pratinjau insiden menampilkan tiga keadaan per kursi. N−1 membuka rincian skenario, profil cadangan memperlihatkan keterampilan dan intervalnya, serta pemutar jejak memiliki tiga tempo.
+- Launcher web baru memakai nama **JALANKAN_REGUJAGA.bat** dan meneruskan ke launcher kompatibilitas V2. Versi paket Python tetap mengikuti rilis sebelumnya. [Perbandingan dan QA](docs/BOTANICAL_COMMAND.md)
+
 ## Panduan interaktif dan ruang kerja V3 · sebelum rilis
 
 - Panduan dapat dibuka terpisah. Contoh shift, indeks kursi dan tautan grafik sesi memakai data yang dapat ditelusuri.

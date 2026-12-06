@@ -15,4 +15,4 @@ package-dir = {"" = "src", "regujaga.demo_data" = "data/demo"}
 
 [tool.setuptools.package-data]
 "regujaga.demo_data" = ["*/*.csv"]
-"regujaga.web" = ["templates/*.html", "static/*", "static/motion/*"]
+"regujaga.web" = ["templates/*.html", "static/*", "static/motion/*", "static/motion/chunks/*"]

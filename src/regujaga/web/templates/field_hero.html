@@ -1,0 +1,29 @@
+{% macro field_hero(guide=false) %}
+<section class="showcase-hero field-hero">
+<canvas class="topology-canvas" data-topology-canvas aria-hidden="true"></canvas>
+<div class="showcase-hero-inner">
+<p class="field-label hero-stagger">{{'Panduan ReguJaga' if guide else 'Ruang acara'}} <span>Penjadwalan relawan</span></p>
+<h1 data-split-heading>Jika satu relawan batal hadir?</h1>
+<p class="showcase-lead hero-stagger">Telusuri siapa yang menjaga tiap posisi, kursi yang kehilangan petugas, dan pilihan penggantinya.</p>
+<div class="actions hero-stagger">{% if guide %}<a class="btn primary" href="?contoh=langka#contoh">Hitung contoh pemulihan <span aria-hidden="true">↗</span></a><a class="btn" href="/events">Buka ruang acara</a>{% else %}<a class="btn primary" href="#buat">Buat acara</a><a class="btn" href="/panduan">Pelajari cara kerja ↗</a>{% endif %}</div>
+</div>
+<figure class="specimen">
+<svg viewBox="0 0 320 218" role="img" aria-labelledby="leaf-title">
+<title id="leaf-title">Ilustrasi tiga tahap dari penempatan hingga pemulihan</title>
+<defs><pattern id="field-grid" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".7" fill="#c6df9a" opacity=".35"/></pattern></defs>
+<rect width="320" height="218" fill="url(#field-grid)"/>
+<g fill="none" stroke="#b9d099" stroke-width="1.15" stroke-linejoin="round">
+<path d="M42 207Q115 167 141 109T233 15" stroke-width="2.8"/>
+<path d="M88 175Q40 172 28 107Q87 111 88 175ZM88 175Q68 139 28 107M68 146L46 140M73 153L69 129"/>
+<path d="M115 144Q123 88 67 57Q58 115 115 144ZM115 144Q95 101 67 57M93 111L73 95M101 124L100 97"/>
+<path d="M140 110Q151 57 124 29Q101 80 140 110ZM140 110L124 29M134 79L122 64"/>
+<path d="M177 59Q185 19 233 15Q226 54 177 59ZM177 59L233 15M198 42L216 37"/>
+<path d="M124 134Q161 83 223 97Q194 148 124 134ZM124 134Q177 116 223 97M163 120L181 103M154 124L183 127"/>
+<path d="M89 174Q128 136 172 152Q142 191 89 174ZM89 174L172 152M119 166L138 153"/>
+</g>
+<g stroke="#c6df9a" fill="#d9e8b7"><path d="M78 169H18M142 105H230M184 49H268" fill="none" stroke-dasharray="2 4"/>
+<circle cx="89" cy="174" r="4"/><circle cx="141" cy="105" r="4"/><circle cx="184" cy="49" r="4"/></g>
+<g fill="#dae8c7" font-family="monospace" font-size="10"><text x="234" y="108">Deteksi</text><text x="259" y="43">Pulihkan</text><text x="8" y="158">Susun</text></g></svg>
+<figcaption>Alur penanganan satu absensi</figcaption>
+</figure></section>
+{% endmacro %}

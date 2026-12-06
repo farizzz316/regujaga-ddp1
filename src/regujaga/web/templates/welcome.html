@@ -1,37 +1,28 @@
-{% from 'dashboard_icons.html' import icon %}
-<!doctype html>
-<html lang="id"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#192d49"><title>Panduan penjadwalan relawan · ReguJaga</title>
-<link rel="icon" href="{{url_for('static',filename='mark.svg')}}">
-<link rel="stylesheet" href="{{url_for('static',filename='app.css')}}">
-<link rel="stylesheet" href="{{url_for('static',filename='welcome.css')}}">
-<script type="module" src="{{url_for('static',filename='motion/welcome.js')}}"></script>
-</head><body>
-<a class="skip" href="#utama">Langsung ke konten</a>
-<header class="mast"><a class="wordmark" href="{{url_for('roster.events')}}"><img alt="" width="38" height="38" src="{{url_for('static',filename='mark.svg')}}">ReguJaga</a>
-<a class="enter" href="{{url_for('roster.events')}}">Daftar acara {{icon('arrow',18)}}</a></header>
-<div class="reading-progress" aria-hidden="true"></div>
-<main id="utama" tabindex="-1">
-<section class="intro">
-<div class="intro-copy"><p class="section-label">{{icon('board',17)}} Penjadwalan relawan</p>
-<h1 data-reveal>Siapa menjaga shift berikutnya?</h1>
-<p class="lede">Susun penempatan dari keterampilan dan waktu luang relawan. Saat seseorang batal hadir, lihat siapa yang bisa menggantikan.</p>
-<div class="intro-actions"><a class="enter solid" href="{{url_for('roster.events')}}">Buka ruang acara {{icon('arrow',18)}}</a>
-<a href="#contoh">Telusuri contoh ↓</a></div></div>
-<figure class="sheet"><figcaption><span class="sheet-label">Jadwal demo sintetis</span><strong>{{sample.name}}</strong></figcaption>
-<div class="shift-time"><strong>{{first_shift[0].start|clock}}</strong><span>— {{first_shift[0].end|clock}}</span></div>
-<ul>{% for seat in first_shift %}{% set vid=sample.assignments.get(seat.id) %}<li><small>{{seat.id}}</small><b>{{seat.name}}</b><span class="{{'assigned' if vid else 'vacancy'}}">{{sample.volunteers[vid].name if vid else 'Kosong'}}</span></li>{% endfor %}</ul>
-<div class="sheet-foot"><span>Shift pertama</span><b>{{first_shift|length}} posisi</b></div></figure>
-</section>
-<section class="walkthrough" id="contoh"><div><p class="section-label">Contoh Keterampilan Langka</p>
-<h2 data-reveal>Tiga kursi, satu interpreter.</h2><p>Dalam demo ini, Nara menguasai Interpretasi tingkat tiga. Pada shift yang sama, ia hanya dapat mengisi satu kursi.</p></div>
-<ol class="guide-steps">
-<li><div>{{icon('matrix',22)}}</div><section><h3>Periksa kapasitas</h3><p>Buka matriks untuk melihat kursi yang memerlukan kandidat yang sama pada 08.00–09.30.</p></section></li>
-<li><div>{{icon('board',22)}}</div><section><h3>Susun jadwal</h3><p>Jalankan optimasi, lalu periksa siapa yang bertugas di kursi kritis dan posisi mana yang masih kosong.</p></section></li>
-<li><div>{{icon('pulse',22)}}</div><section><h3>Uji satu absensi</h3><p>Di perencanaan cadangan, pilih Nara dan bandingkan cakupan sebelum dan sesudah menambah satu profil cadangan.</p></section></li>
-</ol></section>
-<footer class="try-demo"><div><h2>Coba dengan delapan relawan</h2><p>Demo membuat acara terpisah di komputer ini dengan seed 42.</p></div>
-<form method="post" action="{{url_for('roster.events')}}"><input type="hidden" name="csrf_token" value="{{csrf_token()}}"><input type="hidden" name="action" value="demo"><input type="hidden" name="scenario" value="langka"><input type="hidden" name="size" value="8"><input type="hidden" name="seed" value="42">
-<button class="enter solid">Buat acara demo {{icon('arrow',18)}}</button></form></footer>
-</main></body></html>
+{% extends 'base.html' %}
+{% from 'field_hero.html' import field_hero %}
+{% block content %}
+<div data-scroll-progress class="scroll-progress" aria-hidden="true"></div>
+{{field_hero(true)}}
+<section class="field-story" id="contoh">
+<header><p class="field-label">Contoh sintetis · Keterampilan Langka</p><h2>Ikuti satu shift.</h2>
+<p>Delapan relawan mempunyai jam dan keterampilan yang berbeda. Nara dapat mengisi satu dari tiga posisi interpreter yang berjalan bersamaan.</p></header>
+{% if story %}
+{% set sample=story.sample %}{% set plans=[('Susun', 'Sesudah optimasi', story.scheduled.assignment),('Deteksi','Setelah Bima batal',story.disrupted),('Pulihkan','Usulan pemulihan',story.proposed.assignment)] %}
+<div class="story-book" data-story>
+<div class="story-choices" hidden data-story-controls aria-label="Pilih tahap">{% for label,heading,rows in plans %}<button type="button" data-story-button aria-controls="stage-{{loop.index}}" aria-pressed="{{'true' if loop.first else 'false'}}">{{label}}</button>{% endfor %}</div>
+{% for label,heading,rows in plans %}
+<article id="stage-{{loop.index}}" data-story-panel><div class="story-summary"><div><small>{{label}}</small><h3>{{heading}}</h3></div><b>{{rows|length}}<small> / {{sample.positions|length}} terisi</small></b></div>
+{% if loop.index==1 %}<p>Jadwal awal mengisi {{story.initial|length}} posisi. Optimasi mengisi {{rows|length}} posisi dengan kendala yang sama.</p>
+{% elif loop.index==2 %}<p>{{story.incident.description}}. {{story.incident.affected|length}} posisi kehilangan petugas pada jadwal hasil optimasi.</p>
+{% else %}<p>Usulan yang memprioritaskan stabilitas memulihkan {{story.proposed.recovered|length}} dari {{story.incident.affected|length}} posisi terdampak.</p>{% endif %}
+{% for pid in story.incident.affected %}{% set seat=sample.positions[pid] %}{% set vid=rows.get(pid) %}
+<div class="field-assignment"><span>{{seat.start|clock}}–{{seat.end|clock}}</span><strong>{{seat.name}} <small>{{pid}}</small></strong><b class="badge {{'success' if vid else 'warning'}}">{{sample.volunteers[vid].name if vid else 'Kosong'}}</b></div>
+{% else %}<p>Bima tidak ditugaskan pada hasil ini.</p>{% endfor %}</article>{% endfor %}</div>
+{% else %}
+<ol class="field-steps"><li><b>Susun</b><span>Bandingkan jadwal awal dengan hasil optimasi.</span></li><li><b>Deteksi</b><span>Periksa posisi Bima jika ia batal hadir.</span></li><li><b>Pulihkan</b><span>Periksa siapa yang bisa mengambil alih.</span></li></ol>
+{% endif %}</section>
+<div class="field-end"><div><h2>Coba di ruang acara</h2><p>Gunakan data sintetis yang sama untuk membuat acara tersendiri di komputer ini.</p></div>
+<form method="post" action="{{url_for('roster.events')}}"><input type="hidden" name="csrf_token" value="{{csrf_token()}}"><input type="hidden" name="action" value="demo"><input type="hidden" name="scenario" value="langka"><input type="hidden" name="size" value="8"><input type="hidden" name="seed" value="42"><button class="btn primary">Buat acara demo</button></form>
+<a href="/events#buat">Buat acara kosong</a></div>
+{% endblock %}
+{% block scripts %}<script type="module" src="{{url_for('static',filename='motion/showcase.js')}}"></script>{% endblock %}

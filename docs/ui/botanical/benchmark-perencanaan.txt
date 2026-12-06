@@ -1,0 +1,14 @@
+Python 3.12.14, Linux x86_64. Seed 42, 3 pengulangan, 1200 node, 0.05 dtk/kasus dan 1.0 dtk global N−1.
+
+| Relawan/kursi | Dicoba | Ada saksi | Kurang terbukti | Belum pasti | Belum diuji | Median ms |
+|---|---:|---:|---:|---:|---:|---:|
+| 8/10 | 8 | 8 | 0 | 0 | 0 | 26.277 |
+| 30/32 | 30 | 30 | 0 | 0 | 0 | 481.572 |
+| 80/82 | 23 | 19 | 0 | 4 | 57 | 1001.069 |
+| 200/202 | 14 | 11 | 0 | 3 | 186 | 1033.959 |
+
+| Dataset cadangan | K | Status | Batas bawah | Batas atas | Median ms |
+|---|---:|---|---:|---:|---:|
+| Interpreter · profil sesuai | 3 | minimum_proven | 1 | 1 | 0.357 |
+| Interpreter · profil lain | 3 | insufficient | 4 | — | 0.249 |
+| Festival · 30 orang | 3 | minimum_proven | 0 | 0 | 107.212 |

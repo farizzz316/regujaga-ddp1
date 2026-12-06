@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block content %}
 <div class="page-head"><div><h1>Matriks kapasitas</h1><p class="muted">Ketersediaan dan keterampilan relawan untuk {{ state.name }}.</p></div></div>
-<section class="panel" id="bottleneck">
+<section class="panel bento-card" id="bottleneck">
 <div class="panel-head"><h2>Kapasitas pada waktu yang sama</h2><small class="muted">{{ diagnosis.windows|length }}/{{ diagnosis.total_windows }} interval diperiksa</small></div>
 {% if diagnosis.status != 'complete' %}<p class="notice warning">{{diagnosis.reason}} Hanya interval yang selesai diperiksa memiliki hasil.</p>{% endif %}
 {% if diagnosis.peak_shortage %}
@@ -21,7 +21,7 @@
 {% if deficits %}<details><summary>Rincian kekurangan per keterampilan</summary><div class="table-wrap"><table><thead><tr><th>Waktu</th><th>Keterampilan</th><th>Kursi aktif</th><th>Kandidat berbeda</th></tr></thead><tbody>{% for minute,skill,demand,supply in deficits %}<tr><td>{{ clock(minute) }}</td><td>{{skill}}</td><td>{{demand}}</td><td>{{supply}}</td></tr>{% endfor %}</tbody></table></div></details>{% endif %}
 {% if scarcity %}<details><summary>Kandidat per posisi</summary><ul>{% for pid,ids in scarcity %}<li><a href="{{url_for('board.seat',eid=eid,pid=pid)}}">{{state.positions[pid].name}} · {{pid}}</a> · {{ids|length}} kandidat</li>{% endfor %}</ul></details>{% endif %}</section>
 {% if witness %}
-<section class="panel" id="bukti-matching">
+<section class="panel bento-card" id="bukti-matching">
 <h2>Bukti kekurangan · {{clock(witness.start)}}–{{clock(witness.end)}}</h2>
 <p>{{witness.witness_seats|length}} kursi berbagi {{witness.witness_candidates|length}} kandidat. Sedikitnya {{witness.deficit}} kursi akan kosong pada interval ini.</p>
 <details {% if request.args.get('witness') %}open{% endif %}><summary>Periksa hubungan kursi dan kandidat</summary>
@@ -35,9 +35,11 @@
 {% for pid in seats %}{% set y=loop.index0*32+20 %}{% for vid in people if vid in diagnosis.domains[pid] %}
 <line x1="44" y1="{{y}}" x2="250" y2="{{people.index(vid)*32+20}}" class="{{'paired' if witness.matching.get(pid)==vid else 'possible'}}" data-seat="{{pid}}" data-person="{{vid}}"/>
 {% endfor %}{% endfor %}
-{% for pid in seats %}<circle cx="44" cy="{{loop.index0*32+20}}" r="4"/><text x="0" y="{{loop.index0*32+24}}">K{{loop.index}}</text>{% endfor %}
-{% for vid in people %}<circle cx="250" cy="{{loop.index0*32+20}}" r="4"/><text x="263" y="{{loop.index0*32+24}}">R{{loop.index}}</text>{% endfor %}
-</svg></figure>{% else %}<p>Kelompok ini memiliki lebih dari delapan simpul pada salah satu sisi. Tabel merinci hubungan untuk setiap kursi.</p>{% endif %}
+{% for pid in seats %}<g data-node-kind="seat" data-node-id="{{pid}}" data-node-label="K{{loop.index}} · {{state.positions[pid].name}} ({{pid}})" tabindex="0"><rect x="0" y="{{loop.index0*32+7}}" width="56" height="26" fill="transparent"/><circle cx="44" cy="{{loop.index0*32+20}}" r="5"/><text x="0" y="{{loop.index0*32+24}}">K{{loop.index}}</text></g>{% endfor %}
+{% for vid in people %}<g data-node-kind="person" data-node-id="{{vid}}" data-node-label="R{{loop.index}} · {{state.volunteers[vid].name}} ({{vid}})" tabindex="0"><rect x="238" y="{{loop.index0*32+7}}" width="60" height="26" fill="transparent"/><circle cx="250" cy="{{loop.index0*32+20}}" r="5"/><text x="263" y="{{loop.index0*32+24}}">R{{loop.index}}</text></g>{% endfor %}
+</svg>
+<p class="witness-readout" data-graph-readout>Arahkan atau fokuskan simpul K/R untuk menelusuri pasangan.</p>
+</figure>{% else %}<p>Kelompok ini memiliki lebih dari delapan simpul pada salah satu sisi. Tabel merinci hubungan untuk setiap kursi.</p>{% endif %}
 <div class="table-wrap"><table><thead><tr><th>Kursi</th><th>Kandidat yang memenuhi syarat</th><th>Contoh pasangan lokal</th></tr></thead><tbody>
 {% for number,pid in witness_rows %}<tr><th scope="row">K{{number}} · <a href="{{url_for('board.seat',eid=eid,pid=pid)}}">{{state.positions[pid].name}} ({{pid}})</a></th>
 <td>{% for vid in diagnosis.domains[pid] %}{% if people|length <= 8 %}R{{people.index(vid)+1}} · {% endif %}{{state.volunteers[vid].name}} ({{vid}}){{', ' if not loop.last}}{% else %}Tanpa kandidat{% endfor %}</td>
@@ -62,3 +64,4 @@
 {% for v in view_volunteers %}<tr><th>{{v.name}}</th>{% for skill in skills %}<td>{{v.skills.get(skill,'—')}}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>
 {% else %}<p class="empty">Belum ada matriks keterampilan untuk ditampilkan.</p>{% endif %}</section>
 {% endblock %}
+{% block scripts %}<script type="module" src="{{ url_for('static', filename='motion/ops.js') }}"></script>{% endblock %}

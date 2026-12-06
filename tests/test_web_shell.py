@@ -2,6 +2,7 @@
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 import _setup
 from regujaga.csv_io import safe_csv_cell
@@ -26,6 +27,15 @@ class ShellTest(unittest.TestCase):
             response = self.client.get("/panduan")
             self.assertEqual(response.status_code, 200)
             self.assertIn("Nara", response.get_data(as_text=True))
+        with self.app.app_context():
+            self.assertEqual(store.list_events(), [])
+
+    def test_guide_computes_sample_only_when_requested(self):
+        with patch("regujaga.web.roster.demo_state", side_effect=AssertionError("unexpected demo")):
+            self.assertEqual(self.client.get("/panduan").status_code, 200)
+        page = self.client.get("/panduan?contoh=langka")
+        self.assertEqual(page.status_code, 200)
+        self.assertIn("Setelah Bima batal", page.get_data(as_text=True))
         with self.app.app_context():
             self.assertEqual(store.list_events(), [])
 

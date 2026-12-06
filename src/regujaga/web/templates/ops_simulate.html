@@ -2,7 +2,7 @@
 {% block content %}
 <div class="page-head"><div><h1>Simulator skenario</h1><p>Uji perubahan kapasitas pada salinan acara. Jadwal aktif tetap tersimpan.</p></div></div>
 <section class="panel"><h2>Parameter gangguan</h2>
-<form method="post" action="#hasil-simulasi" class="stack" data-ops-form><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="rev" value="{{ rev }}">
+<form method="post" action="#hasil-simulasi" class="stack" data-ops-form data-async-feedback><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="rev" value="{{ rev }}">
 <div class="form-grid">
 <label>Skenario<select name="scenario" data-switch>{% for k,v in scenarios.items() %}<option value="{{ k }}" {{ 'selected' if data.get('scenario') == k }}>{{ v }}</option>{% endfor %}</select></label>
 <label>Pengulangan<input type="number" name="repeat" min="1" max="30" value="{{ data.get('repeat',5) }}"></label>
