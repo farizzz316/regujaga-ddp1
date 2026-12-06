@@ -14,5 +14,5 @@
 <tr><td>{{label}}</td><td>{{state[key]|length}}</td><td>{{preview[key]|length}}</td></tr>{% endfor %}
 </tbody></table></div>
 <form method="post" data-confirm="Gunakan isi cadangan sebagai data aktif acara ini?"><input type="hidden" name="csrf_token" value="{{csrf_token()}}"><input type="hidden" name="rev" value="{{rev}}"><input type="hidden" name="action" value="restore"><input type="hidden" name="token" value="{{token}}">
-<button class="btn primary">Gunakan cadangan ini</button> <a class="btn" href="{{url_for('history.backup',eid=eid)}}">Batalkan pemulihan</a></form></section>{% endif %}
+<button class="btn danger-action">Gunakan cadangan ini</button> <a class="btn" href="{{url_for('history.backup',eid=eid)}}">Batalkan pemulihan</a></form></section>{% endif %}
 {% endblock %}

@@ -12,6 +12,6 @@
 <div class="grid-2"><section class="panel"><h2>Duplikasi konfigurasi</h2><form class="stack" method="post">{{ hidden(rev) }}<input type="hidden" name="action" value="duplicate">
 <p class="muted">Salin pengaturan, divisi, dan posisi ke acara baru. Daftar relawan dan jadwal mulai kosong.</p>
 {{ text('new_name','Nama acara baru',state.name ~ ' (salinan)',true) }}<button class="btn">Duplikasi</button></form></section>
-<section class="panel"><h2>Arsipkan acara</h2><form method="post" class="stack" data-confirm="Arsipkan acara ini?">{{ hidden(rev) }}
+<section class="panel caution-zone"><h2>Arsipkan acara</h2><form method="post" class="stack" data-confirm="Arsipkan acara ini?">{{ hidden(rev) }}
 <input type="hidden" name="action" value="archive"><label><input type="checkbox" name="confirmed" value="yes" required> Konfirmasi arsip {{ state.name }}</label>
 <button class="btn danger">Arsipkan acara</button></form></section></div>{% endblock %}

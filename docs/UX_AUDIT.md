@@ -1,5 +1,8 @@
 # Audit pengalaman koordinator
 
+Temuan baseline bbc51ed dan tindak lanjutnya dapat ditelusuri melalui tangkapan perbandingan serta ringkasan halaman. [Verifikasi antarmuka V3](VERIFIKASI_ANTARMUKA_V3.md)
+
+
 Baseline menggunakan `a6bef8b` pada `main`, setelah PR perencanaan cadangan digabung. Perbandingan memakai data *Keterampilan Langka*, delapan relawan dan seed 42. Saat aplikasi dibuka, enam dari sepuluh kursi terisi, satu dari dua kursi kritis kosong.
 
 ## Temuan yang mengubah rancangan

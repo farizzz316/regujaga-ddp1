@@ -18,12 +18,12 @@ PAGES = {"dashboard": "", "agenda": "board?view=timeline", "seat": "board/seat?p
          "capacity": "matrix", "people": "volunteers", "shifts": "positions", "settings": "settings",
          "import": "import", "history": "history", "reports": "reports", "backup": "backup",
          "attendance": "attendance", "lab": "lab", "simulation": "simulate", "incidents": "incidents",
-         "planning": "planning", "events": "/events",
+         "planning": "planning", "events": "/events", "welcome": "/panduan",
          "person-form": "volunteers?new=1", "shift-form": "positions?new=1",
          "profile": "volunteers?profile=V001", "empty-search": "board?q=TanpaKecocokan"}
 VIEWPORTS = {360: 800, 390: 844, 768: 1024, 1024: 768, 1366: 768, 1440: 900, 1920: 1080}
-CAPTURES = {"dashboard", "agenda", "n1", "recovery", "graph"}
-AXE_PAGES = {"dashboard", "agenda", "n1", "recovery", "people", "import", "lab", "attendance", "csv", "person-form", "shift-form", "graph"}
+CAPTURES = {"welcome", "dashboard", "agenda", "n1", "recovery", "graph"}
+AXE_PAGES = {"welcome", "dashboard", "agenda", "n1", "recovery", "people", "import", "lab", "attendance", "csv", "person-form", "shift-form", "graph"}
 
 
 def audit(page, name, width, args, results):
@@ -32,7 +32,7 @@ def audit(page, name, width, args, results):
     row = dict(view=name, width=width, height=page.viewport_size["height"], overflow=overflow, headings=page.locator("main h1").count())
     if name == "dashboard":
         row["dom_ready_ms"] = page.evaluate("performance.getEntriesByType('navigation')[0].domContentLoadedEventEnd")
-    if name in CAPTURES and (width == 1440 or (width == 360 and name == "dashboard")):
+    if name in CAPTURES and (width == 1440 or (width == 360 and name in {"welcome", "dashboard"})):
         page.screenshot(path=str(args.output / f"{name}-{width}.png"), animations="disabled")
     if args.axe and name in AXE_PAGES and width in (360, 1440):
         page.add_script_tag(path=str(args.axe))

@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block content %}
 <div class="page-head"><div><h1>Lab optimasi</h1><p class="muted">Bandingkan lima metode dengan data, kendala, dan prioritas acara yang sama.</p></div></div>
-<nav class="view-tabs" aria-label="Bagian Lab"><a href="#eksperimen">Eksperimen</a><a href="#hasil">Hasil perbandingan</a><a href="#jejak">Jejak keputusan</a></nav>
+<nav class="view-tabs" aria-label="Bagian Lab"><a href="#eksperimen">Eksperimen</a><a href="#hasil">Hasil perbandingan</a><a href="#strategi">Pilihan jadwal</a><a href="#jejak">Jejak keputusan</a></nav>
 <section class="panel" id="eksperimen"><h2>Eksperimen</h2>
 <details><summary>Dataset acara · {{state.name}}</summary><ul>{% for event in events %}<li><a href="{{url_for('board.lab',eid=event.id)}}">{{event.name}}</a></li>{% endfor %}</ul></details>
 <form class="toolbar" method="post" action="{{url_for('board.experiment',eid=eid)}}"><input type="hidden" name="csrf_token" value="{{csrf_token()}}"><input type="hidden" name="rev" value="{{rev}}">
@@ -38,7 +38,7 @@
 {% if trace %}
 {% set titles = {'incumbent':'Perbarui jadwal terbaik','empty':'Propagasi kursi kosong','bound':'Pangkas cabang','mrv':'Pilih kursi dengan MRV','lcv':'Coba relawan menurut LCV','vacancy':'Coba cabang kursi kosong'} %}
 <div data-trace-player>
-<div class="toolbar" hidden data-trace-controls><button type="button" class="btn" data-back>Sebelumnya</button><button type="button" class="btn" data-forward>Berikutnya</button><output aria-live="polite" data-trace-status></output><label>Langkah<input type="range" min="1" max="{{trace|length}}" value="1" data-step-index></label></div>
+<div class="toolbar" hidden data-trace-controls><button type="button" class="btn" data-back>Sebelumnya</button><button type="button" class="btn" data-forward>Berikutnya</button><button type="button" class="btn" data-play aria-pressed="false">Putar jejak</button><output aria-live="polite" data-trace-status></output><label>Langkah<input type="range" min="1" max="{{trace|length}}" value="1" data-step-index></label></div>
 {% for step in trace %}<article data-trace-step>
 <h3>{{loop.index}}. {{titles[step.kind]}}</h3>
 {% if step.node == 0 %}<p>Inisialisasi sebelum DFS.</p>{% else %}<p>Simpul DFS {{step.node}}.</p>{% endif %}

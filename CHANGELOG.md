@@ -1,5 +1,11 @@
 # Riwayat perubahan
 
+## Panduan interaktif dan ruang kerja V3 · sebelum rilis
+
+- Panduan dapat dibuka terpisah. Contoh shift, indeks kursi dan tautan grafik sesi memakai data yang dapat ditelusuri.
+- Pemeriksaan sesi mempertahankan filter saat kembali dari kursi. Hasil satu absensi terendah mengarah ke profil cadangan. Dampak rencana pemulihan muncul sebelum persetujuan.
+- Matriks mendapat sorotan hubungan kursi. Jejak solver dapat diputar dan dijeda. Tindakan harian mendukung preferensi gerak berkurang. [Bukti pengujian](docs/VERIFIKASI_ANTARMUKA_V3.md)
+
 ## Antarmuka koordinator · sebelum rilis
 
 - Pusat operasi menampilkan rasio terisi dan tindakan yang dapat dilakukan. Menu mengikuti urutan menyiapkan acara, menjadwalkan, menguji ketahanan, mencatat pelaksanaan dan membuka arsip.
