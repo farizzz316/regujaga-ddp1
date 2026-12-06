@@ -1,5 +1,9 @@
 # Gerak dan interaksi Botanical Command
 
+Arah antarmuka saat ini memakai Atlas Penugasan. Peta kursi dan interval, graf perubahan, sumber visual, serta pengujian dijelaskan dalam [rancangan Atlas](ATLAS_PENUGASAN.md).
+
+## Riwayat Botanical Command
+
 | Area | Pemicu dan durasi | Kontrol pembaca |
 |---|---|---|
 | Panduan dan ruang acara kosong | SplitText merangkai judul, GSAP dan Lenis menyelaraskan gulir, canvas bereaksi terhadap penunjuk. | Mode Minimal dan preferensi sistem menampilkan teks langsung. Canvas berhenti di luar viewport. Tahap Susun, Deteksi dan Pulihkan dipilih sendiri. |

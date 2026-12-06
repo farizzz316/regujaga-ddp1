@@ -1,5 +1,9 @@
 # Merancang ruang kerja koordinator
 
+Arah antarmuka saat ini memakai Atlas Penugasan. Peta kursi dan interval, graf perubahan, sumber visual, serta pengujian dijelaskan dalam [rancangan Atlas](docs/ATLAS_PENUGASAN.md).
+
+## Riwayat Botanical Command
+
 Botanical Command memulai percakapan dengan satu pertanyaan yang bisa dijawab oleh solver. Pada contoh Keterampilan Langka, tiga kursi interpreter membutuhkan orang yang sama pada jam yang sama. Panduan memperlihatkan posisi mana yang memperoleh petugas, siapa yang kehilangan petugas setelah pembatalan Bima, dan siapa yang dapat mengambil alih. Koordinator dapat memeriksa contoh tanpa membuat acara.
 
 Kertas pucat, tinta hijau tua, serat daun dan judul Instrument Serif menghubungkan panduan dengan ruang operasi. Pada tabel jadwal, jam dan identitas kursi mendapat lebih banyak ruang dibanding ilustrasi. Pada pratinjau insiden, tiga kolom menunjukkan urutan keadaan untuk satu kursi. Pada halaman N−1, nama orang membawa pengguna ke bukti skenarionya. [Perbandingan tiga versi](docs/BOTANICAL_COMMAND.md) · [Token komponen](docs/DESIGN_SYSTEM.md) · [Riset](docs/CREATIVE_DESIGN_RESEARCH.md)

@@ -1,5 +1,9 @@
 # Sistem desain web ReguJaga
 
+Arah antarmuka saat ini memakai Atlas Penugasan. Peta kursi dan interval, graf perubahan, sumber visual, serta pengujian dijelaskan dalam [rancangan Atlas](ATLAS_PENUGASAN.md).
+
+## Riwayat Botanical Command
+
 ## Warna dan tipografi
 
 | Token CSS | Nilai | Penggunaan |

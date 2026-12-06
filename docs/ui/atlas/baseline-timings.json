@@ -1,0 +1,44 @@
+[
+  {
+    "view": "welcome",
+    "run": 1,
+    "lcp": 1080,
+    "cls": 0.0031944647894965278,
+    "asset_bytes": 407736
+  },
+  {
+    "view": "welcome",
+    "run": 2,
+    "lcp": 416,
+    "cls": 0.0031944647894965278,
+    "asset_bytes": 407736
+  },
+  {
+    "view": "welcome",
+    "run": 3,
+    "lcp": 528,
+    "cls": 0.0031944647894965278,
+    "asset_bytes": 407736
+  },
+  {
+    "view": "dashboard",
+    "run": 1,
+    "lcp": 580,
+    "cls": 0.0007489644452214079,
+    "asset_bytes": 260529
+  },
+  {
+    "view": "dashboard",
+    "run": 2,
+    "lcp": 540,
+    "cls": 0.0009744000219023275,
+    "asset_bytes": 260529
+  },
+  {
+    "view": "dashboard",
+    "run": 3,
+    "lcp": 500,
+    "cls": 0.0013151204510807827,
+    "asset_bytes": 260529
+  }
+]
