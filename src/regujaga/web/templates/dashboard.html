@@ -13,27 +13,14 @@
 <section class="coverage-lead" aria-labelledby="coverage-title">
 <h2 id="coverage-title">Cakupan jadwal</h2>
 <div class="coverage-hero-row">
-{% if m.seats %}
-<div class="coverage-ring-wrap" aria-hidden="true">
-  <svg class="coverage-ring" viewBox="0 0 92 92">
-    <circle class="coverage-ring-bg" cx="46" cy="46" r="38"></circle>
-    <circle class="coverage-ring-val" cx="46" cy="46" r="38" pathLength="100" stroke-dasharray="{{m.coverage or 0}} 100" data-coverage-ring data-coverage="{{ m.coverage or 0 }}"></circle>
-  </svg>
-  <span class="coverage-ring-center">{{ m.filled }}/{{ m.seats }}</span>
-</div>
-{% endif %}
+
 <div>
   <div class="coverage-figure"><strong {% if m.coverage is not none %}data-ticker data-target="{{ m.coverage }}" data-decimals="1"{% endif %}>{{('%g' % m.coverage) if m.coverage is not none else '—'}}</strong>{% if m.coverage is not none %}<span>%</span>{% endif %}</div>
   <p>{{m.filled}} dari {{m.seats}} posisi terisi{% if m.completed %} · {{m.completed}} selesai{% endif %}</p>
 </div>
 </div>
-{% if m.seats %}<progress value="{{m.filled}}" max="{{m.seats}}" aria-label="Proporsi posisi terisi"></progress>{% endif %}
-{% if m.seats %}<div class="seat-index" aria-label="Periksa posisi">
-{% for p in (state.positions.values()|sort(attribute='id')|sort(attribute='start'))[:24] %}
-{% set assigned = p.id in state.assignments %}
-<a class="{{'filled' if assigned else 'open'}}" href="{{url_for('board.seat',eid=eid,pid=p.id)}}" aria-label="{{p.id}} · {{p.name}} · {{'Terisi' if assigned else 'Kosong'}}" title="{{p.id}} · {{p.name}} · {{'Terisi' if assigned else 'Kosong'}}">{{loop.index}}</a>
-{% endfor %}</div><small class="index-caption">{{'24 posisi pertama' if m.seats > 24 else 'Posisi menurut waktu mulai'}} · Blok penuh = terisi, garis putus = kosong.</small>{% endif %}
 </section>
+{% include "assignment_map.html" %}
 <section class="dispatch" aria-labelledby="next-step-heading">
 <h2 id="next-step-heading">Langkah berikutnya</h2>
 <a class="decision-link" href="{{path ~ next_step[2]}}"><span data-decision-highlight>{{next_step[0]}}</span> {{icon('arrow',22)}}</a><p>{{next_step[1]}}</p>

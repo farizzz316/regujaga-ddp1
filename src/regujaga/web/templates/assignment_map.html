@@ -1,0 +1,9 @@
+{% set seats=(state.positions.values()|sort(attribute='id')|sort(attribute='start'))[:12] %}
+{% if seats %}{% set first=seats|map(attribute='start')|min %}{% set last=seats|map(attribute='end')|max %}
+<figure class="assignment-map"><figcaption><strong>Peta penempatan</strong><small>{{seats|length}} dari {{m.seats}} posisi · urutan waktu</small></figcaption>
+<div class="map-axis"><span>Posisi</span><div>{{first|clock}} <b>{{last|clock}}</b></div></div>
+{% for p in seats %}{% set vid=state.assignments.get(p.id) %}
+<a class="map-line {{'assigned' if vid else 'empty-line'}}" href="{{url_for('board.seat',eid=eid,pid=p.id)}}" title="{{p.name}} · {{p.start|clock}}–{{p.end|clock}} · {{state.volunteers[vid].name if vid else 'Kosong'}}">
+<span>{{p.id}}</span><div><i style="left:{{100*(p.start-first)/(last-first)}}%;width:{{100*(p.end-p.start)/(last-first)}}%"></i></div>
+<span class="sr-only">{{p.name}} · {{p.start|clock}}–{{p.end|clock}} · {{state.volunteers[vid].name if vid else 'Kosong'}}</span></a>{% endfor %}
+<footer><span>━ Terisi</span><span>┄ Kosong</span><a href="{{path}}board?view=timeline">Buka linimasa ↗</a></footer></figure>{% endif %}

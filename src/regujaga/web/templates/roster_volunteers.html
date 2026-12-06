@@ -23,6 +23,7 @@
 {% elif request.args.get('profile') and profile %}
 <section class="panel"><div class="panel-head"><h2>{{ profile.name }}</h2><a class="btn" href="{{ url_for('roster.volunteers',eid=eid,edit=profile.id) }}#new">Edit profil</a></div>
 <p>{{ profile.id }} · {{ profile.division or 'Tanpa divisi' }} · {{ statuses[profile.status] }}{% if profile.reserve %} · Cadangan{% endif %}</p>
+<div class="roster-hours" aria-hidden="true">{% for start,end in profile.availability %}<i style="left:{{100*start/1440}}%;width:{{100*(end-start)/1440}}%"></i>{% endfor %}</div>
 <p>{{ profile.skills|roster_skills }} · Tersedia {{ profile.availability|roster_ranges or '—' }}</p>
 {% set minutes=shifts|sum(attribute='end') - shifts|sum(attribute='start') %}
 <dl class="profile-load">{% for label,used,limit in [('Tugas',shifts|length,profile.max_tasks),('Menit bertugas',minutes,profile.max_minutes)] %}
