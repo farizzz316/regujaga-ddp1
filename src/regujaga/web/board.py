@@ -185,7 +185,13 @@ def schedule(eid):
     status = request.args.get("status", "")
     rows = []
     groups = defaultdict(list)
+    session_filter = request.args.get("session", "")
+    sessions = set()
     for p in sorted(state["positions"].values(), key=lambda p: (p["start"], p["id"])):
+        session_label = f"{clock(p['start'])}–{clock(p['end'])}"
+        sessions.add(session_label)
+        if session_filter and session_label != session_filter:
+            continue
         pid = p["id"]
         vid = state["assignments"].get(pid)
         name = state["volunteers"].get(vid, {}).get("name", "Belum terisi")
@@ -210,6 +216,7 @@ def schedule(eid):
     end = (end + step - 1) // step * step
     return _page("board.html", eid, state, rev, "Papan jadwal", rows=rows, seat_groups=groups,
                  view=view, views=VIEWS, query=request.args.get("q", ""), status=status,
+                 sessions=sorted(sessions), session_filter=session_filter,
                  start=start, end=end, ticks=range(start, end + 1, step))
 
 
@@ -219,7 +226,7 @@ def seat(eid):
     pid = request.values.get("pid", "")
     if pid not in state["positions"]:
         abort(404)
-    board_filters = {key: request.args[key] for key in ("q", "status") if request.args.get(key)}
+    board_filters = {key: request.args[key] for key in ("q", "status", "session") if request.args.get(key)}
     if request.args.get("view") in VIEWS:
         board_filters["view"] = request.args["view"]
     assignment = state["assignments"]

@@ -19,7 +19,7 @@
 {% for p in (state.positions.values()|sort(attribute='id')|sort(attribute='start'))[:24] %}
 {% set assigned = p.id in state.assignments %}
 <a class="{{'filled' if assigned else 'open'}}" href="{{url_for('board.seat',eid=eid,pid=p.id)}}" aria-label="{{p.id}} · {{p.name}} · {{'Terisi' if assigned else 'Kosong'}}" title="{{p.id}} · {{p.name}} · {{'Terisi' if assigned else 'Kosong'}}">{{loop.index}}</a>
-{% endfor %}</div><small class="index-caption">{{'24 posisi pertama' if m.seats > 24 else 'Posisi menurut waktu mulai'}} · pilih untuk memeriksa</small>{% endif %}
+{% endfor %}</div><small class="index-caption">{{'24 posisi pertama' if m.seats > 24 else 'Posisi menurut waktu mulai'}} · Blok penuh = terisi, garis putus = kosong.</small>{% endif %}
 </section>
 <section class="dispatch" aria-labelledby="next-step-heading">
 <h2 id="next-step-heading">Langkah berikutnya</h2>
@@ -47,7 +47,7 @@
 {% for chart, rows in [('session',m.sessions),('division',m.divisions.items())] %}
 <div class="chart-list" id="chart-{{chart}}" {% if chart=='division' %}hidden{% endif %}>
 {% for row in rows %}{% if chart=='division' %}{% set name=row[0] %}{% set f=row[1][0] %}{% set n=row[1][1] %}{% else %}{% set name,f,n=row %}{% endif %}
-<div class="bar-row"><div><b class="chart-label">{{name or 'Tanpa divisi'}}</b><span>{{f}} / {{n}}</span></div><progress value="{{f}}" max="{{n}}" aria-label="{{name}}">{{f}} / {{n}}</progress></div>
+<div class="bar-row"><div>{% if chart=='session' %}<a class="chart-label" href="{{url_for('board.schedule',eid=eid,view='timeline',session=name)}}" aria-label="Buka jadwal sesi {{name}}">{{name}} {{icon('arrow',12)}}</a>{% else %}<b class="chart-label">{{name or 'Tanpa divisi'}}</b>{% endif %}<span>{{f}} / {{n}}</span></div><progress value="{{f}}" max="{{n}}" aria-label="{{name}}">{{f}} / {{n}}</progress></div>
 {% else %}<p class="empty">Tambahkan posisi untuk melihat cakupan.</p>{% endfor %}
 </div>{% endfor %}
 <div class="chart-foot"><span><i class="swatch blue"></i>Terisi</span><span><i class="swatch pale"></i>Kosong</span></div>

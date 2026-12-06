@@ -10,7 +10,7 @@
   <h2>{{ preview.description }}</h2>
   <p>{{ preview.affected|length }} posisi terdampak. {% if preview.released %}Kunci yang perlu dilepas: {{ preview.released|join(', ') }}.{% endif %}</p>
   <div class="proposal-grid">{% for key,plan in preview.plans.items() %}
-  <section class="proposal"><div class="section-kicker">Usulan pemulihan</div><h3>{{modes[key]}}</h3><div class="proposal-number">{{plan.covered}}<small> / {{altered.positions|length}} posisi terisi</small></div>
+  <section class="proposal"><h3>{{modes[key]}}</h3><div class="proposal-number">{{plan.covered}}<small> / {{altered.positions|length}} posisi terisi</small></div>
   {% if altered.positions %}<progress max="{{altered.positions|length}}" value="{{plan.covered}}" aria-label="Cakupan {{modes[key]}}"></progress>{% endif %}
   <a class="plan-detail" href="#rincian-{{key}}" data-plan-detail="rincian-{{key}}">Periksa perubahan per orang ↓</a>
   <dl class="key-values">{% for label,value in [('Kritis terisi',plan.critical),('Prioritas tinggi terisi',plan.high),('Kursi dipulihkan',plan.recovered|length ~ ' / ' ~ preview.affected|length),('Perubahan penempatan',plan.changed|length),('Relawan berubah',plan.people|length),('Beban puncak',plan.peak ~ ' mnt'),('Waktu pencarian','%.3f'|format(plan.elapsed) ~ ' dtk')] %}
@@ -43,7 +43,7 @@
   <tbody>{% for vid, changes in plan.handover.people.items() %}<tr><th>{{ altered.volunteers[vid].name }} · {{ vid }}</th><td>{{ changes.released|join(', ') or '—' }}</td><td>{{ changes.received|join(', ') or '—' }}</td><td>{{ '%+d'|format(plan.delta_workload.get(vid,0)) }} mnt</td></tr>{% endfor %}</tbody></table></div>
   {% else %}<p>Kursi dan penanggung jawab tetap sama.</p>{% endif %}
   <div class="table-wrap"><table><thead><tr><th>Kursi</th><th>Sebelum</th><th>Sesudah</th></tr></thead><tbody>
-  {% for pid in plan.changed %}<tr><td>{{ altered.positions[pid].name }} · {{ pid }}</td><td>{{ state.assignments.get(pid, 'Kosong') }}</td><td>{{ plan.assignment.get(pid, 'Kosong') }}</td></tr>{% else %}<tr><td colspan="3">Penugasan sama.</td></tr>{% endfor %}</tbody></table></div>
+  {% for pid in plan.changed %}<tr><td>{{ altered.positions[pid].name }} · {{ pid }}</td><td class="diff-before">{{ state.assignments.get(pid, 'Kosong') }}</td><td class="diff-after">{{ plan.assignment.get(pid, 'Kosong') }}</td></tr>{% else %}<tr><td colspan="3">Penugasan sama.</td></tr>{% endfor %}</tbody></table></div>
   {% if plan.remaining %}<p>Kursi terdampak yang masih kosong, termasuk kekosongan baru: {{ plan.remaining|join(', ') }}.</p>{% endif %}
   {% if plan.delta_workload %}<p>Perubahan durasi: {% for vid, delta in plan.delta_workload|dictsort %}{{ vid }} {{ '%+d'|format(delta) }} mnt{{ ', ' if not loop.last }}{% endfor %}.</p>{% endif %}
   </details>{% endfor %}
@@ -52,7 +52,8 @@
   <div class="table-wrap"><table><thead><tr><th>Relawan</th><th>Beban rencana</th><th>Pemeriksaan</th></tr></thead><tbody>{% for r in rows %}<tr><td>{{ r.name }} · {{ r.vid }}</td><td>{{ r.minutes }} mnt</td><td>{{ r.blockers|join(' · ') or 'Keterampilan, waktu, kapasitas dan jarak antarshift memenuhi aturan.' }}</td></tr>{% else %}<tr><td colspan="3">Belum ada relawan.</td></tr>{% endfor %}</tbody></table></div></details>{% endfor %}
   <form method="post" class="actions" data-confirm="Terapkan insiden dan jadwal pilihan pada acara ini?">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="rev" value="{{ rev }}"><input type="hidden" name="action" value="apply"><input type="hidden" name="proof" value="{{ proof }}">
-    <label>Rencana pemulihan <select name="mode"><option value="minimal">Prioritaskan stabilitas</option><option value="global">Penjadwalan global</option></select></label>
+    <label>Rencana pemulihan <select name="mode" data-recovery-choice>{% for key,plan in preview.plans.items() %}<option value="{{key}}" {% if key=='minimal' %}selected{% endif %} data-impact="{{plan.covered}} posisi terisi, {{plan.changed|length}} penempatan berubah, {{plan.people|length}} relawan terdampak.">{{modes[key]}}</option>{% endfor %}</select></label>
+    <output hidden class="approval-impact" data-recovery-impact aria-live="polite"></output>
     <button class="btn primary">Setujui dan terapkan</button><a href="{{ url_for('operations.incidents',eid=eid) }}">Batalkan pratinjau</a>
   </form>
 </section>
