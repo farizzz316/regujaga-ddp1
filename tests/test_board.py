@@ -1,5 +1,8 @@
 """Integrasi papan operasional, batas pekerjaan dan persetujuan penempatan."""
 from pathlib import Path
+from urllib.parse import urlencode, urlsplit, parse_qs
+from html import unescape
+import re
 from tempfile import TemporaryDirectory
 from threading import Event
 from unittest import TestCase, mock
@@ -81,8 +84,36 @@ class BoardTests(TestCase):
         for seat in seats:
             self.assertEqual(f"pid={seat['id']}&amp;view=timeline" in html, seat["end"] > boundary)
         filters["to_time"] = filters["from_time"]
-        self.assertEqual(self.client.get(self.base + "/board", query_string=filters).status_code, 400)
+        invalid = self.client.get(self.base + "/board", query_string=filters)
+        self.assertEqual(invalid.status_code, 200)
+        self.assertIn('id="time-error"', invalid.get_data(as_text=True))
         self.assertEqual(self.snapshot(), before)
+
+    def test_assignment_save_preserves_all_board_filters(self):
+        seat = self.snapshot()[0]["positions"]["P001"]
+        filters = dict(view="timeline", q="P001", status="vacant",
+                       session=f"{format_clock(seat['start'])}–{format_clock(seat['end'])}",
+                       from_time=format_clock(seat["start"]), to_time=format_clock(seat["end"]))
+        board = self.client.get(self.base + "/board", query_string=filters)
+        self.assertEqual(board.status_code, 200)
+        url = self.base + "/board/seat?" + urlencode(dict(pid="P001", **filters))
+        response = self.client.post(url, data=dict(pid="P001", action="assign", vid="V001",
+                                                  rev=self.snapshot()[1]))
+        self.assertEqual(response.status_code, 303)
+        params = parse_qs(urlsplit(response.location).query)
+        for key, value in filters.items():
+            self.assertEqual(params[key], [value])
+        self.assertEqual(self.snapshot()[0]["assignments"]["P001"], "V001")
+        detail = self.client.get(response.location).get_data(as_text=True)
+        back = re.search(r'class="return-link" href="([^"]+)"', detail).group(1)
+        self.assertEqual(parse_qs(urlsplit(unescape(back)).query),
+                         {key: [value] for key, value in filters.items()})
+        self.assertEqual(self.client.get(unescape(back)).status_code, 200)
+        filters["from_time"], filters["to_time"] = "11:00", "09:00"
+        invalid = self.client.get(self.base + "/board", query_string=filters).get_data(as_text=True)
+        self.assertIn('id="time-error"', invalid)
+        for value in ("11:00", "09:00", "P001", "timeline", "vacant"):
+            self.assertIn(value, invalid)
 
     def test_position_search_combines_with_division_and_priority(self):
         seat = next(iter(self.snapshot()[0]["positions"].values()))
