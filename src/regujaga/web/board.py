@@ -189,14 +189,18 @@ def schedule(eid):
     session_filter = request.args.get("session", "")
     from_time = request.args.get("from_time", "")
     to_time = request.args.get("to_time", "")
+    time_error = None
     try:
         lower, upper = timespan(from_time or "00:00", to_time or "24:00")
     except ValueError as exc:
-        abort(400, description=str(exc))
+        time_error = str(exc)
+        lower, upper = 0, 1440
     sessions = set()
     for p in sorted(state["positions"].values(), key=lambda p: (p["start"], p["id"])):
         session_label = f"{clock(p['start'])}–{clock(p['end'])}"
         sessions.add(session_label)
+        if time_error:
+            continue
         if p["end"] <= lower or p["start"] >= upper:
             continue
         if session_filter and session_label != session_filter:
@@ -225,7 +229,7 @@ def schedule(eid):
     end = (end + step - 1) // step * step
     return _page("board.html", eid, state, rev, "Papan jadwal", rows=rows, seat_groups=groups,
                  view=view, views=VIEWS, query=request.args.get("q", ""), status=status,
-                 sessions=sorted(sessions), session_filter=session_filter, from_time=from_time, to_time=to_time,
+                 sessions=sorted(sessions), session_filter=session_filter, time_error=time_error, from_time=from_time, to_time=to_time,
                  start=start, end=end, ticks=range(start, end + 1, step))
 
 
