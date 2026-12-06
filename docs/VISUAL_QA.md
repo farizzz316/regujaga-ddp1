@@ -1,5 +1,8 @@
 # Bukti visual dan pengujian antarmuka
 
+Audit iterasi V3 meliputi panduan opsional dan seluruh workspace. [Verifikasi antarmuka V3](VERIFIKASI_ANTARMUKA_V3.md)
+
+
 Baseline memakai `a6bef8b`. Seluruh gambar di bawah adalah tangkapan Chromium dari aplikasi Flask, dengan SQLite sementara, dataset *Keterampilan Langka*, 8 relawan dan seed 42. Untuk membandingkan dua tampilan, buka gambar dari baris yang sama pada skala 100%. Nama dan angka dalam gambar berasal dari data sintetis. Gambar Figma tersedia terpisah di [referensi desain](DESIGN_REFERENCES.md).
 
 | Pengamatan | Sebelum | Sesudah |

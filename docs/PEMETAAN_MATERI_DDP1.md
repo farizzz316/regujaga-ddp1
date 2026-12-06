@@ -1,5 +1,8 @@
 # Pemetaan materi DDP1
 
+Contoh tambahan untuk diskusi kelompok adalah penyaringan kursi berdasarkan interval serta pemakaian status solver ketika memilih skenario absensi terendah. [Verifikasi antarmuka V3](VERIFIKASI_ANTARMUKA_V3.md)
+
+
 Gunakan tabel ini saat menelusuri repositori atau berlatih menjelaskan satu keputusan program. Jalur modul dalam tabel berawal di `src/regujaga/`, kecuali jika diawali `tests/` atau `scripts/`.
 
 ## Fondasi Python

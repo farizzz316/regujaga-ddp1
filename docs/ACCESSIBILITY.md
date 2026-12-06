@@ -1,5 +1,8 @@
 # Aksesibilitas antarmuka
 
+Audit terbaru memeriksa tampilan baru dan preferensi gerak yang berubah ketika halaman sedang terbuka. [Verifikasi antarmuka V3](VERIFIKASI_ANTARMUKA_V3.md)
+
+
 Pada tujuh ukuran layar, audit memeriksa satu judul utama dan lebar dokumen. Pada desktop dan ponsel, axe-core menjalankan aturan bertag WCAG A/AA yang tersedia. Playwright juga menggunakan keyboard, memilih file, memeriksa fokus dan menyelesaikan alur perubahan data. [Metode dan jumlah pemeriksaan](VISUAL_QA.md)
 
 | Kebutuhan | Perilaku yang diperiksa |
