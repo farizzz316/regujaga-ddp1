@@ -11,6 +11,7 @@ from . import format_clock as clock
 from ..engine import (TRACE_LIMIT, TRACE_MAX_PEOPLE, TRACE_MAX_SEATS, covers, objective,
                       reasons, solve, validate)
 from . import store
+from .roster_fields import timespan
 from ..strategy import select_portfolio
 
 
@@ -186,10 +187,18 @@ def schedule(eid):
     rows = []
     groups = defaultdict(list)
     session_filter = request.args.get("session", "")
+    from_time = request.args.get("from_time", "")
+    to_time = request.args.get("to_time", "")
+    try:
+        lower, upper = timespan(from_time or "00:00", to_time or "24:00")
+    except ValueError as exc:
+        abort(400, description=str(exc))
     sessions = set()
     for p in sorted(state["positions"].values(), key=lambda p: (p["start"], p["id"])):
         session_label = f"{clock(p['start'])}–{clock(p['end'])}"
         sessions.add(session_label)
+        if p["end"] <= lower or p["start"] >= upper:
+            continue
         if session_filter and session_label != session_filter:
             continue
         pid = p["id"]
@@ -216,7 +225,7 @@ def schedule(eid):
     end = (end + step - 1) // step * step
     return _page("board.html", eid, state, rev, "Papan jadwal", rows=rows, seat_groups=groups,
                  view=view, views=VIEWS, query=request.args.get("q", ""), status=status,
-                 sessions=sorted(sessions), session_filter=session_filter,
+                 sessions=sorted(sessions), session_filter=session_filter, from_time=from_time, to_time=to_time,
                  start=start, end=end, ticks=range(start, end + 1, step))
 
 
@@ -226,7 +235,7 @@ def seat(eid):
     pid = request.values.get("pid", "")
     if pid not in state["positions"]:
         abort(404)
-    board_filters = {key: request.args[key] for key in ("q", "status", "session") if request.args.get(key)}
+    board_filters = {key: request.args[key] for key in ("q", "status", "session", "from_time", "to_time") if request.args.get(key)}
     if request.args.get("view") in VIEWS:
         board_filters["view"] = request.args["view"]
     assignment = state["assignments"]

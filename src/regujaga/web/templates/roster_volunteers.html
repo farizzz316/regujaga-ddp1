@@ -47,5 +47,5 @@
 <td><a href="{{ url_for('roster.volunteers',eid=eid,profile=v.id) }}">{{ v.name }}</a><br><small>{{ v.id }}</small></td><td>{{ v.division or '—' }}</td><td>{{ v.skills|roster_skills or '—' }}</td>
 <td>{{ statuses[v.status] }}{% if v.reserve %} · Cadangan{% endif %}</td><td><a href="{{ url_for('roster.volunteers',eid=eid,edit=v.id) }}#new">Edit</a></td></tr>
 {% else %}<tr><td colspan="6" class="empty">Tidak ada relawan yang cocok.</td></tr>{% endfor %}</tbody></table></div>
-{% if rows %}<div class="actions">{{ select('reserve','Relawan terpilih',{'yes':'Jadikan cadangan','no':'Jadikan reguler'}) }}<button class="btn">Perbarui pilihan</button><output data-selected-count aria-live="polite"></output></div>{% endif %}</form></section>
+{% if rows %}<div class="actions bulk-bar" data-bulk-bar>{{ select('reserve','Relawan terpilih',{'yes':'Jadikan cadangan','no':'Jadikan reguler'}) }}<button class="btn">Perbarui pilihan</button><output data-selected-count aria-live="polite"></output></div>{% endif %}</form></section>
 {% endblock %}

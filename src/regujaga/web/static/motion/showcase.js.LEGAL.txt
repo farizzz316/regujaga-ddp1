@@ -39,3 +39,13 @@ gsap/ScrollTrigger.js:
    * Subject to the terms at https://gsap.com/standard-license
    * @author: Jack Doyle, jack@greensock.com
   */
+
+gsap/SplitText.js:
+  /*!
+   * SplitText 3.15.1
+   * https://gsap.com
+   *
+   * @license Copyright 2008-2026, GreenSock. All rights reserved.
+   * Subject to the terms at https://gsap.com/standard-license
+   * @author: Jack Doyle
+  */
