@@ -51,6 +51,15 @@ def explicit_confirm():
         raise ValueError("Centang konfirmasi untuk melanjutkan.")
 
 
+@bp.get("/panduan")
+def introduction():
+    # Gunakan potongan dataset yang sama dengan tombol demo. GET tidak membuat acara.
+    demo = demo_state("langka", 8, 42)
+    seats = sorted(demo["positions"].values(), key=lambda seat: (seat["start"], seat["id"]))
+    first_shift = [seat for seat in seats if seat["start"] == seats[0]["start"]]
+    return render_template("welcome.html", sample=demo, first_shift=first_shift)
+
+
 @bp.route("/events", methods=["GET", "POST"])
 def events():
     if request.method == "POST":

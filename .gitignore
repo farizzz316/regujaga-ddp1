@@ -24,3 +24,4 @@ playwright-report/
 regujaga-[0-9]*-r[0-9]*.json
 regujaga-[0-9]*-*.csv
 jadwal_regujaga.csv
+node_modules/
