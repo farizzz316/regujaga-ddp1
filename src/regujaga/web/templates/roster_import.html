@@ -1,6 +1,7 @@
 {% extends 'base.html' %}{% from 'roster_macros.html' import hidden with context %}
 {% block content %}<div class="page-head"><h1>Impor relawan dan posisi</h1><div class="actions"><a class="btn" href="{{url_for('roster.import_template',eid=eid,kind='xlsx')}}">Unduh templat Excel</a></div></div>
 <ol class="step-list" aria-label="Tahap impor"><li {% if not preview %}aria-current="step"{% endif %}>1. Pilih berkas</li><li {% if preview %}aria-current="step"{% endif %}>2. Periksa data</li><li>3. Simpan ke acara</li></ol>
+<ol class="import-stages" aria-label="Tahap impor"><li {{'aria-current=step' if not preview}}>Pilih berkas</li><li {{'aria-current=step' if preview}}>Periksa pratinjau</li><li>Konfirmasi simpan</li></ol>
 <section class="panel"><h2>Pilih berkas</h2><p>Sertakan dua tabel dengan skema yang sama. Impor menambahkan ID baru setelah Anda menyetujui pratinjau.</p>
 <form method="post" enctype="multipart/form-data" class="stack" action="#preview-impor">{{ hidden(rev) }}<input type="hidden" name="action" value="preview">
 <label hidden data-format-choice>Format unggahan<select><option value="xlsx">Workbook Excel (.xlsx)</option><option value="csv">Dua berkas CSV</option></select></label>
