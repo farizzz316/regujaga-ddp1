@@ -1,0 +1,1312 @@
+{
+  "views": [
+    {
+      "view": "dashboard",
+      "width": 360,
+      "height": 800,
+      "overflow": 0,
+      "headings": 1,
+      "dom_ready_ms": 622.3999999999069,
+      "violations": []
+    },
+    {
+      "view": "agenda",
+      "width": 360,
+      "height": 800,
+      "overflow": 0,
+      "headings": 1,
+      "violations": []
+    },
+    {
+      "view": "seat",
+      "width": 360,
+      "height": 800,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "capacity",
+      "width": 360,
+      "height": 800,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "people",
+      "width": 360,
+      "height": 800,
+      "overflow": 0,
+      "headings": 1,
+      "violations": []
+    },
+    {
+      "view": "shifts",
+      "width": 360,
+      "height": 800,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "settings",
+      "width": 360,
+      "height": 800,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "import",
+      "width": 360,
+      "height": 800,
+      "overflow": 0,
+      "headings": 1,
+      "violations": []
+    },
+    {
+      "view": "history",
+      "width": 360,
+      "height": 800,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "reports",
+      "width": 360,
+      "height": 800,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "backup",
+      "width": 360,
+      "height": 800,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "attendance",
+      "width": 360,
+      "height": 800,
+      "overflow": 0,
+      "headings": 1,
+      "violations": []
+    },
+    {
+      "view": "lab",
+      "width": 360,
+      "height": 800,
+      "overflow": 0,
+      "headings": 1,
+      "violations": []
+    },
+    {
+      "view": "simulation",
+      "width": 360,
+      "height": 800,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "incidents",
+      "width": 360,
+      "height": 800,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "planning",
+      "width": 360,
+      "height": 800,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "events",
+      "width": 360,
+      "height": 800,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "welcome",
+      "width": 360,
+      "height": 800,
+      "overflow": 0,
+      "headings": 1,
+      "violations": []
+    },
+    {
+      "view": "person-form",
+      "width": 360,
+      "height": 800,
+      "overflow": 0,
+      "headings": 1,
+      "violations": []
+    },
+    {
+      "view": "shift-form",
+      "width": 360,
+      "height": 800,
+      "overflow": 0,
+      "headings": 1,
+      "violations": []
+    },
+    {
+      "view": "profile",
+      "width": 360,
+      "height": 800,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "empty-search",
+      "width": 360,
+      "height": 800,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "graph",
+      "width": 360,
+      "height": 800,
+      "overflow": 0,
+      "headings": 1,
+      "violations": []
+    },
+    {
+      "view": "csv",
+      "width": 360,
+      "height": 800,
+      "overflow": 0,
+      "headings": 1,
+      "violations": []
+    },
+    {
+      "view": "n1",
+      "width": 360,
+      "height": 800,
+      "overflow": 0,
+      "headings": 1,
+      "violations": []
+    },
+    {
+      "view": "recovery",
+      "width": 360,
+      "height": 800,
+      "overflow": 0,
+      "headings": 1,
+      "violations": []
+    },
+    {
+      "view": "dashboard",
+      "width": 390,
+      "height": 844,
+      "overflow": 0,
+      "headings": 1,
+      "dom_ready_ms": 199.60000000009313
+    },
+    {
+      "view": "agenda",
+      "width": 390,
+      "height": 844,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "seat",
+      "width": 390,
+      "height": 844,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "capacity",
+      "width": 390,
+      "height": 844,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "people",
+      "width": 390,
+      "height": 844,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "shifts",
+      "width": 390,
+      "height": 844,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "settings",
+      "width": 390,
+      "height": 844,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "import",
+      "width": 390,
+      "height": 844,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "history",
+      "width": 390,
+      "height": 844,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "reports",
+      "width": 390,
+      "height": 844,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "backup",
+      "width": 390,
+      "height": 844,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "attendance",
+      "width": 390,
+      "height": 844,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "lab",
+      "width": 390,
+      "height": 844,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "simulation",
+      "width": 390,
+      "height": 844,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "incidents",
+      "width": 390,
+      "height": 844,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "planning",
+      "width": 390,
+      "height": 844,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "events",
+      "width": 390,
+      "height": 844,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "welcome",
+      "width": 390,
+      "height": 844,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "person-form",
+      "width": 390,
+      "height": 844,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "shift-form",
+      "width": 390,
+      "height": 844,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "profile",
+      "width": 390,
+      "height": 844,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "empty-search",
+      "width": 390,
+      "height": 844,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "graph",
+      "width": 390,
+      "height": 844,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "csv",
+      "width": 390,
+      "height": 844,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "n1",
+      "width": 390,
+      "height": 844,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "recovery",
+      "width": 390,
+      "height": 844,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "dashboard",
+      "width": 768,
+      "height": 1024,
+      "overflow": 0,
+      "headings": 1,
+      "dom_ready_ms": 131.09999999962747
+    },
+    {
+      "view": "agenda",
+      "width": 768,
+      "height": 1024,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "seat",
+      "width": 768,
+      "height": 1024,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "capacity",
+      "width": 768,
+      "height": 1024,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "people",
+      "width": 768,
+      "height": 1024,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "shifts",
+      "width": 768,
+      "height": 1024,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "settings",
+      "width": 768,
+      "height": 1024,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "import",
+      "width": 768,
+      "height": 1024,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "history",
+      "width": 768,
+      "height": 1024,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "reports",
+      "width": 768,
+      "height": 1024,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "backup",
+      "width": 768,
+      "height": 1024,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "attendance",
+      "width": 768,
+      "height": 1024,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "lab",
+      "width": 768,
+      "height": 1024,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "simulation",
+      "width": 768,
+      "height": 1024,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "incidents",
+      "width": 768,
+      "height": 1024,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "planning",
+      "width": 768,
+      "height": 1024,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "events",
+      "width": 768,
+      "height": 1024,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "welcome",
+      "width": 768,
+      "height": 1024,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "person-form",
+      "width": 768,
+      "height": 1024,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "shift-form",
+      "width": 768,
+      "height": 1024,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "profile",
+      "width": 768,
+      "height": 1024,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "empty-search",
+      "width": 768,
+      "height": 1024,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "graph",
+      "width": 768,
+      "height": 1024,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "csv",
+      "width": 768,
+      "height": 1024,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "n1",
+      "width": 768,
+      "height": 1024,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "recovery",
+      "width": 768,
+      "height": 1024,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "dashboard",
+      "width": 1024,
+      "height": 768,
+      "overflow": 0,
+      "headings": 1,
+      "dom_ready_ms": 240.09999999962747
+    },
+    {
+      "view": "agenda",
+      "width": 1024,
+      "height": 768,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "seat",
+      "width": 1024,
+      "height": 768,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "capacity",
+      "width": 1024,
+      "height": 768,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "people",
+      "width": 1024,
+      "height": 768,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "shifts",
+      "width": 1024,
+      "height": 768,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "settings",
+      "width": 1024,
+      "height": 768,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "import",
+      "width": 1024,
+      "height": 768,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "history",
+      "width": 1024,
+      "height": 768,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "reports",
+      "width": 1024,
+      "height": 768,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "backup",
+      "width": 1024,
+      "height": 768,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "attendance",
+      "width": 1024,
+      "height": 768,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "lab",
+      "width": 1024,
+      "height": 768,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "simulation",
+      "width": 1024,
+      "height": 768,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "incidents",
+      "width": 1024,
+      "height": 768,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "planning",
+      "width": 1024,
+      "height": 768,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "events",
+      "width": 1024,
+      "height": 768,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "welcome",
+      "width": 1024,
+      "height": 768,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "person-form",
+      "width": 1024,
+      "height": 768,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "shift-form",
+      "width": 1024,
+      "height": 768,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "profile",
+      "width": 1024,
+      "height": 768,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "empty-search",
+      "width": 1024,
+      "height": 768,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "graph",
+      "width": 1024,
+      "height": 768,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "csv",
+      "width": 1024,
+      "height": 768,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "n1",
+      "width": 1024,
+      "height": 768,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "recovery",
+      "width": 1024,
+      "height": 768,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "dashboard",
+      "width": 1366,
+      "height": 768,
+      "overflow": 0,
+      "headings": 1,
+      "dom_ready_ms": 94.1999999997206
+    },
+    {
+      "view": "agenda",
+      "width": 1366,
+      "height": 768,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "seat",
+      "width": 1366,
+      "height": 768,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "capacity",
+      "width": 1366,
+      "height": 768,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "people",
+      "width": 1366,
+      "height": 768,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "shifts",
+      "width": 1366,
+      "height": 768,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "settings",
+      "width": 1366,
+      "height": 768,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "import",
+      "width": 1366,
+      "height": 768,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "history",
+      "width": 1366,
+      "height": 768,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "reports",
+      "width": 1366,
+      "height": 768,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "backup",
+      "width": 1366,
+      "height": 768,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "attendance",
+      "width": 1366,
+      "height": 768,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "lab",
+      "width": 1366,
+      "height": 768,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "simulation",
+      "width": 1366,
+      "height": 768,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "incidents",
+      "width": 1366,
+      "height": 768,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "planning",
+      "width": 1366,
+      "height": 768,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "events",
+      "width": 1366,
+      "height": 768,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "welcome",
+      "width": 1366,
+      "height": 768,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "person-form",
+      "width": 1366,
+      "height": 768,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "shift-form",
+      "width": 1366,
+      "height": 768,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "profile",
+      "width": 1366,
+      "height": 768,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "empty-search",
+      "width": 1366,
+      "height": 768,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "graph",
+      "width": 1366,
+      "height": 768,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "csv",
+      "width": 1366,
+      "height": 768,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "n1",
+      "width": 1366,
+      "height": 768,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "recovery",
+      "width": 1366,
+      "height": 768,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "dashboard",
+      "width": 1440,
+      "height": 900,
+      "overflow": 0,
+      "headings": 1,
+      "dom_ready_ms": 221,
+      "violations": []
+    },
+    {
+      "view": "agenda",
+      "width": 1440,
+      "height": 900,
+      "overflow": 0,
+      "headings": 1,
+      "violations": []
+    },
+    {
+      "view": "seat",
+      "width": 1440,
+      "height": 900,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "capacity",
+      "width": 1440,
+      "height": 900,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "people",
+      "width": 1440,
+      "height": 900,
+      "overflow": 0,
+      "headings": 1,
+      "violations": []
+    },
+    {
+      "view": "shifts",
+      "width": 1440,
+      "height": 900,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "settings",
+      "width": 1440,
+      "height": 900,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "import",
+      "width": 1440,
+      "height": 900,
+      "overflow": 0,
+      "headings": 1,
+      "violations": []
+    },
+    {
+      "view": "history",
+      "width": 1440,
+      "height": 900,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "reports",
+      "width": 1440,
+      "height": 900,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "backup",
+      "width": 1440,
+      "height": 900,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "attendance",
+      "width": 1440,
+      "height": 900,
+      "overflow": 0,
+      "headings": 1,
+      "violations": []
+    },
+    {
+      "view": "lab",
+      "width": 1440,
+      "height": 900,
+      "overflow": 0,
+      "headings": 1,
+      "violations": []
+    },
+    {
+      "view": "simulation",
+      "width": 1440,
+      "height": 900,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "incidents",
+      "width": 1440,
+      "height": 900,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "planning",
+      "width": 1440,
+      "height": 900,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "events",
+      "width": 1440,
+      "height": 900,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "welcome",
+      "width": 1440,
+      "height": 900,
+      "overflow": 0,
+      "headings": 1,
+      "violations": []
+    },
+    {
+      "view": "person-form",
+      "width": 1440,
+      "height": 900,
+      "overflow": 0,
+      "headings": 1,
+      "violations": []
+    },
+    {
+      "view": "shift-form",
+      "width": 1440,
+      "height": 900,
+      "overflow": 0,
+      "headings": 1,
+      "violations": []
+    },
+    {
+      "view": "profile",
+      "width": 1440,
+      "height": 900,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "empty-search",
+      "width": 1440,
+      "height": 900,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "graph",
+      "width": 1440,
+      "height": 900,
+      "overflow": 0,
+      "headings": 1,
+      "violations": []
+    },
+    {
+      "view": "csv",
+      "width": 1440,
+      "height": 900,
+      "overflow": 0,
+      "headings": 1,
+      "violations": []
+    },
+    {
+      "view": "n1",
+      "width": 1440,
+      "height": 900,
+      "overflow": 0,
+      "headings": 1,
+      "violations": []
+    },
+    {
+      "view": "recovery",
+      "width": 1440,
+      "height": 900,
+      "overflow": 0,
+      "headings": 1,
+      "violations": []
+    },
+    {
+      "view": "dashboard",
+      "width": 1920,
+      "height": 1080,
+      "overflow": 0,
+      "headings": 1,
+      "dom_ready_ms": 127.1999999997206
+    },
+    {
+      "view": "agenda",
+      "width": 1920,
+      "height": 1080,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "seat",
+      "width": 1920,
+      "height": 1080,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "capacity",
+      "width": 1920,
+      "height": 1080,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "people",
+      "width": 1920,
+      "height": 1080,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "shifts",
+      "width": 1920,
+      "height": 1080,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "settings",
+      "width": 1920,
+      "height": 1080,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "import",
+      "width": 1920,
+      "height": 1080,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "history",
+      "width": 1920,
+      "height": 1080,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "reports",
+      "width": 1920,
+      "height": 1080,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "backup",
+      "width": 1920,
+      "height": 1080,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "attendance",
+      "width": 1920,
+      "height": 1080,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "lab",
+      "width": 1920,
+      "height": 1080,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "simulation",
+      "width": 1920,
+      "height": 1080,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "incidents",
+      "width": 1920,
+      "height": 1080,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "planning",
+      "width": 1920,
+      "height": 1080,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "events",
+      "width": 1920,
+      "height": 1080,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "welcome",
+      "width": 1920,
+      "height": 1080,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "person-form",
+      "width": 1920,
+      "height": 1080,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "shift-form",
+      "width": 1920,
+      "height": 1080,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "profile",
+      "width": 1920,
+      "height": 1080,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "empty-search",
+      "width": 1920,
+      "height": 1080,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "graph",
+      "width": 1920,
+      "height": 1080,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "csv",
+      "width": 1920,
+      "height": 1080,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "n1",
+      "width": 1920,
+      "height": 1080,
+      "overflow": 0,
+      "headings": 1
+    },
+    {
+      "view": "recovery",
+      "width": 1920,
+      "height": 1080,
+      "overflow": 0,
+      "headings": 1
+    }
+  ],
+  "js_errors": []
+}

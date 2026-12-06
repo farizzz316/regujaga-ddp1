@@ -1,4 +1,19 @@
-# Keputusan desain ReguJaga V3
+# Riset desain Botanical Command
+
+| Sumber terpilih | Masalah ReguJaga dan keputusan | Penggunaan |
+|---|---|---|
+| [Timeline, Aceternity](https://21st.dev/community/components/aceternity/timeline/default) | Pengguna perlu mengikuti satu kursi yang kehilangan petugas. Urutan keadaan memakai nama dan hasil solver di dalam HTML. | Katalog mencantumkan MIT. Pola urutan diadaptasi dengan Jinja dan CSS. |
+| [Number Ticker](https://21st.dev/community/components/magicui/number-ticker/default) dan [Bento Grid](https://21st.dev/community/components/magicui/bento-grid/default) | Persentase sendiri menyembunyikan penyebut. Cincin dipasangkan dengan jumlah posisi dan indeks yang membuka kursi. | Katalog mencantumkan MIT. Implementasi Antigravity dipertahankan dan diberi navigasi. |
+| [Text Generate Effect](https://21st.dev/community/components/aceternity/text-generate-effect/default) | Judul muncul sekali dalam nama aksesibel yang tetap utuh. Versi Minimal langsung menampilkan pertanyaan. | Referensi MIT. Pemisahan judul ditangani SplitText sesuai lisensi standar GSAP. |
+| [Deputy scheduling](https://www.deputy.com/features/scheduling-software) dan [Carbon data table](https://carbondesignsystem.com/components/data-table/usage/) | Jam, cakupan dan pemeriksaan identitas perlu berdekatan. Tautan sesi membuka interval yang tepat. Pemilih kursi melengkapi hover pada graf. | Referensi perilaku produk. Aset dan merek tetap milik pemiliknya. |
+| [Task list](https://design-system.service.gov.uk/components/task-list/) dan [Pause, Stop, Hide](https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html) | Tindakan berikut dan keterangan hasil tetap terbaca tanpa gerak. Tombol jeda dan mode Minimal tersedia selama demonstrasi. | Pedoman desain dan aksesibilitas, tanpa distribusi aset rujukan. |
+| [Motion AI Kit](https://motion.dev/docs/ai-kit), [ScrollTrigger](https://gsap.com/docs/v3/Plugins/ScrollTrigger/) dan [Rough Notation](https://roughnotation.com/) | Efek masuk dipisah dari tindakan server. Toolkit pengembang proyek dan dokumentasi MCP dipakai saat meninjau mode Minimal. Anotasi hanya untuk keputusan utama. | Motion dan Rough Notation MIT, GSAP menggunakan lisensi standar. Runtime menggunakan bundel lokal. |
+
+Pertimbangan lain meliputi border bergerak, tombol magnetis, shimmer, menu radial, Lottie dan WebGL. Pada papan yang padat, gerakan serentak mempersulit perbandingan jam. Pilihan akhir memakai tooltip, penanda terisi/kosong, tombol yang tetap pada tempatnya dan feedback hanya selama pekerjaan nyata. Ilustrasi daun dibuat khusus untuk tiga tahap penanganan absensi. Rujukan produk profesional menjadi inspirasi alur, tanpa salinan aset galeri maupun perpindahan ke React.
+
+Pola pencarian Linear dan dialog Command di shadcn/ui membantu membedakan perpindahan halaman dari tindakan cepat. Ctrl+K membuka dialog, tombol panah memilih hasil dan Escape menutupnya. Jinja menghasilkan tautan yang menuju formulir yang benar. Durasi transisi pendek pada ruang operasi mengikuti kebutuhan perpindahan fokus saat membaca tabel. Referensi ini digunakan untuk perilaku, tanpa menyalin sumber komponen atau aset produk. [Linear Search](https://linear.app/docs/search) · [Command](https://ui.shadcn.com/docs/components/command) · [Durasi gerak, Nielsen Norman Group](https://www.nngroup.com/articles/animation-duration/)
+
+## Arsip keputusan versi Codex
 
 Pada baseline `bbc51ed`, pusat operasi sudah dapat menunjukkan enam kursi terisi dari sepuluh dan langkah berikutnya. Grafik sesi belum membawa koordinator ke kursi pada interval tersebut. Pemeriksaan saksi di matriks memerlukan pencocokan manual antara label kursi dan garis. Halaman awal menawarkan formulir sebelum menjelaskan masalah yang dapat dicoba. Temuan ini berasal dari inspeksi produk dan data sintetis. [Baseline](https://github.com/farizzz316/regujaga-ddp1/tree/bbc51edab1cb673d9639271487c5d91a52927990) · [Audit sebelumnya](UX_AUDIT.md)
 

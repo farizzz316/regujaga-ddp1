@@ -1,5 +1,9 @@
 # Panduan koordinator
 
+Buka **Panduan ReguJaga**, pilih **Hitung contoh pemulihan**, lalu pilih **Susun**, **Deteksi**, atau **Pulihkan**. **Buat acara demo** menyimpan salinan untuk latihan. Pada papan, buka **Rentang waktu** dan isi satu atau kedua batas. Shift yang bersinggungan dengan interval ditampilkan. Shift yang selesai tepat pada batas awal berada di luar hasil. Filter tetap terbawa ketika kembali dari pemeriksaan atau pengubahan posisi.
+
+Di **Pusat insiden**, pilih satu usulan, periksa alur sebelum dan sesudah pembatalan, lalu gunakan **Lihat semua** untuk membaca bersama. **Setujui dan terapkan** menyimpan usulan. Pada **Perencanaan cadangan**, pilih nama skenario untuk membuka baris buktinya. Profil hipotetis menunjukkan keterampilan dan jam tersedia pada perbandingan.
+
 Untuk memulai dari contoh, pilih **Panduan ReguJaga**. Dari pusat operasi, pilih jam pada grafik sesi untuk membuka linimasa yang sudah difilter. [Verifikasi antarmuka V3](VERIFIKASI_ANTARMUKA_V3.md)
 
 
