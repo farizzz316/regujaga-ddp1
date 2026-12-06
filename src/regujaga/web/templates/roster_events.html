@@ -1,6 +1,9 @@
 {% extends 'base.html' %}{% from 'roster_macros.html' import hidden,text,select with context %}
 {% block content %}
 <div class="page-head"><div><h1>Daftar acara</h1><p>{{events|length}} acara tersimpan di komputer ini</p></div><a class="btn primary" href="#buat">Buat acara</a></div>
+{% if not events %}<aside class="event-intro">
+<div><h2>Mulai dengan satu shift</h2><p>Lihat bagaimana tiga posisi interpreter berbagi satu kandidat pada waktu yang sama.</p></div>
+<a class="btn" href="{{url_for('roster.introduction')}}">Jelajahi contoh jadwal {{icon('arrow',16)}}</a></aside>{% endif %}
 <section class="panel"><div class="table-wrap"><table>
 <thead><tr><th>Acara</th><th>Status</th><th></th></tr></thead><tbody>
 {% for event in events %}<tr><td><a class="row-title" href="/e/{{event.id}}/">{{ event.name }}</a></td><td><span class="badge">{{ event.status }}</span></td>
