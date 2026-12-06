@@ -7,7 +7,7 @@ from unittest import TestCase, mock
 import _setup
 from regujaga.datasets import demo_state
 from regujaga.engine import solve
-from regujaga.web import create_app, store
+from regujaga.web import create_app, format_clock, store
 from regujaga.web.board import matrix_data
 
 
@@ -55,6 +55,20 @@ class BoardTests(TestCase):
         self.edit("P001", "unlock")
         self.edit("P001", "assign", vid="")
         self.assertFalse(self.snapshot()[0]["assignments"])
+
+    def test_session_filters_all_matching_seats_and_preserves_snapshot(self):
+        before = self.snapshot()
+        seats = list(before[0]["positions"].values())
+        start, end = seats[0]["start"], seats[0]["end"]
+        session = f"{format_clock(start)}–{format_clock(end)}"
+        page = self.client.get(self.base + "/board", query_string={"session": session, "view": "timeline"})
+        self.assertEqual(page.status_code, 200)
+        html = page.get_data(as_text=True)
+        for seat in seats:
+            with self.subTest(pid=seat["id"]):
+                self.assertEqual(f"pid={seat['id']}&amp;view=timeline" in html,
+                                 (seat["start"], seat["end"]) == (start, end))
+        self.assertEqual(self.snapshot(), before)
 
     def test_views_queries_and_explanation(self):
         self.edit("P001", "assign", vid="V001")
