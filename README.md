@@ -1,16 +1,16 @@
-# ReguJaga · Perencanaan cadangan relawan
+# ReguJaga · Botanical Command
 
 Bila satu-satunya interpreter batal hadir, apakah kursi kritis masih bisa diisi? ReguJaga membantu koordinator memeriksa kapasitas pada tiap interval, menguji ketidakhadiran satu relawan, dan membandingkan profil cadangan sebelum mengubah jadwal. Saat insiden benar-benar terjadi, koordinator melihat perubahan per kursi dan per orang, menyetujui rencana, lalu memeriksa riwayatnya.
 
 Proyek kelompok DDP1 (CSGE601020), Fasilkom UI, semester gasal 2026/2027. Aplikasi web berjalan di komputer koordinator dengan Python, Flask dan SQLite. Contoh acara bersifat sintetis. Pengembangan teknis dibantu Codex.
 
-![Pusat operasi acara Keterampilan Langka. Enam dari sepuluh kursi terisi dan koordinator dapat langsung memeriksa empat kursi kosong.](docs/ui/v3/dashboard-1440.webp)
+![Pusat operasi acara Keterampilan Langka. Enam dari sepuluh kursi terisi dan koordinator dapat langsung memeriksa empat kursi kosong.](docs/ui/botanical/dashboard-final.webp)
 
-[Perbandingan visual, rekaman gerak, dan hasil pengujian V3](docs/VERIFIKASI_ANTARMUKA_V3.md) · [Alasan desain dan prototipe](DESIGN.md)
+[Perbandingan visual, rekaman gerak, dan hasil pengujian V3](docs/BOTANICAL_COMMAND.md) · [Alasan desain dan prototipe](DESIGN.md)
 
 ## Menjalankan aplikasi
 
-Gunakan Python 3.10 atau lebih baru. Gunakan checkout yang memuat versi antarmuka ini. Di Windows, ekstrak folder proyek lalu klik **JALANKAN_REGUJAGA_V2.bat**. Launcher membuat lingkungan virtual, memeriksa dependensi dan membuka browser. Untuk PowerShell:
+Gunakan Python 3.10 atau lebih baru. Gunakan checkout yang memuat versi antarmuka ini. Di Windows, ekstrak folder proyek lalu klik **JALANKAN_REGUJAGA.bat**. Launcher membuat lingkungan virtual, memeriksa dependensi dan membuka browser. Untuk PowerShell:
 
 ```powershell
 py -m venv .venv
@@ -28,7 +28,7 @@ python3 -m venv .venv
 
 Buka **http://127.0.0.1:5000**. Unduh dependensi pada instalasi pertama. Setelah itu server, antarmuka dan data bekerja lokal. Untuk port lain gunakan `--port 5050`. Hentikan server dengan Ctrl+C. Aplikasi desktop lama tersedia lewat `python run.py`. [Panduan Windows](docs/INSTALASI_WINDOWS.md) · [Panduan Tkinter](docs/DESKTOP.md)
 
-Untuk melihat contoh sebelum membuat acara, buka **Panduan ReguJaga** di navigasi atau kunjungi `http://127.0.0.1:5000/panduan`. Tombol **Buat acara demo** membuat acara sintetis Keterampilan Langka dengan delapan relawan. Aset disertakan dalam repositori. Node.js hanya diperlukan untuk membangun ulang animasi. [Build frontend](docs/MOTION_DESIGN_SYSTEM.md)
+Untuk melihat contoh sebelum membuat acara, buka **Panduan ReguJaga** di navigasi atau kunjungi `http://127.0.0.1:5000/panduan`. Pilih **Hitung contoh pemulihan** untuk menghitung tiga keadaan shift tanpa menyimpan acara. Tombol **Buat acara demo** membuat acara sintetis Keterampilan Langka dengan delapan relawan. Aset disertakan dalam repositori. Node.js hanya diperlukan untuk membangun ulang animasi. [Build frontend](docs/MOTION_DESIGN_SYSTEM.md)
 
 ## Percobaan pertama
 

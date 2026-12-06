@@ -1,5 +1,9 @@
 # Pengujian ReguJaga
 
+Suite Botanical Command memuat 146 uji, termasuk batas interval, gabungan pencarian dan prioritas, serta pemuatan contoh atas pilihan pengguna. Pengujian browser memakai database sementara terpisah. [Prosedur reproduksi dan hasil](MOTION_QA_REPORT.md)
+
+## Catatan pengujian versi sebelumnya
+
 Hasil pengujian branch antarmuka, bukti responsif, motion, reduced motion dan perintah reproduksi tersedia dalam laporan V3. [Verifikasi antarmuka V3](VERIFIKASI_ANTARMUKA_V3.md)
 
 

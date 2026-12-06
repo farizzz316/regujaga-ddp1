@@ -1,0 +1,134 @@
+{
+  "antigravity": [
+    {
+      "view": "welcome",
+      "run": 1,
+      "lcp": 876,
+      "cls": 0.004039426366651663,
+      "asset_bytes": 378585
+    },
+    {
+      "view": "welcome",
+      "run": 2,
+      "lcp": 344,
+      "cls": 0.002260292921864283,
+      "asset_bytes": 378585
+    },
+    {
+      "view": "welcome",
+      "run": 3,
+      "lcp": 472,
+      "cls": 0.0040268717113018685,
+      "asset_bytes": 378585
+    },
+    {
+      "view": "dashboard",
+      "run": 1,
+      "lcp": 520,
+      "cls": 0.0009304322963552384,
+      "asset_bytes": 230133
+    },
+    {
+      "view": "dashboard",
+      "run": 2,
+      "lcp": 412,
+      "cls": 0.0009612753450788751,
+      "asset_bytes": 230133
+    },
+    {
+      "view": "dashboard",
+      "run": 3,
+      "lcp": 380,
+      "cls": 0.0009746406460985724,
+      "asset_bytes": 230133
+    }
+  ],
+  "codex": [
+    {
+      "view": "welcome",
+      "run": 1,
+      "lcp": 1008,
+      "cls": 0.00432308508685914,
+      "asset_bytes": 246292
+    },
+    {
+      "view": "welcome",
+      "run": 2,
+      "lcp": 344,
+      "cls": 0.00432308508685914,
+      "asset_bytes": 246292
+    },
+    {
+      "view": "welcome",
+      "run": 3,
+      "lcp": 396,
+      "cls": 0.00432308508685914,
+      "asset_bytes": 246292
+    },
+    {
+      "view": "dashboard",
+      "run": 1,
+      "lcp": 660,
+      "cls": 0.0005403643489047497,
+      "asset_bytes": 131147
+    },
+    {
+      "view": "dashboard",
+      "run": 2,
+      "lcp": 476,
+      "cls": 0.00053351677370006,
+      "asset_bytes": 131147
+    },
+    {
+      "view": "dashboard",
+      "run": 3,
+      "lcp": 420,
+      "cls": 0.001065620905872235,
+      "asset_bytes": 131147
+    }
+  ],
+  "product": [
+    {
+      "view": "welcome",
+      "run": 1,
+      "lcp": 1132,
+      "cls": 0.005714999075681584,
+      "asset_bytes": 407736
+    },
+    {
+      "view": "welcome",
+      "run": 2,
+      "lcp": 784,
+      "cls": 0.0031944647894965278,
+      "asset_bytes": 407736
+    },
+    {
+      "view": "welcome",
+      "run": 3,
+      "lcp": 588,
+      "cls": 0.0031944647894965278,
+      "asset_bytes": 407736
+    },
+    {
+      "view": "dashboard",
+      "run": 1,
+      "lcp": 804,
+      "cls": 0.0009840143232515647,
+      "asset_bytes": 260529
+    },
+    {
+      "view": "dashboard",
+      "run": 2,
+      "lcp": 696,
+      "cls": 0.0008828737863297325,
+      "asset_bytes": 260529
+    },
+    {
+      "view": "dashboard",
+      "run": 3,
+      "lcp": 724,
+      "cls": 0.0009232078437124916,
+      "asset_bytes": 260529
+    }
+  ]
+}

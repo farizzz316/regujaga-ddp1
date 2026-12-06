@@ -1,6 +1,8 @@
 # Merancang ruang kerja koordinator
 
-Arah ruang kerja V3 adalah **Kinetic Precision**. Lembar shift pada panduan memperkenalkan keterbatasan kandidat melalui data yang bisa dicoba. Tautan dari grafik sesi ke kursi, warna cakupan, perilaku gerak, lisensi dan pertimbangan alternatif dijelaskan dalam keputusan desain terbaru. [Riset V3](docs/CREATIVE_DESIGN_RESEARCH.md) · [Sistem desain](docs/DESIGN_SYSTEM.md) · [Gerak](docs/MOTION_DESIGN_SYSTEM.md)
+Botanical Command memulai percakapan dengan satu pertanyaan yang bisa dijawab oleh solver. Pada contoh Keterampilan Langka, tiga kursi interpreter membutuhkan orang yang sama pada jam yang sama. Panduan memperlihatkan posisi mana yang memperoleh petugas, siapa yang kehilangan petugas setelah pembatalan Bima, dan siapa yang dapat mengambil alih. Koordinator dapat memeriksa contoh tanpa membuat acara.
+
+Kertas pucat, tinta hijau tua, serat daun dan judul Instrument Serif menghubungkan panduan dengan ruang operasi. Pada tabel jadwal, jam dan identitas kursi mendapat lebih banyak ruang dibanding ilustrasi. Pada pratinjau insiden, tiga kolom menunjukkan urutan keadaan untuk satu kursi. Pada halaman N−1, nama orang membawa pengguna ke bukti skenarionya. [Perbandingan tiga versi](docs/BOTANICAL_COMMAND.md) · [Token komponen](docs/DESIGN_SYSTEM.md) · [Riset](docs/CREATIVE_DESIGN_RESEARCH.md)
 
 ## Riwayat rancangan sebelumnya
 
