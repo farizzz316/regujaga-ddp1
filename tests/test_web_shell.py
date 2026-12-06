@@ -5,7 +5,7 @@ from pathlib import Path
 
 import _setup
 from regujaga.csv_io import safe_csv_cell
-from regujaga.web import create_app
+from regujaga.web import create_app, store
 
 
 class ShellTest(unittest.TestCase):
@@ -20,6 +20,14 @@ class ShellTest(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.request.path, "/events")
         self.assertIn("csrf_token", response.get_data(as_text=True))
+
+    def test_welcome_reads_demo_without_creating_an_event(self):
+        for _ in range(2):
+            response = self.client.get("/panduan")
+            self.assertEqual(response.status_code, 200)
+            self.assertIn("Nara", response.get_data(as_text=True))
+        with self.app.app_context():
+            self.assertEqual(store.list_events(), [])
 
     def test_mutation_needs_session_token(self):
         response = self.client.post("/events", data={"name": "Acara"})

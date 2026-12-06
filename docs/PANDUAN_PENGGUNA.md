@@ -1,5 +1,8 @@
 # Panduan koordinator
 
+Untuk memulai dari contoh, pilih **Panduan ReguJaga**. Dari pusat operasi, pilih jam pada grafik sesi untuk membuka linimasa yang sudah difilter. [Verifikasi antarmuka V3](VERIFIKASI_ANTARMUKA_V3.md)
+
+
 ## Memilih langkah dari pusat operasi
 
 Buka acara dan baca **Cakupan jadwal** bersama angka terisi dan kebutuhan. Status acara di samping tanggal mengikuti pengaturan koordinator. Klik tindakan di sisi cakupan untuk melanjutkan pekerjaan yang disarankan. Di **Penempatan per sesi dan divisi**, pilih **Sesi** untuk mencari jam yang kekurangan orang atau **Divisi** untuk melihat pembagian antarunit. Gunakan **Cari menu** atau Ctrl+K untuk berpindah halaman.

@@ -2,6 +2,37 @@
   const $ = (selector) => document.querySelector(selector);
   const rail = $('#sidebar'), shade = $('#rail-shade'), toggle = $('#toggle-nav');
   const workspace = $('.workspace'), skip = $('.skip'), mobile = matchMedia('(max-width:940px)');
+  const compactButton = $('#compact-nav'), shell = $('.shell');
+  function compact(enabled) {
+    shell.classList.toggle('compact', enabled);
+    compactButton.setAttribute('aria-pressed', String(enabled));
+    const label = enabled ? 'Perluas navigasi' : 'Ringkas navigasi';
+    compactButton.setAttribute('aria-label', label);
+    compactButton.title = label;
+  }
+  try { compact(localStorage.getItem('regujaga.compactNav') === 'true'); } catch {}
+  compactButton.hidden = false;
+  compactButton.addEventListener('click', () => {
+    const enabled = !shell.classList.contains('compact');
+    compact(enabled);
+    try { localStorage.setItem('regujaga.compactNav', String(enabled)); } catch {}
+  });
+  const graphChoice = $('[data-graph-seat]');
+  if (graphChoice) {
+    $('[data-graph-tools]').hidden = false;
+    graphChoice.addEventListener('change', () => {
+      for (const edge of graphChoice.closest('figure').querySelectorAll('line[data-seat]')) {
+        edge.classList.toggle('unrelated', Boolean(graphChoice.value && edge.dataset.seat !== graphChoice.value));
+      }
+    });
+  }
+  document.querySelectorAll('[data-plan-detail]').forEach(link => {
+    link.addEventListener('click', () => {
+      const detail = document.getElementById(link.dataset.planDetail);
+      detail.open = true;
+      detail.querySelector('summary').focus();
+    });
+  });
   function showRail(open, restore = true) {
     rail.classList.toggle('open', open);
     toggle.setAttribute('aria-expanded', String(open));

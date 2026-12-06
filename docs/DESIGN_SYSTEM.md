@@ -4,15 +4,15 @@
 
 | Token CSS | Nilai | Penggunaan |
 |---|---|---|
-| `--bg` / `--surface` | `#F5F6F0` / putih | Kanvas dan permukaan kerja. |
-| `--ink` / `--muted` | `#18352F` / `#465D54` | Judul, angka utama, teks pendamping. |
-| `--action` / `--action-hover` | `#126454` / `#0B4D41` | Tindakan utama, tautan dan umpan balik penunjuk. |
-| `--selected` / `--soft` | `#E0EEE5` / `#EEF2EB` | Pilihan aktif dan pengelompokan informasi. |
+| `--bg` / `--surface` | `#F4F4EF` / putih | Kanvas dan permukaan kerja. |
+| `--ink` / `--muted` | `#192D49` / `#475873` | Judul, angka utama, teks pendamping. |
+| `--action` / `--action-hover` | `#264CA9` / `#16357F` | Tindakan utama, tautan dan umpan balik penunjuk. |
+| `--selected` / `--soft` | `#E7EDF9` / `#F0F2F4` | Pilihan aktif dan pengelompokan informasi. |
 | `--warning` / `--critical` | `#805319` / `#923926` | Peringatan dan kekurangan, disertai label. |
-| `--line` / `--control-line` | `#CBD4C9` / `#84998C` | Pemisah tabel dan batas kontrol. |
-| `--focus` | `#745719` | Garis fokus keyboard. |
+| `--line` / `--control-line` | `#CDD2D6` / `#8190A2` | Pemisah tabel dan batas kontrol. |
+| `--focus` | `#965707` | Garis fokus keyboard. |
 
-DM Sans disajikan sebagai WOFF2 lokal dengan `font-display: swap`. Fallback di Windows memakai Segoe UI. Angka tabular membantu pembaca mengikuti kolom. Sumbu waktu menggunakan monospace. Teks dasar 14 px dengan tinggi baris 1,5. Judul halaman, nilai cakupan dan judul bagian memiliki skala berbeda. Gunakan 4–8 px di dalam kelompok, 12–16 px antarkontrol, dan ruang lebih besar untuk memisahkan bagian. Radius dasar 8 px. [CSS](../src/regujaga/web/static/app.css) · [Lisensi font](../src/regujaga/web/static/DM-Sans-LICENSE.txt)
+DM Sans disajikan sebagai WOFF2 lokal dengan `font-display: swap`. Fallback di Windows memakai Segoe UI. Angka tabular membantu pembaca mengikuti kolom. Sumbu waktu menggunakan monospace. Teks dasar 14 px dengan tinggi baris 1,5. Judul halaman, nilai cakupan dan judul bagian memiliki skala berbeda. Gunakan 4–8 px di dalam kelompok, 12–16 px antarkontrol, dan ruang lebih besar untuk memisahkan bagian. Radius panel ruang kerja 9 px. Aksen kuning-hijau #DAEC84 menandai posisi terisi pada bidang biru tua. [Token ruang kerja](../src/regujaga/web/static/workspace.css) · [Gerak dan interaksi](MOTION_DESIGN_SYSTEM.md) · [Lisensi font](../src/regujaga/web/static/DM-Sans-LICENSE.txt)
 
 ## Komponen dan aturan
 

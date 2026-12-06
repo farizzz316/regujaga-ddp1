@@ -1,5 +1,8 @@
 # Perubahan per halaman
 
+Perubahan per halaman pada revisi sesudah baseline bbc51ed tercantum dalam laporan antarmuka V3. [Verifikasi antarmuka V3](VERIFIKASI_ANTARMUKA_V3.md)
+
+
 | Halaman | Perubahan yang dapat ditinjau | Lokasi implementasi |
 |---|---|---|
 | Kerangka aplikasi | Navigasi lima kelompok, acara aktif, tautan lewati navigasi, penanda halaman, pencari menu dan fokus drawer ponsel. | [base.html](../src/regujaga/web/templates/base.html) |

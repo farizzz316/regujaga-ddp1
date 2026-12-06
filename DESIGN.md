@@ -1,5 +1,10 @@
 # Merancang ruang kerja koordinator
 
+Arah ruang kerja V3 adalah **Kinetic Precision**. Lembar shift pada panduan memperkenalkan keterbatasan kandidat melalui data yang bisa dicoba. Tautan dari grafik sesi ke kursi, warna cakupan, perilaku gerak, lisensi dan pertimbangan alternatif dijelaskan dalam keputusan desain terbaru. [Riset V3](docs/CREATIVE_DESIGN_RESEARCH.md) · [Sistem desain](docs/DESIGN_SYSTEM.md) · [Gerak](docs/MOTION_DESIGN_SYSTEM.md)
+
+## Riwayat rancangan sebelumnya
+
+
 ReguJaga membantu koordinator menjawab tiga pertanyaan sepanjang acara. Kursi mana yang belum terisi? Apa akibatnya jika seseorang absen? Siapa yang perlu berpindah bila usulan diterapkan? Antarmuka berangkat dari keputusan tersebut. Pada dashboard, misalnya, **60%** disertai **6 dari 10 posisi terisi** dan tautan langsung ke posisi kosong.
 
 ## Cara membaca aplikasi

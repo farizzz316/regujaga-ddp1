@@ -1,5 +1,8 @@
 # Pengujian ReguJaga
 
+Hasil pengujian branch antarmuka, bukti responsif, motion, reduced motion dan perintah reproduksi tersedia dalam laporan V3. [Verifikasi antarmuka V3](VERIFIKASI_ANTARMUKA_V3.md)
+
+
 Dari folder yang berisi `run.py`, jalankan seluruh suite. Pada Windows, ganti `python` dengan `py` bila perlu.
 
 ```bash
