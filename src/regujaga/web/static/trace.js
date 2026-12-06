@@ -7,6 +7,14 @@ for (const player of document.querySelectorAll('[data-trace-player]')) {
   const slider = controls.querySelector('[data-step-index]');
   const play = controls.querySelector('[data-play]');
   const speed = controls.querySelector('[data-speed]');
+  const strip = player.querySelector('[data-trace-strip]');
+  const jumps = Array.from(strip.querySelectorAll('[data-jump]'));
+  strip.hidden = false;
+  strip.addEventListener('click', event => {
+    const button = event.target.closest('[data-jump]');
+    if (button) { pause(); show(Number(button.dataset.jump)); }
+  });
+  controls.querySelector('[data-reset]').addEventListener('click', () => { pause(); show(0); });
   let timer = null;
   let index = 0;
   function pause() {
@@ -18,6 +26,7 @@ for (const player of document.querySelectorAll('[data-trace-player]')) {
   function show(i) {
     index = i;
     steps.forEach((step, n) => { step.hidden = n !== index; });
+    jumps.forEach((button, n) => button.setAttribute("aria-pressed", String(n === i)));
     slider.value = String(index + 1);
     back.disabled = index === 0;
     forward.disabled = index === steps.length - 1;

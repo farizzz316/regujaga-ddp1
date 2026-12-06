@@ -27,12 +27,13 @@
 {% elif not rows %}<p class="empty">{{ 'Tidak ada posisi yang cocok dengan filter.' if state.positions else 'Belum ada posisi dalam acara ini.' }}</p>
 {% elif view=='table' %}{{ seat_table(rows) }}
 {% elif view=='timeline' %}
+<div class="overlap-tools" hidden data-overlap-tools><label>Sorot waktu bersamaan<select data-overlap><option value="">Pilih posisi acuan</option>{% for p in rows %}<option value="{{p.id}}">{{p.id}} · {{p.name}}</option>{% endfor %}</select></label><output aria-live="polite"></output></div>
 <div class="timeline-key"><span><i></i>Terisi</span><span><i class="vacant"></i>Kosong</span><small>Pilih blok untuk memeriksa kandidat.</small></div>
 <div class="timeline-pan" role="region" tabindex="0" aria-label="Linimasa penugasan, geser ke samping untuk melihat seluruh waktu">
 <div class="timeline" style="--grid-step:{{100 / (ticks|length-1)}}%">
 <div class="lane axis"><span>Posisi · {{rows|length}}</span><div class="time-scale">
 {% for t in ticks %}<span style="left:{{100*(t-start)/(end-start)}}%">{{clock(t)}}</span>{% endfor %}</div></div>
-{% for p in rows %}<div class="lane"><div class="lane-label"><a href="{{url_for('board.seat',eid=eid,pid=p.id,view=view,q=query,status=status,session=session_filter or none,from_time=from_time or none,to_time=to_time or none)}}">{{p.name}}</a><small>{{p.id}} · {{p.location}} · {{p.priority}}</small></div>
+{% for p in rows %}<div class="lane" data-seat="{{p.id}}" data-start="{{p.start}}" data-end="{{p.end}}"><div class="lane-label"><a href="{{url_for('board.seat',eid=eid,pid=p.id,view=view,q=query,status=status,session=session_filter or none,from_time=from_time or none,to_time=to_time or none)}}">{{p.name}}</a><small>{{p.id}} · {{p.location}} · {{p.priority}}</small></div>
 <div class="time-track"><a class="shift-block {{'scheduled' if p.vid else 'vacant'}}" href="{{url_for('board.seat',eid=eid,pid=p.id,view=view,q=query,status=status,session=session_filter or none,from_time=from_time or none,to_time=to_time or none)}}"
  style="left:{{100*(p.start-start)/(end-start)}}%;width:{{100*(p.end-p.start)/(end-start)}}%"
  aria-label="{{p.name}} · {{clock(p.start)}}–{{clock(p.end)}} · {{p.volunteer}}{{' · Terkunci' if p.locked}}"

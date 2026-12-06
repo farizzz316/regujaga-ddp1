@@ -1,12 +1,12 @@
-# ReguJaga · Botanical Command
+# ReguJaga · Atlas Penugasan
 
 Bila satu-satunya interpreter batal hadir, apakah kursi kritis masih bisa diisi? ReguJaga membantu koordinator memeriksa kapasitas pada tiap interval, menguji ketidakhadiran satu relawan, dan membandingkan profil cadangan sebelum mengubah jadwal. Saat insiden benar-benar terjadi, koordinator melihat perubahan per kursi dan per orang, menyetujui rencana, lalu memeriksa riwayatnya.
 
 Proyek kelompok DDP1 (CSGE601020), Fasilkom UI, semester gasal 2026/2027. Aplikasi web berjalan di komputer koordinator dengan Python, Flask dan SQLite. Contoh acara bersifat sintetis. Pengembangan teknis dibantu Codex.
 
-![Pusat operasi acara Keterampilan Langka. Enam dari sepuluh kursi terisi dan koordinator dapat langsung memeriksa empat kursi kosong.](docs/ui/botanical/dashboard-final.webp)
+![Perbandingan tiga pusat operasi untuk acara sintetis yang sama. Kolom kanan menunjukkan Atlas Penugasan.](docs/ui/atlas/dashboard.webp)
 
-[Perbandingan visual, rekaman gerak, dan hasil pengujian V3](docs/BOTANICAL_COMMAND.md) · [Alasan desain dan prototipe](DESIGN.md)
+[Perbandingan visual, rekaman gerak, dan hasil pengujian V3](docs/ATLAS_PENUGASAN.md) · [Alasan desain dan prototipe](DESIGN.md)
 
 ## Menjalankan aplikasi
 

@@ -10,14 +10,16 @@
 <!doctype html>
 <html lang="id"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#18352f">
+<meta name="theme-color" content="#292538">
 <title>{{ title|default('Acara',true) }} · ReguJaga</title>
+<link rel="preload" as="font" type="font/woff2" crossorigin href="{{url_for('static',filename='dm-sans-latin.woff2')}}">
 <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='mark.svg') }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
 <script>try{var m=localStorage.getItem('regujaga.motionPreference');if(m==='reduced'||m==='full'){document.documentElement.dataset.motion=m;}}catch(e){}</script>
 <script type="module" src="{{ url_for('static', filename='motion/core.js') }}"></script>
 <link rel="stylesheet" href="{{url_for('static',filename='botanical.css')}}">
 <noscript><style>#toggle-nav,#find-menu,.motion-pill,.rail-collapse-btn{display:none}</style></noscript>
+<link rel="stylesheet" href="{{url_for('static',filename='atlas.css')}}">
 {% block head %}{% endblock %}</head><body>
 <a href="#content" class="skip">Langsung ke konten</a>
 <div class="grain-layer" aria-hidden="true"></div>
