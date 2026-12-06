@@ -28,6 +28,7 @@
 {% set seats=witness.witness_seats %}{% set people=witness.witness_candidates %}
 {% if seats|length <= 8 and people|length <= 8 %}
 <figure class="witness-graph"><figcaption>Kursi dan kandidat yang memenuhi syarat</figcaption>
+<label data-graph-tools hidden>Sorot hubungan kursi<select data-graph-seat><option value="">Semua kursi</option>{% for pid in seats %}<option value="{{pid}}">K{{loop.index}} · {{state.positions[pid].name}} ({{pid}})</option>{% endfor %}</select></label>
 <svg role="img" aria-labelledby="witness-title witness-description" viewBox="0 0 300 {{32 * seats|length + 20}}">
 <title id="witness-title">Hubungan {{seats|length}} kursi dengan {{people|length}} kandidat</title>
 <desc id="witness-description">Garis utuh menunjukkan pasangan dalam contoh matching maksimum. Garis putus-putus menunjukkan pilihan lain. Nama dan pasangan tercantum di tabel.</desc>

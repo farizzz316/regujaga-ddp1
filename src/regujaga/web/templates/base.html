@@ -15,27 +15,29 @@
 <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='mark.svg') }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
 <script defer src="{{ url_for('static', filename='app.js') }}"></script>
+<link rel="stylesheet" href="{{url_for('static', filename='workspace.css')}}" media="screen">
 {% block head %}{% endblock %}</head><body>
 <a href="#content" class="skip">Langsung ke konten</a>
 <div class="shell">
 <aside class="rail" id="sidebar" aria-label="Navigasi utama">
-<a class="brand" href="/events"><img alt="" width="33" height="34" src="{{ url_for('static', filename='mark.svg') }}"><strong>ReguJaga</strong></a>
+<a class="brand" aria-label="Panduan ReguJaga" href="{{url_for('roster.introduction')}}"><img alt="" width="33" height="34" src="{{ url_for('static', filename='mark.svg') }}"><strong>ReguJaga</strong></a>
 <a class="event-switch" href="/events" aria-label="Ganti atau buat acara" title="Pilih atau buat acara">{{ icon('layers',19) }}<span><small>Acara aktif</small><b>{{ state.name if state is defined and state else 'Pilih acara' }}</b></span>{{icon('down',14)}}</a>
 <button type="button" id="close-nav" class="drawer-close">{{icon('close',16)}} Tutup navigasi</button>
 <nav aria-label="Menu acara">
 {% if eid %}{% for heading, items in groups %}
 <section class="nav-group"><h2>{{heading}}</h2>
 {% for slug, label, glyph in items %}{% set path=prefix~slug %}{% set selected = request.path.rstrip('/')==path.rstrip('/') or (slug=='board' and request.endpoint in ('board.seat','board.job')) %}
-<a class="nav-item {% if selected %}selected{% endif %}" {% if selected %}aria-current="page"{% endif %} href="{{path}}">{{icon(glyph)}}<span>{{label}}</span></a>
+<a class="nav-item {% if selected %}selected{% endif %}" {% if selected %}aria-current="page"{% endif %} href="{{path}}" title="{{label}}" aria-label="{{label}}">{{icon(glyph)}}<span>{{label}}</span></a>
 {% endfor %}</section>{% endfor %}
 {% else %}<a class="nav-item selected" aria-current="page" href="/events">{{icon('calendar')}}<span>Daftar acara</span></a>{% endif %}
 </nav>
-<div class="rail-foot">{{icon('monitor',16)}} Aplikasi lokal <span>v2.0.0</span></div>
+<a class="rail-foot" aria-label="Panduan ReguJaga" title="Panduan ReguJaga" href="{{url_for('roster.introduction')}}">{{icon('board',16)}} <b>Panduan ReguJaga</b> {{icon('arrow',14)}}</a>
 </aside>
 <div class="rail-shade" id="rail-shade" hidden></div>
 <div class="workspace">
 <header class="topbar">
 <button type="button" class="icon-btn hamburger" id="toggle-nav" aria-label="Buka navigasi" aria-controls="sidebar" aria-expanded="false">{{icon('menu')}}</button>
+<button type="button" class="icon-btn compact-nav" id="compact-nav" aria-label="Ringkas navigasi" title="Ringkas navigasi" aria-controls="sidebar" aria-pressed="false" hidden>{{icon('menu')}}</button>
 <nav class="crumb" aria-label="Jejak navigasi"><a href="/events">Acara</a>{% if eid %}<span class="crumb-event">{{icon('chevron',12)}}</span><a class="crumb-event" href="{{prefix}}">{{state.name}}</a>{% endif %}{{icon('chevron',12)}}<strong>{{title|default('Daftar acara',true)}}</strong></nav>
 <button type="button" class="search-button" id="find-menu" aria-label="Cari menu" aria-haspopup="dialog">{{icon('search',16)}}<span>Cari menu</span><kbd>Ctrl K</kbd></button>
 </header>
@@ -45,6 +47,7 @@
 </main></div></div>
 <dialog id="menu-dialog" aria-labelledby="menu-title"><div class="panel-head"><h2 id="menu-title">Cari menu</h2><button type="button" class="icon-btn" data-close aria-label="Tutup">{{icon('close')}}</button></div>
 <label class="sr-only" for="menu-query">Nama menu</label><input type="search" id="menu-query" placeholder="Cari jadwal, relawan, laporan…" autocomplete="off">
-<div class="menu-list"><a href="/events">{{icon('calendar')}}Daftar acara</a>{% if eid %}{% for _, items in groups %}{% for slug,label,glyph in items %}<a href="{{prefix~slug}}">{{icon(glyph)}}{{label}}</a>{% endfor %}{% endfor %}{% endif %}</div>
+<div class="menu-list"><a href="{{url_for('roster.introduction')}}">{{icon('board')}}Panduan ReguJaga</a><a href="/events">{{icon('calendar')}}Daftar acara</a>{% if eid %}{% for _, items in groups %}{% for slug,label,glyph in items %}<a href="{{prefix~slug}}">{{icon(glyph)}}{{label}}</a>{% endfor %}{% endfor %}{% endif %}</div>
 <p class="muted" id="menu-empty" hidden>Menu tidak ditemukan.</p></dialog>
+{% if request.endpoint in ('dashboard.overview','operations.incidents','operations.simulate','planning.overview') %}<script type="module" src="{{url_for('static', filename='motion/operations.js')}}"></script>{% endif %}
 {% block scripts %}{% endblock %}</body></html>

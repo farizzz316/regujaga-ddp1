@@ -9,6 +9,7 @@
 {% set active=state.volunteers.values()|rejectattr('status','in',['absent','cancelled'])|list %}
 {% set critical=state.positions.values()|selectattr('priority','equalto','Critical')|list %}
 <div class="page-head"><div><h1>Perencanaan cadangan</h1><p>{{state.name}} · Analisis praacara · Revisi {{rev}}</p></div><a class="btn" href="{{url_for('board.matrix',eid=eid)}}">{{icon('matrix',16)}} Matriks kapasitas</a></div>
+<div class="scope-line"><span>{{icon('people',16)}} <b>{{active|length}}</b> relawan aktif</span><span>{{icon('flag',16)}} <b>{{critical|length}}</b> posisi kritis</span><span>{{icon('pulse',16)}} Satu absensi per skenario</span></div>
 <div class="grid-2 planning-modules">
 <section class="panel"><h2>Uji satu relawan absen</h2>
 <p>Uji setiap relawan aktif secara bergiliran. Targetnya mengisi seluruh posisi Critical setelah satu orang absen. Penugasan yang sudah selesai tetap tercatat.</p>
@@ -33,6 +34,11 @@
 <div class="outcome-strip" aria-hidden="true">{% for key in ('proven_shortfall','unknown','unattempted','recoverable') %}{% if analysis.counts[key] %}<span class="outcome-{{key}}" style="flex:{{analysis.counts[key]}}"></span>{% endif %}{% endfor %}</div>
 <dl class="outcome-grid">{% for k,label in verdicts.items() %}<div class="legend-item outcome-{{k}}"><dt>{{label}}</dt><dd>{{analysis.counts[k]}}</dd></div>{% endfor %}</dl>
 <p class="muted">Target tercapai berarti ditemukan jadwal sah untuk seluruh kursi kritis. Kekurangan terbukti memerlukan pencarian optimal. Ketika anggaran habis, hasil parsial masih dapat berubah.</p>
+{% set tested=analysis.rows|rejectattr('critical','none')|sort(attribute='critical')|list %}
+{% if tested %}{% set lowest=tested[0] %}
+<aside class="case-note"><div><h3>Cakupan kritis terendah yang ditemukan</h3>
+<p>Ketika {{lowest.name}} ({{lowest.vid}}) absen, pencarian mengisi <b>{{lowest.critical}}/{{analysis.critical_total}}</b> posisi kritis. {{verdicts[lowest.verdict]}}.</p></div>
+<a class="btn" href="{{url_for('planning.overview',eid=eid,vid=lowest.vid)}}#profil-cadangan" data-try-absence="{{lowest.vid}}">Uji profil untuk {{lowest.name}}</a></aside>{% endif %}
 <div class="filter-tools" data-filter-controls hidden><label>Hasil yang ditampilkan<select data-outcome-filter><option value="">Semua hasil</option>{% for k,label in verdicts.items() %}<option value="{{k}}">{{label}} ({{analysis.counts[k]}})</option>{% endfor %}</select></label><output aria-live="polite" data-outcome-count></output></div>
 <div class="table-wrap" tabindex="0" aria-label="Hasil per relawan absen"><table><thead><tr><th scope="col">Relawan absen</th><th scope="col">Hasil</th><th scope="col">Kritis terisi</th><th scope="col">Total terisi</th><th scope="col">Penempatan berubah</th><th scope="col">Dampak</th></tr></thead><tbody>
 {% for group in ('proven_shortfall','unknown','unattempted','recoverable') %}{% for r in analysis.rows|selectattr('verdict','equalto',group) %}<tr data-outcome="{{r.verdict}}"><th scope="row">{{r.name}}<br><small>{{r.vid}}</small></th><td><span class="badge {{badges[r.verdict]}}">{{verdicts[r.verdict]}}</span></td>

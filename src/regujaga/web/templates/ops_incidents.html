@@ -10,7 +10,9 @@
   <h2>{{ preview.description }}</h2>
   <p>{{ preview.affected|length }} posisi terdampak. {% if preview.released %}Kunci yang perlu dilepas: {{ preview.released|join(', ') }}.{% endif %}</p>
   <div class="proposal-grid">{% for key,plan in preview.plans.items() %}
-  <section class="proposal"><h3>{{modes[key]}}</h3><div class="proposal-number">{{plan.covered}}<small> / {{altered.positions|length}} posisi terisi</small></div>
+  <section class="proposal"><div class="section-kicker">Usulan pemulihan</div><h3>{{modes[key]}}</h3><div class="proposal-number">{{plan.covered}}<small> / {{altered.positions|length}} posisi terisi</small></div>
+  {% if altered.positions %}<progress max="{{altered.positions|length}}" value="{{plan.covered}}" aria-label="Cakupan {{modes[key]}}"></progress>{% endif %}
+  <a class="plan-detail" href="#rincian-{{key}}" data-plan-detail="rincian-{{key}}">Periksa perubahan per orang ↓</a>
   <dl class="key-values">{% for label,value in [('Kritis terisi',plan.critical),('Prioritas tinggi terisi',plan.high),('Kursi dipulihkan',plan.recovered|length ~ ' / ' ~ preview.affected|length),('Perubahan penempatan',plan.changed|length),('Relawan berubah',plan.people|length),('Beban puncak',plan.peak ~ ' mnt'),('Waktu pencarian','%.3f'|format(plan.elapsed) ~ ' dtk')] %}
   <div><dt>{{label}}</dt><dd>{{value}}</dd></div>{% endfor %}</dl></section>{% endfor %}</div>
   {% set pair=preview.comparison %}
@@ -24,7 +26,7 @@
   {% endif %}
   <p class="muted">Perbandingan Pareto ini mencakup dua hasil pencarian. Ukurannya ialah cakupan kritis, tinggi, dan total (lebih besar lebih baik), jumlah kursi berubah dan beban puncak (lebih kecil lebih baik). Pilihan lain di luar kedua usulan belum dibandingkan.</p>
   {% for key, plan in preview.plans.items() %}
-  <details><summary>{{ modes[key] }} · {{ {'optimal':'Optimal terbukti','node_limit':'Batas simpul tercapai','time_limit':'Batas waktu tercapai','heuristic':'Hasil heuristik'}.get(plan.status,plan.status) }}</summary>
+  <details id="rincian-{{key}}"><summary>{{ modes[key] }} · {{ {'optimal':'Optimal terbukti','node_limit':'Batas simpul tercapai','time_limit':'Batas waktu tercapai','heuristic':'Hasil heuristik'}.get(plan.status,plan.status) }}</summary>
   <p>{{ 'Memprioritaskan penugasan lama sesudah target cakupan terpenuhi.' if key == 'minimal' else 'Menilai ulang seluruh kursi bebas untuk mengoptimalkan cakupan dan pemerataan.' }}</p>
   <h3>Alur serah terima</h3>
   {% if plan.handover.components %}
