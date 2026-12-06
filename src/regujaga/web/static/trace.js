@@ -6,6 +6,7 @@ for (const player of document.querySelectorAll('[data-trace-player]')) {
   const status = controls.querySelector('[data-trace-status]');
   const slider = controls.querySelector('[data-step-index]');
   const play = controls.querySelector('[data-play]');
+  const speed = controls.querySelector('[data-speed]');
   let timer = null;
   let index = 0;
   function pause() {
@@ -30,7 +31,13 @@ for (const player of document.querySelectorAll('[data-trace-player]')) {
     if (index === steps.length - 1) show(0);
     play.textContent = 'Jeda jejak';
     play.setAttribute('aria-pressed', 'true');
-    timer = setInterval(() => show(index + 1), 1700);
+    timer = setInterval(() => show(index + 1), Number(speed.value));
+  });
+  speed.addEventListener('change', () => {
+    if (timer !== null) {
+      clearInterval(timer);
+      timer = setInterval(() => show(index + 1), Number(speed.value));
+    }
   });
   for (const control of [back, forward, slider]) {
     control.addEventListener(control === slider ? 'input' : 'click', pause);

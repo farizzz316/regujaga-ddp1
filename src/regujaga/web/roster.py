@@ -6,6 +6,8 @@ from flask import Blueprint, abort, current_app, flash, redirect, render_templat
 from itsdangerous import BadSignature, URLSafeTimedSerializer
 
 from ..datasets import SCENARIOS, demo_state
+from ..engine import solve
+from ..operations import recovery
 from . import format_clock as display_time
 from .roster_fields import availability, choice, clock, integer, items, parse_skills, timespan
 from . import roster_import
@@ -53,11 +55,17 @@ def explicit_confirm():
 
 @bp.get("/panduan")
 def introduction():
-    # Gunakan potongan dataset yang sama dengan tombol demo. GET tidak membuat acara.
-    demo = demo_state("langka", 8, 42)
-    seats = sorted(demo["positions"].values(), key=lambda seat: (seat["start"], seat["id"]))
-    first_shift = [seat for seat in seats if seat["start"] == seats[0]["start"]]
-    return render_template("welcome.html", sample=demo, first_shift=first_shift)
+    story = None
+    if request.args.get("contoh") == "langka":
+        sample = demo_state("langka", 8, 42)
+        initial = dict(sample["assignments"])
+        scheduled = solve(sample, max_nodes=10000, time_limit=1)
+        sample["assignments"] = scheduled["assignment"]
+        disrupted, incident = recovery(sample, {"type": "cancel", "vid": "V002"})
+        story = dict(sample=sample, initial=initial, scheduled=scheduled,
+                     incident=incident, proposed=incident["plans"]["minimal"],
+                     disrupted=disrupted["assignments"])
+    return render_template("welcome.html", title="Panduan ReguJaga", story=story)
 
 
 @bp.route("/events", methods=["GET", "POST"])
@@ -246,6 +254,10 @@ def positions(eid):
     division = request.args.get("division", "")
     if division:
         rows = [p for p in rows if p["division"] == division]
+    query = request.args.get("q", "").strip().casefold()
+    if query:
+        rows = [p for p in rows if any(query in str(p.get(key, "")).casefold()
+                                      for key in ("id", "name", "location", "division"))]
     priority = request.args.get("priority", "")
     if priority:
         rows = [p for p in rows if p["priority"] == priority]

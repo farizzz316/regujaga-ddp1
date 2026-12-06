@@ -1,5 +1,9 @@
 # Bukti visual dan pengujian antarmuka
 
+Putaran Botanical Command membandingkan sepuluh keadaan pada tiga versi dengan fixture dan viewport yang sama. [Galeri dan hasil terbaru](BOTANICAL_COMMAND.md)
+
+## Arsip pengujian sebelumnya
+
 Audit iterasi V3 meliputi panduan opsional dan seluruh workspace. [Verifikasi antarmuka V3](VERIFIKASI_ANTARMUKA_V3.md)
 
 

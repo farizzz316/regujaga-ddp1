@@ -1,0 +1,24 @@
+Python 3.12.14, Linux x86_64. Seed 42, 3000 node, 0.5 detik per eksekusi, 3 pengulangan.
+
+| Dataset (relawan/kursi) | Metode | Terisi | Critical | Puncak tugas | Node | Pangkas | Status | Median ms |
+|---|---|---:|---:|---:|---:|---:|---|---:|
+| greedy (5/7) | greedy | 4 | 0 | 1 | 0 | 0 | heuristic | 0.228 |
+| greedy (5/7) | improved | 5 | 0 | 1 | 0 | 0 | heuristic | 0.115 |
+| greedy (5/7) | backtracking | 5 | 0 | 1 | 1309 | 0 | optimal | 22.373 |
+| greedy (5/7) | optimized | 5 | 0 | 1 | 468 | 95 | optimal | 9.343 |
+| greedy (5/7) | local | 5 | 0 | 1 | 0 | 0 | heuristic | 0.145 |
+| seminar (8/10) | greedy | 10 | 2 | 2 | 0 | 0 | heuristic | 0.190 |
+| seminar (8/10) | improved | 10 | 2 | 2 | 0 | 0 | heuristic | 0.176 |
+| seminar (8/10) | backtracking | 10 | 2 | 2 | 3000 | 0 | node_limit | 113.703 |
+| seminar (8/10) | optimized | 10 | 2 | 2 | 3000 | 165 | node_limit | 80.063 |
+| seminar (8/10) | local | 10 | 2 | 2 | 0 | 0 | heuristic | 1.048 |
+| festival (30/32) | greedy | 32 | 8 | 2 | 0 | 0 | heuristic | 1.384 |
+| festival (30/32) | improved | 32 | 8 | 2 | 0 | 0 | heuristic | 1.636 |
+| festival (30/32) | backtracking | 32 | 8 | 2 | 2891 | 0 | time_limit | 500.171 |
+| festival (30/32) | optimized | 32 | 8 | 2 | 2044 | 7 | time_limit | 503.423 |
+| festival (30/32) | local | 32 | 8 | 2 | 0 | 0 | heuristic | 158.216 |
+| bentrok (80/82) | greedy | 82 | 20 | 2 | 0 | 0 | heuristic | 69.793 |
+| bentrok (80/82) | improved | 82 | 20 | 2 | 0 | 0 | heuristic | 23.616 |
+| bentrok (80/82) | backtracking | 82 | 20 | 2 | 1254 | 0 | time_limit | 500.454 |
+| bentrok (80/82) | optimized | 82 | 20 | 2 | 25 | 0 | time_limit | 500.693 |
+| bentrok (80/82) | local | 82 | 20 | 2 | 0 | 0 | time_limit | 505.973 |

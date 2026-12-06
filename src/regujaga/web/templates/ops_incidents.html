@@ -28,6 +28,15 @@
   {% for key, plan in preview.plans.items() %}
   <details id="rincian-{{key}}"><summary>{{ modes[key] }} · {{ {'optimal':'Optimal terbukti','node_limit':'Batas simpul tercapai','time_limit':'Batas waktu tercapai','heuristic':'Hasil heuristik'}.get(plan.status,plan.status) }}</summary>
   <p>{{ 'Memprioritaskan penugasan lama sesudah target cakupan terpenuhi.' if key == 'minimal' else 'Menilai ulang seluruh kursi bebas untuk mengoptimalkan cakupan dan pemerataan.' }}</p>
+  {% if plan.changed %}<section data-replay aria-label="Putar perubahan {{modes[key]}}">
+  <h3 class="replay-head">Perpindahan pada usulan ini</h3>
+  <p>Telusuri selisih per kursi. Seluruh perubahan akan berlaku bersama setelah persetujuan.</p>
+  <div class="replay-toolbar" hidden data-replay-controls><button type="button" data-prev>Sebelumnya</button><button type="button" data-next>Berikutnya</button><button type="button" data-run>Putar ulang</button><button type="button" data-all>Lihat semua</button></div><output aria-live="polite" data-step-count></output>
+  {% for pid in plan.changed %}{% set prior=state.assignments.get(pid) %}{% set proposed=plan.assignment.get(pid) %}
+  {% set after_incident=altered.assignments.get(pid) %}
+  <article class="replay-step"><header><small>{{pid}}</small><h4>{{altered.positions[pid].name}}</h4></header>
+  <ol class="change-path">{% for label, vid in [('Sebelum insiden',prior),('Sesudah insiden',after_incident),('Dalam usulan',proposed)] %}
+  <li class="{{'occupied' if vid else 'vacant'}}"><small>{{label}}</small><strong>{{altered.volunteers[vid].name if vid else 'Kosong'}}</strong></li>{% endfor %}</ol></article>{% endfor %}</section>{% endif %}
   <h3>Alur serah terima</h3>
   {% if plan.handover.components %}
   <p>Panah mengikuti relawan lama → kursi → relawan baru. Seluruh perubahan diterapkan bersama setelah persetujuan. Jadwal akhir telah diperiksa terhadap semua kendala keras.</p>
@@ -60,7 +69,7 @@
 {% else %}
 <section class="panel">
   <h2>Laporkan gangguan</h2>
-  <form method="post" class="stack" data-ops-form>
+  <form method="post" class="stack" data-ops-form data-async-feedback>
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="rev" value="{{ rev }}">
     <div class="form-grid">
     <label>Jenis insiden<select name="type" data-switch>{% for value, text in types.items() %}<option value="{{ value }}" {{ 'selected' if data.type == value }}>{{ text }}</option>{% endfor %}</select></label>

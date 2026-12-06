@@ -70,6 +70,28 @@ class BoardTests(TestCase):
                                  (seat["start"], seat["end"]) == (start, end))
         self.assertEqual(self.snapshot(), before)
 
+    def test_time_range_filters_overlap_and_accepts_end_of_day(self):
+        before = self.snapshot()
+        seats = list(before[0]["positions"].values())
+        boundary = seats[0]["end"]
+        filters = dict(view="timeline", status="vacant", from_time=format_clock(boundary), to_time="24:00")
+        response = self.client.get(self.base + "/board", query_string=filters)
+        self.assertEqual(response.status_code, 200)
+        html = response.get_data(as_text=True)
+        for seat in seats:
+            self.assertEqual(f"pid={seat['id']}&amp;view=timeline" in html, seat["end"] > boundary)
+        filters["to_time"] = filters["from_time"]
+        self.assertEqual(self.client.get(self.base + "/board", query_string=filters).status_code, 400)
+        self.assertEqual(self.snapshot(), before)
+
+    def test_position_search_combines_with_division_and_priority(self):
+        seat = next(iter(self.snapshot()[0]["positions"].values()))
+        filters = dict(q=seat["id"].lower(), division=seat["division"], priority=seat["priority"])
+        response = self.client.get(self.base + "/positions", query_string=filters)
+        self.assertIn("1 ditampilkan", response.get_data(as_text=True))
+        filters["q"] = "tidak cocok"
+        self.assertIn("0 ditampilkan", self.client.get(self.base + "/positions", query_string=filters).get_data(as_text=True))
+
     def test_views_queries_and_explanation(self):
         self.edit("P001", "assign", vid="V001")
         for view in ("table", "calendar", "timeline", "person", "division", "location"):

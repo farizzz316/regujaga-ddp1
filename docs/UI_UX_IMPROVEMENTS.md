@@ -16,7 +16,7 @@ Perubahan per halaman pada revisi sesudah baseline bbc51ed tercantum dalam lapor
 | Insiden, simulasi dan kehadiran | Dua usulan memiliki urutan metrik yang sama. Urutan perpindahan dibaca per orang dan kursi. Simulasi mengarahkan ke hasil. Kolom pencarian kehadiran menerima nama/ID petugas atau posisi. | [Insiden](../src/regujaga/web/templates/ops_incidents.html) · [Simulasi](../src/regujaga/web/templates/ops_simulate.html) · [Kehadiran](../src/regujaga/web/templates/ops_attendance.html) |
 | Impor | Pemilihan CSV atau XLSX hanya mengaktifkan masukan yang diperlukan. Tahap pratinjau, tabel dan penyimpanan terpisah. Dua format tetap tersedia ketika JavaScript dinonaktifkan. | [Impor](../src/regujaga/web/templates/roster_import.html) |
 | Laporan, riwayat dan cadangan | Jumlah baris dan versi acara pada laporan, ringkasan selisih antar-revisi, pemeriksaan cadangan serta pembatalan pemulihan. Cetak menyembunyikan navigasi dan kontrol layar. | [Laporan](../src/regujaga/web/templates/dashboard_reports.html) · [Riwayat](../src/regujaga/web/templates/history.html) · [Cadangan](../src/regujaga/web/templates/history_backup.html) |
-| Kesalahan | Validasi input muncul di dekat kolom. Tombol kembali ke formulir tersedia jika halaman sebelumnya berasal dari aplikasi. | [Halaman kesalahan](../src/regujaga/web/templates/error.html) · [Interaksi](../src/regujaga/web/static/app.js) |
+| Kesalahan | Validasi input muncul di dekat kolom. Tombol kembali ke formulir tersedia jika halaman sebelumnya berasal dari aplikasi. | [Halaman kesalahan](../src/regujaga/web/templates/error.html) · [Interaksi](../frontend/src/core.js) |
 
 ## Cakupan dan pemeliharaan
 
