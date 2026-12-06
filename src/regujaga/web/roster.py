@@ -246,6 +246,9 @@ def positions(eid):
     division = request.args.get("division", "")
     if division:
         rows = [p for p in rows if p["division"] == division]
+    priority = request.args.get("priority", "")
+    if priority:
+        rows = [p for p in rows if p["priority"] == priority]
     key = request.args.get("edit") or request.args.get("copy")
     return render_template("roster_positions.html", eid=eid, rev=rev, state=state, rows=rows,
                            divisions=sorted({p["division"] for p in seats.values() if p["division"]}),

@@ -18,9 +18,9 @@ preference.addEventListener("change", () => {
     active.clear();
   }
 });
-enter(document.querySelectorAll(".coverage-lead, .dispatch, .dash-grid:first-of-type .panel, .proposal, .case-note, .simulation-results > div"));
+enter(document.querySelectorAll(".coverage-lead, .dispatch, .chart-panel, .risks, .proposal, .case-note, .simulation-results > div"));
 document.addEventListener("toggle", event => {
-  if (event.target.matches("details[open]")) enter(event.target.querySelectorAll(".handover-chain"));
+  if (event.target.matches("details[open]")) enter([...event.target.querySelectorAll(".handover-node")].slice(0, 8), 4);
 }, true);
 document.addEventListener("click", event => {
   const chart = event.target.closest("[data-chart]");

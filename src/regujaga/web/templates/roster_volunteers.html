@@ -24,7 +24,9 @@
 <section class="panel"><div class="panel-head"><h2>{{ profile.name }}</h2><a class="btn" href="{{ url_for('roster.volunteers',eid=eid,edit=profile.id) }}#new">Edit profil</a></div>
 <p>{{ profile.id }} · {{ profile.division or 'Tanpa divisi' }} · {{ statuses[profile.status] }}{% if profile.reserve %} · Cadangan{% endif %}</p>
 <p>{{ profile.skills|roster_skills }} · Tersedia {{ profile.availability|roster_ranges or '—' }}</p>
-<p>{{ shifts|length }} dari {{ profile.max_tasks }} tugas · {{ shifts|sum(attribute='end') - shifts|sum(attribute='start') }} dari {{ profile.max_minutes }} menit</p>
+{% set minutes=shifts|sum(attribute='end') - shifts|sum(attribute='start') %}
+<dl class="profile-load">{% for label,used,limit in [('Tugas',shifts|length,profile.max_tasks),('Menit bertugas',minutes,profile.max_minutes)] %}
+<div><dt>{{label}}</dt><dd>{{used}} / {{limit}}</dd>{% if limit %}<progress aria-label="{{label}} untuk {{profile.name}}" value="{{used}}" max="{{limit}}"></progress>{% endif %}</div>{% endfor %}</dl>
 {% for shift in shifts %}<p>{{ shift.name }} · {{ shift.start|roster_clock }}–{{ shift.end|roster_clock }} · {{ shift.location }}</p>{% endfor %}
 {% if profile.notes %}<p>{{ profile.notes }}</p>{% endif %}
 <details><summary>Riwayat perubahan penugasan</summary>
@@ -38,7 +40,7 @@
 {{ select('status','Status',dict({'':'Semua'},**statuses),request.args.get('status','')) }}
 {{ text('when','Tersedia pukul',request.args.get('when',''),false,'time') }}
 {{ select('sort','Urutkan',{'name':'Nama','id':'ID','division':'Divisi'},request.args.get('sort','name')) }}
-<button class="btn">Terapkan</button></form></section>
+<button class="btn">Terapkan</button>{% if request.args.get('q') or request.args.get('skill') or request.args.get('when') or request.args.get('status') or request.args.get('division') %}<a href="{{url_for('roster.volunteers',eid=eid)}}">Hapus filter</a>{% endif %}</form></section>
 <section class="panel"><form method="post" class="stack">{{ hidden(rev) }}<input type="hidden" name="action" value="bulk">
 <div class="table-wrap"><table><thead><tr><th>Pilih</th><th>Nama</th><th>Divisi</th><th>Keterampilan</th><th>Kehadiran</th><th></th></tr></thead><tbody>
 {% for v in rows %}<tr><td><input type="checkbox" name="selected" value="{{ v.id }}" aria-label="Pilih {{ v.name }}"></td>

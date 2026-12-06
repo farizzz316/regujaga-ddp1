@@ -94,3 +94,18 @@ tbody tr:focus-within,.lane:focus-within .lane-label { background:#edf2fb; }
   .status-ledger>div:nth-child(3) { padding-left:16px; }
   .scope-line { gap:8px 14px; }
 }
+.profile-load { display:flex; flex-wrap:wrap; gap:18px; }
+.profile-load > div { flex:0 1 230px; padding:12px; background:var(--soft); border-radius:5px; }
+.profile-load dd { margin:3px 0; font-size:21px; font-weight:620; }
+.bar-row a.chart-label { font-weight:650; text-underline-offset:3px; }
+.caution-zone { border-inline-start:4px solid var(--critical); }
+.report-byline { font:12px var(--mono); color:var(--muted); border-bottom:1px solid var(--line); padding-bottom:10px; }
+#matriks .table-wrap { max-height:65vh; }
+#matriks thead th { position:sticky; top:0; z-index:1; background:var(--soft); }
+#matriks th:first-child { position:sticky; left:0; z-index:1; background:var(--surface); min-width:8em; }
+#matriks thead th:first-child { z-index:2; background:var(--soft); }
+tbody tr:has(input[name=selected]:checked) { background:var(--selected); }
+@media(max-width:680px) { .dash-grid .risks { order:-1; } }
+.time-scale span { white-space:nowrap; }
+.approval-impact { flex-basis:100%; margin:0; padding:10px 12px; background:var(--soft); border-inline-start:3px solid var(--action); }
+.coverage-lead .index-caption { display:block; }

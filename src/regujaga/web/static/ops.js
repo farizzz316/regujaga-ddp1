@@ -12,3 +12,15 @@ for (const form of document.querySelectorAll("[data-ops-form]")) {
   selector.addEventListener("change", showFields);
   showFields();
 }
+
+const choice = document.querySelector('[data-recovery-choice]');
+if (choice) {
+  const impact = document.querySelector('[data-recovery-impact]');
+  function showImpact() {
+    const option = choice.selectedOptions[0];
+    impact.textContent = option.textContent + ' · ' + option.dataset.impact;
+    impact.hidden = false;
+  }
+  choice.addEventListener('change', showImpact);
+  showImpact();
+}
