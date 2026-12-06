@@ -34,6 +34,7 @@ import { MOTION_DURATION, MOTION_EASE, MOTION_SPRING, prefersReducedMotion } fro
   for (const player of $$("[data-replay]")) {
     const steps = $$(".replay-step", player);
     const controls = player.querySelector("[data-replay-controls]");
+    const routes = player.closest("details").querySelectorAll(".exchange-map a");
     const play = controls.querySelector("[data-run]");
     const prev = controls.querySelector("[data-prev]");
     const next = controls.querySelector("[data-next]");
@@ -51,6 +52,7 @@ import { MOTION_DURATION, MOTION_EASE, MOTION_SPRING, prefersReducedMotion } fro
         animate(steps[i].querySelectorAll("li"), { opacity: [0.65, 1], y: [4, 0] },
           { duration: 0.18, delay: stagger(0.06) });
       }
+      routes.forEach(route => route.classList.toggle("current", !all && route.dataset.exchangeSeat === steps[i].dataset.exchangeSeat));
       prev.disabled = i === 0;
       next.disabled = i === steps.length - 1;
       player.querySelector("output").textContent = all ? steps.length + " perubahan" : "Perubahan " + (i + 1) + " dari " + steps.length;
@@ -85,6 +87,28 @@ import { MOTION_DURATION, MOTION_EASE, MOTION_SPRING, prefersReducedMotion } fro
   const timeline = document.querySelector(".timeline");
   if (timeline) {
     const blocks = $$(".shift-block", timeline);
+    const tools = document.querySelector("[data-overlap-tools]");
+    if (tools) {
+      const lanes = $$(".lane[data-seat]", timeline);
+      const select = tools.querySelector("select");
+      const update = () => {
+        const pivot = lanes.find(lane => lane.dataset.seat === select.value);
+        let count = 0;
+        for (const lane of lanes) {
+          const overlaps = pivot && Number(lane.dataset.start) < Number(pivot.dataset.end)
+            && Number(lane.dataset.end) > Number(pivot.dataset.start);
+          lane.classList.toggle("overlap", Boolean(overlaps));
+          lane.classList.toggle("pivot", lane === pivot);
+          if (overlaps && lane !== pivot) count++;
+        }
+        tools.querySelector("output").textContent = pivot
+          ? pivot.dataset.seat + " · " + count + " posisi lain pada papan ini bertumpang tindih waktunya."
+          : "";
+      };
+      select.addEventListener("change", update);
+      tools.hidden = false;
+      update();
+    }
     if (blocks.length && !prefersReducedMotion() && blocks.length <= 80) {
       animate(
         blocks,

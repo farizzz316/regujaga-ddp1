@@ -16,28 +16,6 @@ import {
 (() => {
   const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 
-  /* ---------- Animated SVG Coverage Ring ---------- */
-  function initCoverageRing() {
-    const ring = document.querySelector("[data-coverage-ring]");
-    if (!ring) return;
-    const pct = Math.max(0, Math.min(100, Number.parseFloat(ring.dataset.coverage || "0") || 0));
-    const circumference = 100;
-    ring.style.strokeDasharray = `${circumference}`;
-    const targetOffset = circumference * (1 - pct / 100);
-
-    if (prefersReducedMotion()) {
-      ring.style.strokeDashoffset = `${targetOffset}`;
-      return;
-    }
-
-    ring.style.strokeDashoffset = `${circumference}`;
-    animate(
-      ring,
-      { strokeDashoffset: [circumference, targetOffset] },
-      { duration: 0.72, delay: 0.12, ease: MOTION_EASE.out }
-    );
-  }
-
   /* ---------- Number Tickers ---------- */
   function initTickers() {
     $$("[data-ticker]").forEach((el) => {
@@ -77,35 +55,6 @@ import {
     }
   }
 
-  /* ---------- Pointer Spotlight on Bento Cards ---------- */
-  if (matchMedia("(hover: hover) and (pointer: fine)").matches) {
-    let activeCard = null;
-    let frame = 0;
-    let lastX = 0;
-    let lastY = 0;
-
-    document.addEventListener(
-      "pointermove",
-      (event) => {
-        if (prefersReducedMotion()) return;
-        const card = event.target.closest(".bento-card, .briefing");
-        if (!card) return;
-        activeCard = card;
-        lastX = event.clientX;
-        lastY = event.clientY;
-        if (frame) return;
-        frame = requestAnimationFrame(() => {
-          frame = 0;
-          if (!activeCard) return;
-          const rect = activeCard.getBoundingClientRect();
-          activeCard.style.setProperty("--mx", `${lastX - rect.left}px`);
-          activeCard.style.setProperty("--my", `${lastY - rect.top}px`);
-        });
-      },
-      { passive: true }
-    );
-  }
-
   /* ---------- Rough Notation on Decision CTA ---------- */
   let decisionAnnotation = null;
   function initDecisionAnnotation() {
@@ -115,7 +64,7 @@ import {
     if (!target || prefersReducedMotion()) return;
     decisionAnnotation = annotate(target, {
       type: "underline",
-      color: "#c6df9a",
+      color: "#59368b",
       strokeWidth: 2,
       padding: 3,
       iterations: 1,
@@ -138,7 +87,6 @@ import {
     buttons.forEach((btn) => btn.addEventListener("click", updateSegmentIndicator));
   }
 
-  initCoverageRing();
   initTickers();
   initBentoEntrance();
   initDecisionAnnotation();
@@ -146,7 +94,6 @@ import {
   window.addEventListener("regujaga:motionchange", (e) => {
     if (e.detail?.mode === "reduced") {
       decisionAnnotation?.remove();
-      initCoverageRing();
     } else {
       initDecisionAnnotation();
     }
