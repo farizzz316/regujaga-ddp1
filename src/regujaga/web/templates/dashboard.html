@@ -1,77 +1,572 @@
 {% extends "base.html" %}
 {% from 'dashboard_icons.html' import icon %}
-{% block content %}
-{% set path='/e/'~eid~'/' %}
-<div class="page-head">
-<div><div class="event-meta"><span class="event-status">{{ {"Ready":"Siap","Draft":"Draf","Ongoing":"Berlangsung","Completed":"Selesai","Archived":"Diarsipkan"}.get(state.status,state.status) }}</span>{% if state.date %}<span>{{icon('calendar',14)}}{{state.date}}</span>{% endif %}{% if state.location %}<span>{{icon('pin',14)}}{{state.location}}</span>{% endif %}</div>
-<small class="revision">Revisi {{rev}}</small><h1>{{state.name}}</h1></div>
-<div class="actions"><details class="dropdown"><summary class="btn">{{icon('plus',16)}} Tindakan {{icon('down',12)}}</summary><div class="drop-list">
-{% for dest,label,g in [('volunteers?new=1#new','Tambah relawan','people'),('positions?new=1#new','Buat posisi','flag'),('import','Impor data','import'),('incidents','Laporkan pembatalan','incident'),('simulate','Jalankan simulasi','pulse'),('reports?format=csv','Unduh jadwal CSV','download')] %}<a href="{{path~dest}}">{{icon(g,16)}}{{label}}</a>{% endfor %}</div></details>
-<a class="btn primary btn-shimmer" href="{{path}}board#optimize">{{icon('bolt',16)}} Optimalkan jadwal</a></div>
-</div>
-<div class="briefing">
-<section class="coverage-lead" aria-labelledby="coverage-title">
-<h2 id="coverage-title">Cakupan jadwal</h2>
-<div class="coverage-hero-row">
+{% from 'roster_macros.html' import avatar_badge with context %}
+{% set path = '/e/' ~ eid ~ '/' %}
+{% set status_label = {"Ready":"Siap","Draft":"Draf","Ongoing":"Berlangsung","Completed":"Selesai","Archived":"Diarsipkan"}.get(state.status, state.status) %}
 
-<div>
-  <div class="coverage-figure"><strong {% if m.coverage is not none %}data-ticker data-target="{{ m.coverage }}" data-decimals="1"{% endif %}>{{('%g' % m.coverage) if m.coverage is not none else '—'}}</strong>{% if m.coverage is not none %}<span>%</span>{% endif %}</div>
-  <p>{{m.filled}} dari {{m.seats}} posisi terisi{% if m.completed %} · {{m.completed}} selesai{% endif %}</p>
-</div>
-</div>
+{% block hero_band %}
+<section class="cc-canopy-stage" aria-label="Ringkasan acara">
+  <div class="cc-canopy-backdrop" aria-hidden="true">
+    <svg class="cc-canopy-svg" viewBox="0 0 920 220" preserveAspectRatio="none">
+      <defs>
+        <clipPath id="ccCanopyClip">
+          <path d="M 110 0 L 920 0 L 920 220 L 340 220 C 210 220, 175 95, 110 0 Z"/>
+        </clipPath>
+        <linearGradient id="ccCanopyTint" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#0c2b1d" stop-opacity="0.46"/>
+          <stop offset="100%" stop-color="#173d28" stop-opacity="0.18"/>
+        </linearGradient>
+      </defs>
+      <g clip-path="url(#ccCanopyClip)">
+        <image href="{{ url_for('static', filename='assets/forest-canopy.png') }}" x="70" y="0" width="850" height="220" preserveAspectRatio="xMidYMid slice"/>
+        <rect x="70" y="0" width="850" height="220" fill="url(#ccCanopyTint)"/>
+      </g>
+      <!-- Organic golden contour lines tracing the canopy wave -->
+      <path d="M 102 0 C 168 95, 204 220, 336 220" fill="none" stroke="#b5a65c" stroke-width="1.6" opacity="0.8"/>
+      <path d="M 78 0 C 142 104, 180 212, 302 220" fill="none" stroke="#b5a65c" stroke-width="0.95" opacity="0.48"/>
+      <path d="M 134 0 C 198 86, 232 204, 376 220" fill="none" stroke="#d4f47a" stroke-width="1" opacity="0.38"/>
+    </svg>
+  </div>
+
+  <div class="cc-header-inner">
+    <div class="cc-header-title">
+      <span class="cc-kicker">Command Center · Revisi {{ rev }}</span>
+      <h1>{{ state.name }}</h1>
+      <p class="cc-header-sub">Pusat kendali operasional acara dan relawan. {{ m.filled }} dari {{ m.seats }} posisi terisi{% if m.completed %} · {{ m.completed }} selesai{% endif %}{% if m.critical %} · {{ m.critical - m.critical_empty }}/{{ m.critical }} posisi kritis terpenuhi{% endif %}.</p>
+    </div>
+
+    <div class="cc-event-context">
+      <div class="cc-event-pill">
+        <div class="cc-event-pill-meta">
+          <strong>{{ state.name }}</strong>
+          <small>{{ state.date or 'Tanggal belum diisi' }}{% if state.location %} · {{ state.location }}{% endif %}</small>
+        </div>
+        <span class="cc-status-badge">{{ status_label }}</span>
+      </div>
+      <div class="cc-header-actions">
+        <details class="dropdown"><summary class="btn">{{ icon('plus', 15) }} Tindakan {{ icon('down', 12) }}</summary><div class="drop-list">
+          {% for dest,label,g in [('volunteers?new=1#new','Tambah relawan','people'),('positions?new=1#new','Buat posisi','flag'),('import','Impor data','import'),('incidents','Laporkan pembatalan','incident'),('simulate','Jalankan simulasi','pulse'),('reports?format=csv','Unduh jadwal CSV','download')] %}
+          <a href="{{ path ~ dest }}">{{ icon(g, 15) }}{{ label }}</a>
+          {% endfor %}
+        </div></details>
+        <a class="btn primary btn-shimmer" href="{{ path }}board#optimize">{{ icon('bolt', 15) }} Optimalkan jadwal</a>
+      </div>
+    </div>
+  </div>
 </section>
-{% include "assignment_map.html" %}
-<section class="dispatch" aria-labelledby="next-step-heading">
-<h2 id="next-step-heading">Langkah berikutnya</h2>
-<a class="decision-link" href="{{path ~ next_step[2]}}"><span data-decision-highlight>{{next_step[0]}}</span> {{icon('arrow',22)}}</a><p>{{next_step[1]}}</p>
-{% if state.status not in ('Archived','Completed') %}
-<details class="setup-checks"><summary>Periksa tahapan persiapan</summary><ol>
-<li><a href="{{path}}settings">Konfigurasi acara</a> · {{'Tanggal dan lokasi terisi' if state.date and state.location else 'Lengkapi tanggal dan lokasi'}}</li>
-<li><a href="{{path}}volunteers">Data relawan</a> · {{m.available}} tersedia dari {{m.people}} terdaftar</li>
-<li><a href="{{path}}positions">Kebutuhan posisi</a> · {{m.seats}} kursi, {{m.critical}} kritis</li>
-<li><a href="{{path}}matrix">Kapasitas keterampilan dan waktu</a> · Periksa kandidat per interval</li>
-<li><a href="{{path}}board">Susun jadwal</a> · {{m.filled}}/{{m.seats}} kursi terisi</li>
-<li><a href="{{path}}planning">Uji rencana cadangan</a> · {% if m.critical %}Target {{m.critical}} posisi kritis{% else %}Belum ada posisi kritis{% endif %}</li>
-<li><a href="{{path}}history">Periksa draf dan persetujuan</a></li>
-</ol></details>{% endif %}
-</section></div>
-<dl class="status-ledger">
-<div class="bento-card"><dt><a href="{{path}}positions?priority=Critical">Posisi kritis terisi</a></dt><dd><span data-ticker data-target="{{m.critical - m.critical_empty}}">{{m.critical - m.critical_empty}}</span><small> / {{m.critical}}</small></dd></div>
-<div class="bento-card"><dt><a href="{{path}}volunteers">Relawan aktif</a></dt><dd><span data-ticker data-target="{{m.active}}">{{m.active}}</span><small> / {{m.people}}</small></dd></div>
-<div class="bento-card"><dt><a href="{{path}}board?status=vacant">Posisi kosong</a></dt><dd><span data-ticker data-target="{{m.vacant|length}}">{{m.vacant|length}}</span><small> · {{m.critical_empty}} kritis</small></dd></div>
-<div class="bento-card"><dt><a href="{{path}}incidents">Insiden terbuka</a>{% if m.open_incidents %}<span class="live-pulse" aria-hidden="true"></span>{% endif %}</dt><dd><span data-ticker data-target="{{m.open_incidents}}">{{m.open_incidents}}</span></dd></div>
-</dl>
-<div class="dash-grid">
-<section class="panel bento-card chart-panel">
-<div class="panel-head"><div><h2>Penempatan per sesi dan divisi</h2><p class="muted">Posisi terisi dibandingkan kebutuhan petugas.</p></div><div class="segment" aria-label="Kelompokkan cakupan"><button type="button" data-chart="division" aria-pressed="false">Divisi</button><button type="button" data-chart="session" aria-pressed="true">Sesi</button></div></div>
-{% for chart, rows in [('session',m.sessions),('division',m.divisions.items())] %}
-<div class="chart-list" id="chart-{{chart}}" {% if chart=='division' %}hidden{% endif %}>
-{% for row in rows %}{% if chart=='division' %}{% set name=row[0] %}{% set f=row[1][0] %}{% set n=row[1][1] %}{% else %}{% set name,f,n=row %}{% endif %}
-{% set pct = ((100 * f / n)|round(1)) if n else 0 %}
-<div class="bar-row"><div>{% if chart=='session' %}<a class="chart-label" href="{{url_for('board.schedule',eid=eid,view='timeline',session=name)}}" aria-label="Buka jadwal sesi {{name}}">{{name}} {{icon('arrow',12)}}</a>{% else %}<b class="chart-label">{{name or 'Tanpa divisi'}}</b>{% endif %}<span>{{f}} / {{n}}</span></div><div class="bar-track" role="progressbar" aria-label="{{name or 'Tanpa divisi'}}" aria-valuemin="0" aria-valuemax="{{n}}" aria-valuenow="{{f}}"><div class="bar-fill" style="width:{{pct}}%"></div></div></div>
-{% else %}<p class="empty">Tambahkan posisi untuk melihat cakupan.</p>{% endfor %}
-</div>{% endfor %}
-<div class="chart-foot"><span><i class="swatch blue"></i>Terisi</span><span><i class="swatch pale"></i>Kosong</span></div>
-</section>
-<section class="panel bento-card risks"><div class="panel-head"><div><h2>Prioritas penempatan</h2><p class="muted">Pos kosong menurut urgensi dan waktu mulai.</p></div>{{icon('flag',19)}}</div>
-{% for p in m.vacant[:4] %}<div class="risk-row"><span class="risk-dot {{p.priority|lower}}"></span><div><a href="{{url_for('board.seat',eid=eid,pid=p.id)}}"><strong>{{p.name}} · {{p.id}}</strong></a><small>{{p.start|clock}}–{{p.end|clock}} · {{p.location}}</small></div><span class="badge {{'danger' if p.priority=='Critical' else 'warning' if p.priority=='High' else ''}}">{{{'Critical':'Kritis','High':'Tinggi','Normal':'Normal'}[p.priority]}}</span></div>
-{% else %}<div class="quiet-state">{{icon('check',23)}}<b>{{'Semua posisi sudah terisi' if m.seats else 'Belum ada kebutuhan posisi'}}</b></div>{% endfor %}
-<a class="panel-link" href="{{path}}board">Buka papan jadwal {{icon('arrow',15)}}</a></section>
-</div>
-<div class="dash-grid lower">
-<section class="panel bento-card"><div class="panel-head"><h2>Kapasitas relawan</h2><a class="panel-link" href="{{path}}matrix">Lihat matriks {{icon('arrow',14)}}</a></div>
-<div class="mini-stats"><div><b data-ticker data-target="{{m.available}}">{{m.available}}</b><span>Tersedia</span></div><div><b data-ticker data-target="{{m.reserve}}">{{m.reserve}}</b><span>Cadangan aktif</span></div><div><b>{{m.total_hours|float|round(1)}}</b><span>Jam penugasan</span></div></div>
-<h3>Distribusi beban tugas</h3><div class="workloads">{% for n,count in m.distribution %}{% set wpct = ((100 * count / m.people)|round(1)) if m.people else 0 %}<div><span>{{n}} tugas</span><div class="bar-track" role="progressbar" aria-label="{{n}} tugas" aria-valuemin="0" aria-valuemax="{{m.people}}" aria-valuenow="{{count}}"><div class="bar-fill" style="width:{{wpct}}%"></div></div><b>{{count}} orang</b></div>{% else %}<p class="empty">Tambahkan relawan untuk melihat distribusi.</p>{% endfor %}</div>
-<p class="muted">Rata-rata {{m.avg_load if m.avg_load is not none else '—'}} tugas · Maksimum {{m.max_load}} tugas</p>
-</section>
-<section class="panel bento-card"><div class="panel-head"><h2>Aktivitas terbaru</h2><a class="panel-link" href="{{path}}history" aria-label="Buka riwayat jadwal">{{icon('arrow',17)}}</a></div><ol class="activity">
-{% for item in activity %}<li><span class="activity-point"></span><div><b>{{item.reason}}</b><small><time datetime="{{item.created}}">{{item.local_time}}</time> · Revisi {{item.rev}}</small></div></li>{% else %}<li>Belum ada riwayat perubahan.</li>{% endfor %}</ol></section>
-</div>
-<div class="dash-grid lower"><section class="panel bento-card"><div class="panel-head"><h2>Perbandingan algoritma</h2><a class="panel-link" href="{{path}}lab">Buka lab {{icon('arrow',14)}}</a></div>
-{% if state.get('benchmarks') %}<small class="muted">Dataset revisi {{state.get('benchmark_rev','—')}}</small><div class="table-wrap"><table><thead><tr><th>Metode</th><th>Terisi</th><th>Kritis terisi</th><th>Detik</th></tr></thead><tbody>{% for b in state.benchmarks %}<tr><td>{{b.method}}</td><td>{{b.coverage}}</td><td>{{b.critical}}</td><td>{{'%.4f'|format(b.elapsed)}}</td></tr>{% endfor %}</tbody></table></div>{% else %}<p class="empty">Jalankan perbandingan di Lab optimasi untuk melihat hasil pengukuran acara ini.</p>{% endif %}</section>
-<section class="panel bento-card"><div class="panel-head"><h2>Kesiapan jadwal</h2>{{icon('attend')}}</div>
-<p>{{m.filled}}/{{m.seats}} posisi terisi · {{m.conflicts|length}} pelanggaran aturan · {{m.open_incidents}} insiden terbuka</p>
-<p>{% if m.critical %}{{m.critical-m.critical_empty}}/{{m.critical}} posisi kritis terisi.{% else %}Belum ada posisi berprioritas Critical.{% endif %}</p>
-<a class="panel-link" href="{{path}}planning">Periksa skenario cadangan {{icon('arrow',15)}}</a></section></div>
 {% endblock %}
+
+{% block content %}
+<!-- KPI Strip (4 Bento Cards) -->
+<div class="cc-kpi-strip">
+  <div class="cc-kpi-card bento-card">
+    <div class="cc-kpi-copy">
+      <div class="cc-kpi-label">{{ icon('people', 15) }} <a href="{{ path }}board">Posisi terisi</a></div>
+      <div class="cc-kpi-value"><span data-ticker data-target="{{ m.filled }}">{{ m.filled }}</span><small>/ {{ m.seats }}</small></div>
+      <div class="cc-kpi-foot">{{ m.vacant|length }} posisi kosong{% if m.critical_empty %} · {{ m.critical_empty }} kritis{% endif %}</div>
+    </div>
+    {% set cov_pct = m.coverage if m.coverage is not none else 0 %}
+    <div class="cc-ring-box" aria-hidden="true">
+      <svg viewBox="0 0 64 64">
+        <circle class="cc-ring-track" cx="32" cy="32" r="26"></circle>
+        <circle class="cc-ring-fill" cx="32" cy="32" r="26" data-coverage-ring data-coverage="{{ cov_pct }}" stroke-dasharray="163.36" stroke-dashoffset="{{ 163.36 * (1 - cov_pct / 100) }}"></circle>
+      </svg>
+      <div class="cc-ring-label coverage-figure">
+        {% if m.coverage is not none %}<strong data-ticker data-target="{{ m.coverage }}" data-decimals="1">{{ ('%g' % m.coverage) }}</strong><span>%</span>{% else %}<strong>—</strong>{% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="cc-kpi-card bento-card">
+    <div class="cc-kpi-copy">
+      <div class="cc-kpi-label">{{ icon('flag', 15) }} <a href="{{ path }}positions?priority=Critical">Cakupan kritis</a></div>
+      <div class="cc-kpi-value">{% if m.critical_coverage is not none %}<span data-ticker data-target="{{ m.critical_coverage }}" data-decimals="1">{{ ('%g' % m.critical_coverage) }}</span><small>%</small>{% else %}—{% endif %}</div>
+      <div class="cc-kpi-foot">{{ m.critical - m.critical_empty }} / {{ m.critical }} posisi kritis terisi</div>
+    </div>
+    <svg class="cc-sparkline" viewBox="0 0 100 44" role="img" aria-label="{% if cc.critical_sparkline %}Grafik cakupan posisi kritis per sesi{% else %}Belum ada posisi kritis pada acara ini{% endif %}">
+      <title>{% if cc.critical_sparkline %}Cakupan posisi kritis per sesi{% else %}Belum ada posisi kritis{% endif %}</title>
+      <defs>
+        <linearGradient id="ccSpark" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#a6db3b" stop-opacity="0.42"/>
+          <stop offset="100%" stop-color="#a6db3b" stop-opacity="0.02"/>
+        </linearGradient>
+      </defs>
+      {% if cc.critical_sparkline %}
+        {% set nbars = cc.critical_sparkline|length %}
+        {% set pts = namespace(line='', area='4,42 ') %}
+        {% for s in cc.critical_sparkline %}
+          {% set px = 6 + (88 * loop.index0 / (nbars - 1)) if nbars > 1 else 50 %}
+          {% set py = 37 - (29 * s.crit_pct / 100) %}
+          {% set pts.line = pts.line ~ (' ' if not loop.first) ~ px|round(1) ~ ',' ~ py|round(1) %}
+          {% set pts.area = pts.area ~ px|round(1) ~ ',' ~ py|round(1) ~ ' ' %}
+        {% endfor %}
+        {% if nbars == 1 %}
+          {% set s0 = cc.critical_sparkline[0] %}
+          {% set py0 = (37 - (29 * s0.crit_pct / 100))|round(1) %}
+          <path d="M 6 {{ py0 }} L 94 {{ py0 }} L 94 42 L 6 42 Z" fill="url(#ccSpark)"/>
+          <path d="M 6 {{ py0 }} L 94 {{ py0 }}" fill="none" stroke="#3b7a38" stroke-width="2.2" stroke-linecap="round"/>
+          <circle cx="50" cy="{{ py0 }}" r="3.2" fill="#173d28" stroke="#f8f6ee" stroke-width="1.2">
+            <title>{{ s0.code }} ({{ s0.label }}): {{ s0.crit_filled }}/{{ s0.crit_total }} kritis · {{ '%g' % s0.crit_pct }}%</title>
+          </circle>
+        {% else %}
+          <polygon points="{{ pts.area }}94,42" fill="url(#ccSpark)"/>
+          <polyline points="{{ pts.line }}" fill="none" stroke="#3b7a38" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          {% for s in cc.critical_sparkline %}
+            {% set px = (6 + (88 * loop.index0 / (nbars - 1)))|round(1) %}
+            {% set py = (37 - (29 * s.crit_pct / 100))|round(1) %}
+            <circle cx="{{ px }}" cy="{{ py }}" r="2.8" fill="#173d28" stroke="#f8f6ee" stroke-width="1">
+              <title>{{ s.code }} ({{ s.label }}): {{ s.crit_filled }}/{{ s.crit_total }} kritis · {{ '%g' % s.crit_pct }}%</title>
+            </circle>
+          {% endfor %}
+        {% endif %}
+      {% else %}
+        <line x1="6" y1="36" x2="94" y2="36" stroke="#cdd4c3" stroke-width="2" stroke-dasharray="4 4"/>
+      {% endif %}
+    </svg>
+  </div>
+
+  <div class="cc-kpi-card bento-card">
+    <div class="cc-kpi-copy">
+      <div class="cc-kpi-label">{{ icon('people', 15) }} <a href="{{ path }}volunteers">Relawan aktif</a></div>
+      <div class="cc-kpi-value"><span data-ticker data-target="{{ m.active }}">{{ m.active }}</span><small>/ {{ m.people }}</small></div>
+      <div class="cc-kpi-foot">{{ m.available }} siap ditugaskan · {{ m.utilization if m.utilization is not none else 0 }}% utilisasi</div>
+    </div>
+    <div class="cc-avatar-stack" aria-label="Kelompok relawan aktif">
+      {% for b in cc.active_badges %}
+      {{ avatar_badge(eid, state.volunteers.get(b.id), 'sm', true, b.name ~ ' · ' ~ b.division) }}
+      {% endfor %}
+      {% if cc.active_extra > 0 %}
+      <a class="cc-avatar-chip extra" href="{{ path }}volunteers" title="Lihat semua {{ m.active }} relawan aktif">+{{ cc.active_extra }}</a>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="cc-kpi-card bento-card">
+    <div class="cc-kpi-copy">
+      <div class="cc-kpi-label">{{ icon('layers', 15) }} <a href="{{ path }}planning">Cadangan siap</a>{% if m.open_incidents %}<span class="live-pulse" aria-hidden="true"></span>{% endif %}</div>
+      <div class="cc-kpi-value"><span data-ticker data-target="{{ m.reserve }}">{{ m.reserve }}</span><small>orang</small></div>
+      <div class="cc-kpi-foot">{{ m.open_incidents }} insiden terbuka · {{ m.conflicts|length }} konflik aturan</div>
+    </div>
+    <div class="cc-shield-badge" aria-hidden="true">{{ icon('attend', 20) }}</div>
+  </div>
+</div>
+
+<!-- Main Asymmetric Bento Grid -->
+<div class="cc-main-grid">
+  <!-- Left: Operational Zone Map -->
+  <section class="panel bento-card cc-zone-card" aria-labelledby="zone-map-title" data-event-map-root data-eid="{{ eid }}">
+    <div class="panel-head">
+      <div>
+        <div class="cc-kicker-sm">Cakupan &amp; Penempatan Relawan</div>
+        <h2 id="zone-map-title">Peta Zona Operasional</h2>
+        <p class="muted">Peta skematis ({{ cc.map.label }}) berdasarkan lokasi posisi acara dari snapshot SQLite.</p>
+      </div>
+      <div class="cc-zone-controls">
+        <div class="segment" role="group" aria-label="Mode indikator zona" data-zone-mode-group>
+          <button type="button" data-zone-mode="coverage" aria-pressed="true">Cakupan</button>
+          <button type="button" data-zone-mode="density" aria-pressed="false">Kepadatan</button>
+          <button type="button" data-zone-mode="need" aria-pressed="false">Kebutuhan</button>
+        </div>
+        <button type="button" class="btn rj-map-edit-btn" data-map-editor-toggle aria-expanded="false" aria-controls="cc-map-editor">Atur peta &amp; penanda</button>
+      </div>
+    </div>
+
+    <p class="cc-zone-mode-note" data-zone-mode-note
+       data-coverage-note="Mode Cakupan: rasio posisi terisi terhadap total posisi yang dibutuhkan di tiap lokasi."
+       data-density-note="Mode Kepadatan Operasional: jumlah kebutuhan kursi/shift dan porsinya terhadap total kursi acara (bukan kepadatan pengunjung fisik)."
+       data-need-note="Mode Kebutuhan Terbuka: jumlah posisi kosong di tiap lokasi yang masih membutuhkan penempatan.">Mode Cakupan: rasio posisi terisi terhadap total posisi yang dibutuhkan di tiap lokasi.</p>
+
+    <div class="cc-zone-body {{ 'is-no-zones' if not cc.zones }}">
+      <div class="cc-venue-stage" data-zone-stage style="aspect-ratio: {{ cc.map.aspect_ratio }};">
+        <img class="cc-venue-img"
+             src="{{ cc.map.image_url }}"
+             data-map-preview-img
+             data-original-src="{{ cc.map.image_url }}"
+             alt="Peta skematis area acara {{ state.name }} ({{ cc.map.label }})">
+        <div class="cc-venue-scrim" aria-hidden="true"></div>
+        <svg class="cc-zone-svg-overlay" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          {% for z in cc.zones %}
+          {% set state_cls = 'is-crit' if z.critical_empty else ('is-short' if z.vacant else 'is-ok') %}
+          <g class="cc-zone-halo {{ state_cls }}" data-zone-halo="{{ z.code }}">
+            <circle class="cc-zone-halo-pulse" cx="{{ z.x }}" cy="{{ z.y }}" r="6.8"
+                    data-r-coverage="{{ (4.6 + (z.coverage / 100) * 3.2)|round(2) }}"
+                    data-r-density="{{ (4.5 + (z.share_pct / 100) * 6.5)|round(2) }}"
+                    data-r-need="{{ (4.4 + ((z.vacant / z.total) * 4.5 if z.total else 0))|round(2) }}"/>
+            <circle class="cc-zone-halo-ring" cx="{{ z.x }}" cy="{{ z.y }}" r="5.2"/>
+          </g>
+          {% endfor %}
+        </svg>
+        <span class="cc-schematic-tag" data-map-caption-tag>Peta skematis · {{ cc.map.label }}</span>
+        {% for z in cc.zones %}
+        <a class="cc-zone-marker {{ 'is-crit' if z.critical_empty else ('is-short' if z.vacant else '') }}"
+           href="{{ url_for('board.schedule', eid=eid, view='timeline', q=z.name) }}"
+           style="left:{{ z.x }}%;top:{{ z.y }}%"
+           data-zone-marker="{{ z.code }}"
+           data-zone-name="{{ z.name }}"
+           data-x="{{ z.x }}"
+           data-y="{{ z.y }}"
+           data-coverage-text="{{ z.filled }}/{{ z.total }} · {{ '%g' % z.coverage }}%"
+           data-density-text="{{ z.total }} kursi · {{ '%g' % z.share_pct }}%"
+           data-need-text="{{ z.vacant }} kosong{% if z.critical_empty %} ({{ z.critical_empty }} kritis){% endif %}"
+           data-tip="{{ z.code }} · {{ z.name }} — {{ z.filled }}/{{ z.total }} terisi ({{ '%g' % z.coverage }}%) · {{ z.vacant }} kosong{% if z.critical_empty %} ({{ z.critical_empty }} kritis){% endif %} · Porsi {{ '%g' % z.share_pct }}% kursi"
+           title="Buka papan jadwal lokasi {{ z.name }}"
+           aria-label="{{ z.code }} {{ z.name }}: {{ z.filled }} dari {{ z.total }} terisi ({{ '%g' % z.coverage }}%). Klik untuk membuka jadwal lokasi.">
+          <span class="cc-zone-code">{{ z.code }}</span>
+          <span class="cc-zone-text">
+            <strong>{{ z.name }}</strong>
+            <span data-zone-metric>{{ z.filled }}/{{ z.total }} · {{ '%g' % z.coverage }}%</span>
+          </span>
+        </a>
+        {% endfor %}
+      </div>
+
+      {% if cc.zones %}
+      <aside class="cc-zone-legend" aria-label="Ringkasan cakupan per lokasi">
+        <div>
+          <h3 data-zone-legend-title
+              data-coverage-title="Cakupan Lokasi"
+              data-density-title="Kepadatan Kursi per Lokasi"
+              data-need-title="Kebutuhan Terbuka">Cakupan Lokasi</h3>
+          <ul class="cc-zone-rows">
+            {% for z in cc.zones %}
+            <li>
+              <a class="cc-zone-row" href="{{ url_for('board.schedule', eid=eid, view='timeline', q=z.name) }}" data-zone-row="{{ z.code }}">
+                <span><code>{{ z.code }}</code> {{ z.name }}</span>
+                <span class="cc-zone-pill {{ 'crit' if z.critical_empty else ('warn' if z.vacant else '') }}"
+                      data-zone-pill
+                      data-coverage-text="{{ '%g' % z.coverage }}%"
+                      data-density-text="{{ z.total }} krs"
+                      data-need-text="{{ z.vacant }} ksg">{{ '%g' % z.coverage }}%</span>
+              </a>
+            </li>
+            {% endfor %}
+          </ul>
+        </div>
+        <div class="cc-zone-total"
+             data-coverage-label="{{ cc.zone_totals.coverage_label }}"
+             data-coverage-value="{{ cc.zone_totals.coverage_value }}"
+             data-density-label="{{ cc.zone_totals.density_label }}"
+             data-density-value="{{ cc.zone_totals.density_value }}"
+             data-need-label="{{ cc.zone_totals.need_label }}"
+             data-need-value="{{ cc.zone_totals.need_value }}">
+          <span data-zone-total-label>{{ cc.zone_totals.coverage_label }}</span>
+          <span data-zone-total-value>{{ cc.zone_totals.coverage_value }}</span>
+        </div>
+      </aside>
+      {% else %}
+      <div class="cc-zone-empty-aside">
+        <p class="empty">Tambahkan posisi dengan nama lokasi untuk memetakan distribusi zona acara.</p>
+        <a class="btn" href="{{ path }}positions?new=1#new">Buat posisi pertama</a>
+      </div>
+      {% endif %}
+    </div>
+
+    <div id="cc-map-editor" class="cc-map-editor" hidden data-map-editor>
+      <form method="post" action="{{ url_for('dashboard.update_map', eid=eid) }}" enctype="multipart/form-data" class="stack" data-map-form>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="rev" value="{{ rev }}">
+        <input type="hidden" name="map_mode" value="{{ cc.map.mode }}" data-map-mode-input>
+        <input type="hidden" name="markers_json" value="" data-markers-json>
+
+        <div class="cc-map-editor-grid">
+          <div class="cc-map-preset-col">
+            <div class="cc-kicker-sm">1. Ilustrasi Skematis Default (7 Kategori)</div>
+            <div class="cc-preset-grid" role="radiogroup" aria-label="Pilih ilustrasi kategori acara">
+              {% for preset in cc.map_presets %}
+              <label class="cc-preset-card {{ 'is-selected' if cc.map.mode == 'preset' and cc.map.preset == preset.id }}">
+                <input type="radio" name="preset" value="{{ preset.id }}"
+                       {{ 'checked' if cc.map.preset == preset.id }}
+                       data-preset-src="{{ url_for('static', filename=preset.file) }}"
+                       data-preset-label="{{ preset.label }}">
+                <img src="{{ url_for('static', filename=preset.file) }}" alt="" loading="lazy">
+                <span>{{ preset.label }}</span>
+              </label>
+              {% endfor %}
+            </div>
+          </div>
+
+          <div class="cc-map-custom-col">
+            <div class="cc-kicker-sm">2. Atau Unggah Denah Acara Sendiri</div>
+            <p class="muted" style="margin:4px 0 8px">PNG, JPEG, atau WebP (maks. 3 MB). Denah hanya tersimpan untuk acara <strong>{{ state.name }}</strong>.</p>
+            <div class="actions">
+              <label class="btn rj-file-btn">
+                <input type="file" name="map_file" accept="image/png,image/jpeg,image/webp" data-map-file-input>
+                <span>Unggah denah acara</span>
+              </label>
+              {% if cc.map.mode == 'custom' %}
+              <button type="submit" class="btn" name="action" value="clear_custom">Pakai ilustrasi default</button>
+              {% endif %}
+            </div>
+            <small class="muted" hidden data-map-file-status></small>
+
+            {% if cc.zones %}
+            <div class="cc-kicker-sm" style="margin-top:14px">3. Editor Koordinat Penanda (Drag &amp; Drop atau Keyboard)</div>
+            <p class="muted" style="margin:4px 0 8px">Seret penanda langsung di peta atau pilih zona di bawah lalu pakai tombol arah / nilai koordinat relatif (%).</p>
+            <div class="cc-marker-nudge-bar">
+              <label>Zona aktif
+                <select data-marker-select>
+                  {% for z in cc.zones %}
+                  <option value="{{ z.name }}">{{ z.code }} · {{ z.name }}</option>
+                  {% endfor %}
+                </select>
+              </label>
+              <label>X (%)<input type="number" min="4" max="96" step="0.01" value="{{ cc.zones[0].x }}" data-marker-x></label>
+              <label>Y (%)<input type="number" min="4" max="96" step="0.01" value="{{ cc.zones[0].y }}" data-marker-y></label>
+              <div class="cc-nudge-pad" role="group" aria-label="Geser penanda terpilih">
+                <button type="button" class="btn" data-nudge="-2,0" aria-label="Geser kiri">←</button>
+                <button type="button" class="btn" data-nudge="0,-2" aria-label="Geser atas">↑</button>
+                <button type="button" class="btn" data-nudge="0,2" aria-label="Geser bawah">↓</button>
+                <button type="button" class="btn" data-nudge="2,0" aria-label="Geser kanan">→</button>
+              </div>
+            </div>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="actions cc-map-editor-actions">
+          <button type="submit" class="btn primary" name="action" value="save">Simpan peta &amp; penanda</button>
+          {% if cc.zones %}
+          <button type="submit" class="btn" name="action" value="reset_markers">Reset posisi default</button>
+          {% endif %}
+          <button type="button" class="btn" data-map-editor-cancel>Tutup editor</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- Right Stack: Shift Timeline & Bottleneck Insights -->
+  <div class="cc-right-stack">
+    <section class="panel bento-card" aria-labelledby="shift-health-title">
+      <div class="panel-head">
+        <div>
+          <div class="cc-kicker-sm">Kesehatan Jadwal</div>
+          <h2 id="shift-health-title">Timeline Shift Relawan</h2>
+          <p class="muted">Cakupan posisi per interval waktu. Klik sesi untuk membuka papan.</p>
+        </div>
+        <div class="segment" aria-label="Kelompokkan cakupan">
+          <button type="button" data-chart="session" aria-pressed="true">Sesi</button>
+          <button type="button" data-chart="division" aria-pressed="false">Divisi</button>
+        </div>
+      </div>
+
+      <div class="chart-list" id="chart-session">
+        {% if cc.session_bars %}
+        <div class="cc-shift-rows">
+          {% for s in cc.session_bars %}
+          <a class="cc-shift-row" href="{{ url_for('board.schedule', eid=eid, view='timeline', session=s.label) }}" aria-label="Buka jadwal sesi {{ s.label }}" title="{{ s.filled }}/{{ s.total }} terisi ({{ s.reserve }} cadangan)">
+            <span class="cc-shift-code">{{ s.code }}</span>
+            <span class="cc-shift-time">{{ s.label }}</span>
+            <span class="cc-shift-track" role="progressbar" aria-label="Sesi {{ s.label }}" aria-valuemin="0" aria-valuemax="{{ s.total }}" aria-valuenow="{{ s.filled }}">
+              {% if s.reg_pct %}<span class="cc-seg-reg" style="width:{{ s.reg_pct }}%"></span>{% endif %}
+              {% if s.res_pct %}<span class="cc-seg-res" style="width:{{ s.res_pct }}%"></span>{% endif %}
+            </span>
+            <span class="cc-shift-pct">{{ s.pct }}%</span>
+          </a>
+          {% endfor %}
+        </div>
+        {% else %}
+        <p class="empty">Tambahkan posisi untuk melihat cakupan per sesi.</p>
+        {% endif %}
+      </div>
+
+      <div class="chart-list" id="chart-division" hidden>
+        {% if cc.division_bars %}
+        <div class="cc-shift-rows">
+          {% for d in cc.division_bars %}
+          <a class="cc-shift-row" href="{{ url_for('board.schedule', eid=eid, view='division', q=d.name) }}" aria-label="Buka jadwal divisi {{ d.name }}" title="{{ d.filled }}/{{ d.total }} terisi ({{ d.reserve }} cadangan)">
+            <span class="cc-shift-time" style="min-width:110px">{{ d.name }}</span>
+            <span class="cc-shift-track" role="progressbar" aria-label="{{ d.name }}" aria-valuemin="0" aria-valuemax="{{ d.total }}" aria-valuenow="{{ d.filled }}">
+              {% if d.reg_pct %}<span class="cc-seg-reg" style="width:{{ d.reg_pct }}%"></span>{% endif %}
+              {% if d.res_pct %}<span class="cc-seg-res" style="width:{{ d.res_pct }}%"></span>{% endif %}
+            </span>
+            <span class="cc-shift-pct">{{ '%g' % d.pct }}%</span>
+          </a>
+          {% endfor %}
+        </div>
+        {% else %}
+        <p class="empty">Belum ada divisi tercatat.</p>
+        {% endif %}
+      </div>
+
+      <div class="cc-legend-dots">
+        <span><i style="background:#173d28"></i>Terisi reguler</span>
+        <span><i style="background:#b9e632"></i>Relawan cadangan</span>
+        <span><i style="background:#e4e7dc"></i>Belum terisi</span>
+      </div>
+    </section>
+
+    <section class="panel bento-card" aria-labelledby="bottleneck-title">
+      <div class="panel-head">
+        <div>
+          <div class="cc-kicker-sm">Insight Operasional</div>
+          <h2 id="bottleneck-title">Bottleneck (Titik Kritis)</h2>
+          <p class="muted">Posisi kosong berdasarkan prioritas dan kapasitas kandidat.</p>
+        </div>
+        <a class="panel-link" href="{{ path }}matrix">Lihat Detail {{ icon('arrow', 14) }}</a>
+      </div>
+
+      <div class="cc-bn-list">
+        {% for b in cc.bottlenecks %}
+        <a class="cc-bn-item {{ 'warn' if b.severity != 'Kritis' else '' }}" href="{{ url_for('board.seat', eid=eid, pid=b.sample_pid) }}">
+          <div>
+            <div class="cc-bn-head">
+              <strong>{{ b.name }}</strong>
+              <span class="badge {{ b.badge_cls }}">{{ b.severity }}</span>
+            </div>
+            <div class="cc-bn-meta">{{ b.filled }}/{{ b.total }} terisi · {{ b.note }}</div>
+          </div>
+          <div class="cc-bn-bar" aria-hidden="true"><i style="width:{{ b.pct }}%"></i></div>
+        </a>
+        {% else %}
+        <div class="quiet-state">{{ icon('check', 20) }}<b>{{ 'Semua posisi sudah terisi' if m.seats else 'Belum ada kebutuhan posisi' }}</b></div>
+        {% endfor %}
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- Lower 3-Column Bento Grid -->
+<div class="cc-lower-grid">
+  <!-- 1. Network Graph -->
+  <section class="panel bento-card" aria-labelledby="network-title">
+    <div class="panel-head">
+      <div>
+        <div class="cc-kicker-sm">Jaringan Operasional</div>
+        <h2 id="network-title">Keterkaitan Relawan &amp; Posisi</h2>
+      </div>
+      <a class="panel-link" href="{{ path }}matrix" aria-label="Lihat detail matriks kapasitas">{{ icon('arrow', 15) }}</a>
+    </div>
+
+    {% if cc.network_nodes %}
+    <div class="cc-network-wrap">
+      {% set coords = [(72,38), (308,38), (52,110), (328,110), (88,180), (292,180)] %}
+      <svg class="cc-network-svg" viewBox="0 0 380 216" role="img" aria-label="Graf hubungan divisi relawan dan kebutuhan posisi">
+        {% for d in cc.network_nodes %}
+        {% set nx, ny = coords[loop.index0] %}
+        <path class="cc-net-edge" data-net-edge="{{ loop.index0 }}" d="M 190 108 Q {{ (190 + nx) / 2 }} {{ 108 if loop.index0 in (2,3) else (108 + ny) / 2 - 14 }} {{ nx }} {{ ny }}"/>
+        {% endfor %}
+        {% for d in cc.network_nodes %}
+        {% set nx, ny = coords[loop.index0] %}
+        <g class="cc-net-node" data-net-node="{{ loop.index0 }}" data-net-info="{{ d.name }}: {{ d.filled }}/{{ d.seats }} kursi terisi · {{ d.volunteers }} relawan aktif" tabindex="0">
+          <rect class="cc-net-box" x="{{ nx - 52 }}" y="{{ ny - 21 }}" width="104" height="42" rx="10"/>
+          <text x="{{ nx }}" y="{{ ny - 3 }}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#14271b">{{ d.name|truncate(13, True) }}</text>
+          <text x="{{ nx }}" y="{{ ny + 12 }}" text-anchor="middle" font-size="9.5" fill="#526358">{{ d.filled }}/{{ d.seats }} pos · {{ d.volunteers }} org</text>
+        </g>
+        {% endfor %}
+        <g>
+          <circle class="cc-net-center" cx="190" cy="108" r="36" stroke="#d4f47a" stroke-width="2.5"/>
+          <text x="190" y="105" text-anchor="middle" font-size="10" font-weight="700" fill="#d4f47a">ACARA</text>
+          <text x="190" y="119" text-anchor="middle" font-size="9.5" fill="#f5f2e8">{{ m.filled }}/{{ m.seats }} pos</text>
+        </g>
+      </svg>
+      <p class="cc-net-readout" data-net-readout>Pilih atau arahkan simpul divisi untuk memeriksa sebaran kapasitas.</p>
+    </div>
+    {% else %}
+    <p class="empty">Tambahkan relawan dan posisi untuk memetakan jaringan divisi.</p>
+    {% endif %}
+  </section>
+
+  <!-- 2. Incident History / Activity -->
+  <section class="panel bento-card" aria-labelledby="incident-feed-title">
+    <div class="panel-head">
+      <div>
+        <div class="cc-kicker-sm">Riwayat Gangguan</div>
+        <h2 id="incident-feed-title">Kejadian &amp; Tindak Lanjut</h2>
+      </div>
+      <a class="panel-link" href="{{ path }}incidents">Semua Insiden {{ icon('arrow', 14) }}</a>
+    </div>
+
+    <div class="cc-incident-list">
+      {% for inc in cc.recent_incidents %}
+      <article class="cc-incident-row {{ 'is-open' if inc.status == 'open' else '' }}">
+        <div class="cc-incident-top">
+          <strong>{{ inc.description }}</strong>
+          <span class="badge {{ 'danger' if inc.status == 'open' else 'success' }}">{{ 'Terbuka' if inc.status == 'open' else 'Tertangani' }}</span>
+        </div>
+        <p>{{ inc.at or '—' }} · {{ inc.affected }} terdampak · {{ inc.recovered }} dipulihkan{% if inc.remaining %} · {{ inc.remaining }} kosong{% endif %}</p>
+      </article>
+      {% else %}
+      <div class="quiet-state">{{ icon('check', 20) }}<b>Belum ada insiden tercatat</b></div>
+      <p class="muted" style="font-size:12px;margin:0">Jika ada pembatalan mendadak, laporkan pada <a href="{{ path }}incidents">Pusat insiden</a> untuk membandingkan usulan pemulihan.</p>
+      {% endfor %}
+    </div>
+    {% if activity %}
+    <details style="margin-top:10px">
+      <summary style="font-size:12px;color:var(--muted)">Aktivitas revisi terakhir ({{ activity|length }})</summary>
+      <ol class="activity" style="margin-top:8px">
+        {% for item in activity[:3] %}
+        <li><span class="activity-point"></span><div><b>{{ item.reason }}</b><small><time datetime="{{ item.created }}">{{ item.local_time }}</time> · Revisi {{ item.rev }}</small></div></li>
+        {% endfor %}
+      </ol>
+    </details>
+    {% endif %}
+  </section>
+
+  <!-- 3. Solver Evaluation & Next Step -->
+  <section class="panel bento-card" aria-labelledby="solver-insight-title">
+    <div class="panel-head">
+      <div>
+        <div class="cc-kicker-sm">Insight Algoritma</div>
+        <h2 id="solver-insight-title">Evaluasi Penjadwalan</h2>
+      </div>
+      <span class="badge info">Deterministik</span>
+    </div>
+
+    <div class="cc-solver-rows">
+      <div class="cc-solver-row">
+        <div>
+          <b>Cakupan Penempatan</b>
+          <small>{{ m.filled }} dari {{ m.seats }} posisi terisi</small>
+        </div>
+        <span class="cc-solver-val">{{ ('%g' % m.coverage) ~ '%' if m.coverage is not none else '—' }}</span>
+      </div>
+      <div class="cc-solver-row">
+        <div>
+          <b>Pemerataan Beban Tugas</b>
+          <small>Rata-rata {{ m.avg_load if m.avg_load is not none else '—' }} · Maks {{ m.max_load }} tugas</small>
+        </div>
+        <span class="cc-solver-val">{{ ('%.2f' % m.sd_load) if m.sd_load is not none else '—' }} <small style="font-size:11px;font-weight:500">SD</small></span>
+      </div>
+      <div class="cc-solver-row">
+        <div>
+          <b>Cakupan Posisi Kritis</b>
+          <small>{{ m.critical - m.critical_empty }}/{{ m.critical }} kritis · {{ m.reserve }} cadangan · {{ m.total_hours|float|round(1) }} jam tugas</small>
+        </div>
+        <span class="cc-solver-val">{{ ('%g' % m.critical_coverage) ~ '%' if m.critical_coverage is not none else '—' }}</span>
+      </div>
+    </div>
+
+    <div class="cc-next-banner">
+      <h3>Langkah Berikutnya</h3>
+      <a class="decision-link" href="{{ path ~ next_step[2] }}"><span data-decision-highlight>{{ next_step[0] }}</span> {{ icon('arrow', 17) }}</a>
+      <p>{{ next_step[1] }}</p>
+      {% if state.status not in ('Archived','Completed') %}
+      <details class="setup-checks"><summary>Periksa tahapan persiapan</summary><ol>
+        <li><a href="{{ path }}settings">Konfigurasi acara</a> · {{ 'Tanggal dan lokasi terisi' if state.date and state.location else 'Lengkapi tanggal dan lokasi' }}</li>
+        <li><a href="{{ path }}volunteers">Data relawan</a> · {{ m.available }} tersedia dari {{ m.people }} terdaftar</li>
+        <li><a href="{{ path }}positions">Kebutuhan posisi</a> · {{ m.seats }} kursi, {{ m.critical }} kritis</li>
+        <li><a href="{{ path }}matrix">Kapasitas keterampilan dan waktu</a> · Periksa kandidat per interval</li>
+        <li><a href="{{ path }}board">Susun jadwal</a> · {{ m.filled }}/{{ m.seats }} kursi terisi</li>
+        <li><a href="{{ path }}planning">Uji rencana cadangan</a> · {% if m.critical %}Target {{ m.critical }} posisi kritis{% else %}Belum ada posisi kritis{% endif %}</li>
+        <li><a href="{{ path }}history">Periksa draf dan persetujuan</a></li>
+      </ol></details>
+      {% endif %}
+    </div>
+  </section>
+</div>
+
+<!-- Quick Actions Footer Strip -->
+<section class="cc-quickbar" aria-label="Aksi cepat operasional">
+  <div class="cc-quickbar-copy">
+    <strong>Aksi Cepat Koordinator</strong>
+    <small>Tindakan operasional langsung untuk menjaga stabilitas dan ketahanan jadwal acara.</small>
+  </div>
+  <div class="actions">
+    <a class="btn primary" href="{{ path }}board#optimize">{{ icon('bolt', 15) }} Susun Penempatan</a>
+    <a class="btn" href="{{ path }}incidents">{{ icon('incident', 15) }} Pulihkan Insiden</a>
+    <a class="btn" href="{{ path }}board">{{ icon('board', 15) }} Lihat Papan Jadwal</a>
+  </div>
+</section>
+{% endblock %}
+
 {% block scripts %}<script type="module" src="{{ url_for('static', filename='motion/dashboard.js') }}"></script>{% endblock %}

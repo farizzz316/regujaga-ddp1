@@ -1,67 +1,130 @@
 {% extends "base.html" %}
 {% block content %}
-<div class="page-head"><div><h1>Matriks kapasitas</h1><p class="muted">Ketersediaan dan keterampilan relawan untuk {{ state.name }}.</p></div></div>
+<div class="page-head">
+  <div>
+    <div class="cc-kicker-sm">Diagnosis Bipartit &amp; Saksi Hall · Revisi {{ rev }}</div>
+    <h1>Matriks kapasitas</h1>
+    <p>Ketersediaan, keterampilan, dan pemeriksaan bottleneck lokal pada {{ state.name }}.</p>
+  </div>
+  <a class="btn" href="{{ url_for('board.schedule', eid=eid, view='timeline') }}">Kembali ke linimasa</a>
+</div>
+
 <section class="panel bento-card" id="bottleneck">
-<div class="panel-head"><h2>Kapasitas pada waktu yang sama</h2><small class="muted">{{ diagnosis.windows|length }}/{{ diagnosis.total_windows }} interval diperiksa</small></div>
-{% if diagnosis.status != 'complete' %}<p class="notice warning">{{diagnosis.reason}} Hanya interval yang selesai diperiksa memiliki hasil.</p>{% endif %}
-{% if diagnosis.peak_shortage %}
-<p><strong>Sedikitnya {{ diagnosis.peak_shortage }} kursi kosong sekaligus</strong> pada interval paling kekurangan yang diperiksa. Buka bukti untuk melihat kursi yang memperebutkan kandidat yang sama.</p>
-{% elif diagnosis.status == 'complete' and diagnosis.windows %}
-<p>Setiap kelompok kursi yang berjalan bersamaan memiliki cukup kandidat berbeda pada pemeriksaan lokal. Gunakan optimasi untuk memeriksa pembagian tugas sepanjang hari.</p>
-{% elif diagnosis.status=='complete' %}<p class="empty">Belum ada kursi yang membutuhkan analisis. Kursi yang telah selesai tidak disertakan.</p>{% endif %}
-{% if diagnosis.windows %}<div class="table-wrap"><table><thead><tr><th>Interval</th><th>Kursi berjalan</th><th>Kapasitas lokal</th><th>Kekurangan</th><th>Bukti</th></tr></thead><tbody>
-{% for w in diagnosis.windows %}<tr><td>{{ clock(w.start) }}–{{ clock(w.end) }}</td><td>{{w.demand}}</td><td>{{w.matched_count}} / {{w.demand}}<progress value="{{w.matched_count}}" max="{{w.demand}}" aria-label="Kapasitas interval {{clock(w.start)}}"></progress></td><td><span class="badge {{'warning' if w.deficit else 'success'}}">{{w.deficit}}</span></td><td>
-{% if w.deficit %}<details><summary>Lihat kelompok kursi</summary>
-<p><strong>{{ w.witness_seats|length }} kursi</strong> bersama-sama hanya memiliki <strong>{{w.witness_candidates|length}} kandidat</strong>. Setiap relawan hanya bisa mengisi satu kursi pada waktu ini.</p>
-<p>Kursi: {% for pid in w.witness_seats %}<a href="{{url_for('board.seat',eid=eid,pid=pid)}}">{{pid}}</a>{{ ', ' if not loop.last }}{% endfor %}</p>
-<p>Kandidat: {% for vid in w.witness_candidates %}{{state.volunteers[vid].name}} ({{vid}}){{ ', ' if not loop.last }}{% else %}tidak ada{% endfor %}.</p>
-<p><strong>Contoh profil tambahan untuk interval ini</strong></p><ul>{% for pid in w.unmatched %}{% set p=state.positions[pid] %}<li>{{p.name}} ({{pid}}), {{clock(p.start)}}–{{clock(p.end)}} · {{p.location}} · {% for skill,level in p.skills.items() %}{{skill}} tingkat {{level}}{{ ', ' if not loop.last }}{% else %}tanpa syarat keterampilan{% endfor %}</li>{% endfor %}</ul>
-</details>{% else %}Kandidat cukup pada interval ini{% endif %}</td></tr>{% endfor %}</tbody></table></div>{% endif %}
-<p class="muted">Kapasitas lokal dihitung dengan matching maksimum. Setiap kandidat harus dapat mengerjakan seluruh shift bersama tugas terkunci dan tugas yang sudah selesai. Kursi selesai dikeluarkan dari kebutuhan. Penugasan bebas di luar interval dapat berubah. Kekurangan adalah jumlah minimum cadangan ideal untuk kelompok kursi itu jika setiap orang tambahan memenuhi seluruh syarat satu kursi. Jangan menjumlahkan nilai antarinterval sebagai kebutuhan cadangan acara.</p>
-{% if deficits %}<details><summary>Rincian kekurangan per keterampilan</summary><div class="table-wrap"><table><thead><tr><th>Waktu</th><th>Keterampilan</th><th>Kursi aktif</th><th>Kandidat berbeda</th></tr></thead><tbody>{% for minute,skill,demand,supply in deficits %}<tr><td>{{ clock(minute) }}</td><td>{{skill}}</td><td>{{demand}}</td><td>{{supply}}</td></tr>{% endfor %}</tbody></table></div></details>{% endif %}
-{% if scarcity %}<details><summary>Kandidat per posisi</summary><ul>{% for pid,ids in scarcity %}<li><a href="{{url_for('board.seat',eid=eid,pid=pid)}}">{{state.positions[pid].name}} · {{pid}}</a> · {{ids|length}} kandidat</li>{% endfor %}</ul></details>{% endif %}</section>
+  <div class="panel-head">
+    <div>
+      <div class="cc-kicker-sm">Matching Maksimum per Interval</div>
+      <h2>Kapasitas pada waktu yang sama</h2>
+    </div>
+    <span class="badge {{ 'warning' if diagnosis.peak_shortage else 'success' }}">{{ diagnosis.windows|length }}/{{ diagnosis.total_windows }} interval diperiksa</span>
+  </div>
+  {% if diagnosis.status != 'complete' %}<p class="notice warning">{{diagnosis.reason}} Hanya interval yang selesai diperiksa memiliki hasil.</p>{% endif %}
+  {% if diagnosis.peak_shortage %}
+  <p><strong>Sedikitnya {{ diagnosis.peak_shortage }} kursi kosong sekaligus</strong> pada interval paling kekurangan yang diperiksa. Buka bukti untuk melihat kursi yang memperebutkan kandidat yang sama.</p>
+  {% elif diagnosis.status == 'complete' and diagnosis.windows %}
+  <p>Setiap kelompok kursi yang berjalan bersamaan memiliki cukup kandidat berbeda pada pemeriksaan lokal. Gunakan optimasi untuk memeriksa pembagian tugas sepanjang hari.</p>
+  {% elif diagnosis.status=='complete' %}<p class="empty">Belum ada kursi yang membutuhkan analisis. Kursi yang telah selesai tidak disertakan.</p>{% endif %}
+
+  {% if diagnosis.windows %}<div class="table-wrap"><table><thead><tr><th>Interval</th><th>Kursi berjalan</th><th>Kapasitas lokal</th><th>Kekurangan</th><th>Bukti</th></tr></thead><tbody>
+  {% for w in diagnosis.windows %}<tr>
+    <td class="oi-mono-cell">{{ clock(w.start) }}–{{ clock(w.end) }}</td>
+    <td>{{w.demand}}</td>
+    <td>{{w.matched_count}} / {{w.demand}}<progress value="{{w.matched_count}}" max="{{w.demand}}" aria-label="Kapasitas interval {{clock(w.start)}}"></progress></td>
+    <td><span class="badge {{'warning' if w.deficit else 'success'}}">{{w.deficit}}</span></td>
+    <td>{% if w.deficit %}<details><summary>Lihat kelompok kursi</summary>
+      <p><strong>{{ w.witness_seats|length }} kursi</strong> bersama-sama hanya memiliki <strong>{{w.witness_candidates|length}} kandidat</strong>. Setiap relawan hanya bisa mengisi satu kursi pada waktu ini.</p>
+      <p>Kursi: {% for pid in w.witness_seats %}<a href="{{url_for('board.seat',eid=eid,pid=pid)}}">{{pid}}</a>{{ ', ' if not loop.last }}{% endfor %}</p>
+      <p>Kandidat: {% for vid in w.witness_candidates %}{{state.volunteers[vid].name}} ({{vid}}){{ ', ' if not loop.last }}{% else %}tidak ada{% endfor %}.</p>
+      <p><strong>Contoh profil tambahan untuk interval ini</strong></p><ul>{% for pid in w.unmatched %}{% set p=state.positions[pid] %}<li>{{p.name}} ({{pid}}), {{clock(p.start)}}–{{clock(p.end)}} · {{p.location}} · {% for skill,level in p.skills.items() %}{{skill}} tingkat {{level}}{{ ', ' if not loop.last }}{% else %}tanpa syarat keterampilan{% endfor %}</li>{% endfor %}</ul>
+    </details>{% else %}Kandidat cukup pada interval ini{% endif %}</td>
+  </tr>{% endfor %}</tbody></table></div>{% endif %}
+
+  <p class="muted" style="margin-top:12px">Kapasitas lokal dihitung dengan matching maksimum. Setiap kandidat harus dapat mengerjakan seluruh shift bersama tugas terkunci dan tugas yang sudah selesai. Saksi Hall lokal membuktikan kekurangan pada interval tersebut, namun tidak otomatis membuktikan kelayakan kalender global sepanjang hari.</p>
+  {% if deficits %}<details><summary>Rincian kekurangan per keterampilan ({{ deficits|length }})</summary><div class="table-wrap"><table><thead><tr><th>Waktu</th><th>Keterampilan</th><th>Kursi aktif</th><th>Kandidat berbeda</th></tr></thead><tbody>{% for minute,skill,demand,supply in deficits %}<tr><td class="oi-mono-cell">{{ clock(minute) }}</td><td>{{skill}}</td><td>{{demand}}</td><td>{{supply}}</td></tr>{% endfor %}</tbody></table></div></details>{% endif %}
+  {% if scarcity %}<details><summary>Kandidat per posisi ({{ scarcity|length }})</summary><ul>{% for pid,ids in scarcity %}<li><a href="{{url_for('board.seat',eid=eid,pid=pid)}}">{{state.positions[pid].name}} · {{pid}}</a> · {{ids|length}} kandidat</li>{% endfor %}</ul></details>{% endif %}
+</section>
+
 {% if witness %}
 <section class="panel bento-card" id="bukti-matching">
-<h2>Bukti kekurangan · {{clock(witness.start)}}–{{clock(witness.end)}}</h2>
-<p>{{witness.witness_seats|length}} kursi berbagi {{witness.witness_candidates|length}} kandidat. Sedikitnya {{witness.deficit}} kursi akan kosong pada interval ini.</p>
-<details {% if request.args.get('witness') %}open{% endif %}><summary>Periksa hubungan kursi dan kandidat</summary>
-{% set seats=witness.witness_seats %}{% set people=witness.witness_candidates %}
-{% if seats|length <= 8 and people|length <= 8 %}
-<figure class="witness-graph"><figcaption>Kursi dan kandidat yang memenuhi syarat</figcaption>
-<label data-graph-tools hidden>Sorot hubungan kursi<select data-graph-seat><option value="">Semua kursi</option>{% for pid in seats %}<option value="{{pid}}">K{{loop.index}} · {{state.positions[pid].name}} ({{pid}})</option>{% endfor %}</select></label>
-<svg role="img" aria-labelledby="witness-title witness-description" viewBox="0 0 300 {{32 * seats|length + 20}}">
-<title id="witness-title">Hubungan {{seats|length}} kursi dengan {{people|length}} kandidat</title>
-<desc id="witness-description">Garis utuh menunjukkan pasangan dalam contoh matching maksimum. Garis putus-putus menunjukkan pilihan lain. Nama dan pasangan tercantum di tabel.</desc>
-{% for pid in seats %}{% set y=loop.index0*32+20 %}{% for vid in people if vid in diagnosis.domains[pid] %}
-<line x1="44" y1="{{y}}" x2="250" y2="{{people.index(vid)*32+20}}" class="{{'paired' if witness.matching.get(pid)==vid else 'possible'}}" data-seat="{{pid}}" data-person="{{vid}}"/>
-{% endfor %}{% endfor %}
-{% for pid in seats %}<g data-node-kind="seat" data-node-id="{{pid}}" data-node-label="K{{loop.index}} · {{state.positions[pid].name}} ({{pid}})" tabindex="0"><rect x="0" y="{{loop.index0*32+7}}" width="56" height="26" fill="transparent"/><circle cx="44" cy="{{loop.index0*32+20}}" r="5"/><text x="0" y="{{loop.index0*32+24}}">K{{loop.index}}</text></g>{% endfor %}
-{% for vid in people %}<g data-node-kind="person" data-node-id="{{vid}}" data-node-label="R{{loop.index}} · {{state.volunteers[vid].name}} ({{vid}})" tabindex="0"><rect x="238" y="{{loop.index0*32+7}}" width="60" height="26" fill="transparent"/><circle cx="250" cy="{{loop.index0*32+20}}" r="5"/><text x="263" y="{{loop.index0*32+24}}">R{{loop.index}}</text></g>{% endfor %}
-</svg>
-<p class="witness-readout" data-graph-readout>Arahkan atau fokuskan simpul K/R untuk menelusuri pasangan.</p>
-</figure>{% else %}<p>Kelompok ini memiliki lebih dari delapan simpul pada salah satu sisi. Tabel merinci hubungan untuk setiap kursi.</p>{% endif %}
-<div class="table-wrap"><table><thead><tr><th>Kursi</th><th>Kandidat yang memenuhi syarat</th><th>Contoh pasangan lokal</th></tr></thead><tbody>
-{% for number,pid in witness_rows %}<tr><th scope="row">K{{number}} · <a href="{{url_for('board.seat',eid=eid,pid=pid)}}">{{state.positions[pid].name}} ({{pid}})</a></th>
-<td>{% for vid in diagnosis.domains[pid] %}{% if people|length <= 8 %}R{{people.index(vid)+1}} · {% endif %}{{state.volunteers[vid].name}} ({{vid}}){{', ' if not loop.last}}{% else %}Tanpa kandidat{% endfor %}</td>
-<td>{{witness.matching.get(pid,'Kosong')}}</td></tr>{% endfor %}</tbody></table></div>
-{% if witness_pages > 1 %}<nav class="actions" aria-label="Halaman bukti kekurangan">
-{% for target,label in [(witness_page-1,'Sebelumnya'),(witness_page+1,'Berikutnya')] if 1 <= target <= witness_pages %}
-<a href="{{url_for('board.matrix',eid=eid,witness=target,row=row_page,time=time_page,skill=skill_page)}}#bukti-matching">{{label}}</a>{% endfor %}
-<span>Halaman {{witness_page}} dari {{witness_pages}}</span></nav>{% endif %}
-<p class="muted">Pasangan ini membuktikan kapasitas pada satu interval. Jadwal aktif dapat memilih pasangan lain berdasarkan prioritas dan batas kerja sepanjang acara.</p></details></section>
+  <div class="panel-head">
+    <div>
+      <div class="cc-kicker-sm">Saksi Kekurangan Hall</div>
+      <h2>Bukti kekurangan · {{clock(witness.start)}}–{{clock(witness.end)}}</h2>
+      <p>{{witness.witness_seats|length}} kursi berbagi {{witness.witness_candidates|length}} kandidat. Sedikitnya {{witness.deficit}} kursi akan kosong pada interval ini.</p>
+    </div>
+    <span class="badge danger">-{{witness.deficit}} kursi</span>
+  </div>
+
+  <details {% if request.args.get('witness') or witness.deficit %}open{% endif %}><summary>Periksa hubungan kursi dan kandidat</summary>
+    {% set seats=witness.witness_seats %}{% set people=witness.witness_candidates %}
+    {% if seats|length <= 8 and people|length <= 8 %}
+    <figure class="witness-graph oi-witness-stage">
+      <div class="oi-witness-controls">
+        <figcaption>Graf bipartit kursi dan kandidat</figcaption>
+        <label data-graph-tools hidden>Sorot hubungan kursi<select data-graph-seat><option value="">Semua kursi</option>{% for pid in seats %}<option value="{{pid}}">K{{loop.index}} · {{state.positions[pid].name}} ({{pid}})</option>{% endfor %}</select></label>
+        <p class="witness-readout" data-graph-readout>Arahkan atau fokuskan simpul K/R untuk menelusuri pasangan.</p>
+        <div class="oi-witness-legend"><span><i class="oi-leg-solid"></i> Pasangan matching</span><span><i class="oi-leg-dash"></i> Kandidat layak lain</span></div>
+      </div>
+      <svg role="img" aria-labelledby="witness-title witness-description" viewBox="0 0 340 {{38 * [seats|length, people|length, 2]|max + 30}}">
+        <title id="witness-title">Hubungan {{seats|length}} kursi dengan {{people|length}} kandidat</title>
+        <desc id="witness-description">Garis utuh menunjukkan pasangan dalam contoh matching maksimum. Garis putus-putus menunjukkan pilihan lain. Nama dan pasangan tercantum di tabel.</desc>
+        {% for pid in seats %}{% set y=loop.index0*38+24 %}{% for vid in people if vid in diagnosis.domains[pid] %}
+        <line x1="68" y1="{{y}}" x2="262" y2="{{people.index(vid)*38+24}}" class="{{'paired' if witness.matching.get(pid)==vid else 'possible'}}" data-seat="{{pid}}" data-person="{{vid}}"/>
+        {% endfor %}{% endfor %}
+        {% for pid in seats %}<g data-node-kind="seat" data-node-id="{{pid}}" data-node-label="K{{loop.index}} · {{state.positions[pid].name}} ({{pid}})" tabindex="0"><rect x="2" y="{{loop.index0*38+9}}" width="78" height="30" rx="6" fill="transparent"/><circle cx="68" cy="{{loop.index0*38+24}}" r="6"/><text x="8" y="{{loop.index0*38+29}}">K{{loop.index}} · {{pid|truncate(5,true,'')}}</text></g>{% endfor %}
+        {% for vid in people %}<g data-node-kind="person" data-node-id="{{vid}}" data-node-label="R{{loop.index}} · {{state.volunteers[vid].name}} ({{vid}})" tabindex="0"><rect x="250" y="{{loop.index0*38+9}}" width="86" height="30" rx="6" fill="transparent"/><circle cx="262" cy="{{loop.index0*38+24}}" r="6"/><text x="275" y="{{loop.index0*38+29}}">R{{loop.index}} · {{vid|truncate(5,true,'')}}</text></g>{% endfor %}
+      </svg>
+    </figure>
+    {% else %}<p>Kelompok ini memiliki lebih dari delapan simpul pada salah satu sisi. Tabel merinci hubungan untuk setiap kursi.</p>{% endif %}
+
+    <div class="table-wrap"><table><thead><tr><th>Kursi</th><th>Kandidat yang memenuhi syarat</th><th>Contoh pasangan lokal</th></tr></thead><tbody>
+    {% for number,pid in witness_rows %}<tr><th scope="row">K{{number}} · <a href="{{url_for('board.seat',eid=eid,pid=pid)}}">{{state.positions[pid].name}} ({{pid}})</a></th>
+    <td>{% for vid in diagnosis.domains[pid] %}{% if people|length <= 8 %}R{{people.index(vid)+1}} · {% endif %}{{state.volunteers[vid].name}} ({{vid}}){{', ' if not loop.last}}{% else %}Tanpa kandidat{% endfor %}</td>
+    <td><span class="badge {{ 'success' if witness.matching.get(pid) else 'warning' }}">{{witness.matching.get(pid,'Kosong')}}</span></td></tr>{% endfor %}</tbody></table></div>
+
+    {% if witness_pages > 1 %}<nav class="actions" aria-label="Halaman bukti kekurangan">
+    {% for target,label in [(witness_page-1,'Sebelumnya'),(witness_page+1,'Berikutnya')] if 1 <= target <= witness_pages %}
+    <a class="btn" href="{{url_for('board.matrix',eid=eid,witness=target,row=row_page,time=time_page,skill=skill_page)}}#bukti-matching">{{label}}</a>{% endfor %}
+    <span>Halaman {{witness_page}} dari {{witness_pages}}</span></nav>{% endif %}
+    <p class="muted" style="margin-top:10px">Pasangan ini membuktikan kapasitas pada satu interval. Jadwal aktif dapat memilih pasangan lain berdasarkan prioritas dan batas kerja sepanjang acara.</p>
+  </details>
+</section>
 {% endif %}
-{% if row_pages>1 or time_pages>1 or skill_pages>1 %}<form class="toolbar" method="get" action="#matriks">
-<label>Halaman relawan (1–{{row_pages}})<input min="1" max="{{row_pages}}" type="number" name="row" value="{{row_page}}"></label>
-<label>Halaman interval (1–{{time_pages}})<input min="1" max="{{time_pages}}" type="number" name="time" value="{{time_page}}"></label>
-<label>Halaman keterampilan (1–{{skill_pages}})<input min="1" max="{{skill_pages}}" type="number" name="skill" value="{{skill_page}}"></label>
-<button class="btn">Tampilkan matriks</button></form>{% endif %}
-<section class="panel" id="matriks"><h2>Ketersediaan per interval</h2>{% if state.volunteers and windows %}
-<div class="table-wrap"><table><thead><tr><th>Relawan</th>{% for a,b in windows %}<th>{{clock(a)}}–{{clock(b)}}</th>{% endfor %}</tr></thead><tbody>
-{% for v in view_volunteers %}<tr><th>{{v.name}}</th>{% for entry in availability[v.id] %}<td class="capacity-cell {{'available' if entry=='Tersedia' else 'unavailable' if entry=='Tidak tersedia' else 'assigned'}}">{{entry}}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>
-<p class="muted">ID posisi berarti relawan bertugas pada sebagian atau seluruh interval. Dua tugas berurutan dapat muncul pada kolom interval panjang yang sama.</p>
-{% else %}<p class="empty">Tambahkan relawan dan interval posisi untuk melihat ketersediaan.</p>{% endif %}</section>
-<section class="panel"><h2>Tingkat keterampilan</h2>{% if state.volunteers and skills %}<div class="table-wrap"><table><thead><tr><th>Relawan</th>{% for skill in skills %}<th>{{skill}}</th>{% endfor %}</tr></thead><tbody>
-{% for v in view_volunteers %}<tr><th>{{v.name}}</th>{% for skill in skills %}<td>{{v.skills.get(skill,'—')}}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>
-{% else %}<p class="empty">Belum ada matriks keterampilan untuk ditampilkan.</p>{% endif %}</section>
+
+{% if row_pages>1 or time_pages>1 or skill_pages>1 %}
+<section class="panel bento-card">
+  <form class="toolbar" method="get" action="#matriks">
+    <label>Halaman relawan (1–{{row_pages}})<input min="1" max="{{row_pages}}" type="number" name="row" value="{{row_page}}"></label>
+    <label>Halaman interval (1–{{time_pages}})<input min="1" max="{{time_pages}}" type="number" name="time" value="{{time_page}}"></label>
+    <label>Halaman keterampilan (1–{{skill_pages}})<input min="1" max="{{skill_pages}}" type="number" name="skill" value="{{skill_page}}"></label>
+    <button class="btn">Tampilkan matriks</button>
+  </form>
+</section>
+{% endif %}
+
+<section class="panel bento-card" id="matriks">
+  <div class="panel-head">
+    <div>
+      <div class="cc-kicker-sm">Ketersediaan Relawan</div>
+      <h2>Ketersediaan per interval</h2>
+    </div>
+  </div>
+  {% if state.volunteers and windows %}
+  <div class="table-wrap"><table><thead><tr><th>Relawan</th>{% for a,b in windows %}<th>{{clock(a)}}–{{clock(b)}}</th>{% endfor %}</tr></thead><tbody>
+  {% for v in view_volunteers %}<tr><th>{{v.name}}</th>{% for entry in availability[v.id] %}<td class="capacity-cell {{'available' if entry=='Tersedia' else 'unavailable' if entry=='Tidak tersedia' else 'assigned'}}">{{entry}}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>
+  <p class="muted" style="margin-top:10px">ID posisi berarti relawan bertugas pada sebagian atau seluruh interval. Dua tugas berurutan dapat muncul pada kolom interval panjang yang sama.</p>
+  {% else %}<p class="empty">Tambahkan relawan dan interval posisi untuk melihat ketersediaan.</p>{% endif %}
+</section>
+
+<section class="panel bento-card">
+  <div class="panel-head">
+    <div>
+      <div class="cc-kicker-sm">Kompetensi</div>
+      <h2>Tingkat keterampilan</h2>
+    </div>
+  </div>
+  {% if state.volunteers and skills %}<div class="table-wrap"><table><thead><tr><th>Relawan</th>{% for skill in skills %}<th>{{skill}}</th>{% endfor %}</tr></thead><tbody>
+  {% for v in view_volunteers %}<tr><th>{{v.name}}</th>{% for skill in skills %}<td>{{v.skills.get(skill,'—')}}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>
+  {% else %}<p class="empty">Belum ada matriks keterampilan untuk ditampilkan.</p>{% endif %}
+</section>
 {% endblock %}
 {% block scripts %}<script type="module" src="{{ url_for('static', filename='motion/ops.js') }}"></script>{% endblock %}

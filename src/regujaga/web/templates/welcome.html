@@ -2,27 +2,118 @@
 {% from 'field_hero.html' import field_hero %}
 {% block content %}
 <div data-scroll-progress class="scroll-progress" aria-hidden="true"></div>
-{{field_hero(true)}}
-<section class="field-story" id="contoh">
-<header><p class="field-label">Contoh sintetis · Keterampilan Langka</p><h2>Ikuti satu shift.</h2>
-<p>Delapan relawan mempunyai jam dan keterampilan yang berbeda. Nara dapat mengisi satu dari tiga posisi interpreter yang berjalan bersamaan.</p></header>
-{% if story %}
-{% set sample=story.sample %}{% set plans=[('Susun', 'Sesudah optimasi', story.scheduled.assignment),('Deteksi','Setelah Bima batal',story.disrupted),('Pulihkan','Usulan pemulihan',story.proposed.assignment)] %}
-<div class="story-book" data-story>
-<div class="story-choices" hidden data-story-controls aria-label="Pilih tahap">{% for label,heading,rows in plans %}<button type="button" data-story-button aria-controls="stage-{{loop.index}}" aria-pressed="{{'true' if loop.first else 'false'}}">{{label}}</button>{% endfor %}</div>
-{% for label,heading,rows in plans %}
-<article id="stage-{{loop.index}}" data-story-panel><div class="story-summary"><div><small>{{label}}</small><h3>{{heading}}</h3></div><b>{{rows|length}}<small> / {{sample.positions|length}} terisi</small></b></div>
-{% if loop.index==1 %}<p>Jadwal awal mengisi {{story.initial|length}} posisi. Optimasi mengisi {{rows|length}} posisi dengan kendala yang sama.</p>
-{% elif loop.index==2 %}<p>{{story.incident.description}}. {{story.incident.affected|length}} posisi kehilangan petugas pada jadwal hasil optimasi.</p>
-{% else %}<p>Usulan yang memprioritaskan stabilitas memulihkan {{story.proposed.recovered|length}} dari {{story.incident.affected|length}} posisi terdampak.</p>{% endif %}
-{% for pid in story.incident.affected %}{% set seat=sample.positions[pid] %}{% set vid=rows.get(pid) %}
-<div class="field-assignment"><span>{{seat.start|clock}}–{{seat.end|clock}}</span><strong>{{seat.name}} <small>{{pid}}</small></strong><b class="badge {{'success' if vid else 'warning'}}">{{sample.volunteers[vid].name if vid else 'Kosong'}}</b></div>
-{% else %}<p>Bima tidak ditugaskan pada hasil ini.</p>{% endfor %}</article>{% endfor %}</div>
-{% else %}
-<ol class="field-steps"><li><b>Susun</b><span>Bandingkan jadwal awal dengan hasil optimasi.</span></li><li><b>Deteksi</b><span>Periksa posisi Bima jika ia batal hadir.</span></li><li><b>Pulihkan</b><span>Periksa siapa yang bisa mengambil alih.</span></li></ol>
-{% endif %}</section>
-<div class="field-end"><div><h2>Coba di ruang acara</h2><p>Gunakan data sintetis yang sama untuk membuat acara tersendiri di komputer ini.</p></div>
-<form method="post" action="{{url_for('roster.events')}}"><input type="hidden" name="csrf_token" value="{{csrf_token()}}"><input type="hidden" name="action" value="demo"><input type="hidden" name="scenario" value="langka"><input type="hidden" name="size" value="8"><input type="hidden" name="seed" value="42"><button class="btn primary">Buat acara demo</button></form>
-<a href="/events#buat">Buat acara kosong</a></div>
+{{ field_hero(true) }}
+
+<section class="showcase-section" id="arsitektur" aria-labelledby="pillars-heading">
+  <div class="section-kicker">Arsitektur Penjadwalan Relawan</div>
+  <h2 id="pillars-heading" class="oi-section-title">Dari kendala lapangan menjadi jadwal yang tangguh.</h2>
+  <div class="pillar-grid">
+    <article class="pillar-card bento-card"><span class="pillar-num">01 / KENDALA</span><h3>Keterampilan &amp; Waktu</h3><p>Setiap posisi memeriksa kesesuaian tingkat keterampilan, irisan interval availability, batas tugas, dan waktu perpindahan antarlokasi.</p></article>
+    <article class="pillar-card bento-card"><span class="pillar-num">02 / OPTIMASI</span><h3>Backtracking + MRV/LCV</h3><p>Menghindari jebakan Greedy dengan memilih posisi paling ketat lebih dahulu dan menjaga pilihan kursi berikutnya tetap terbuka.</p></article>
+    <article class="pillar-card bento-card"><span class="pillar-num">03 / KETAHANAN</span><h3>Analisis N−1 &amp; Hall Witness</h3><p>Menguji skenario ketidakhadiran relawan satu per satu dan membuktikan kekurangan kapasitas pada interval kritis melalui matching bipartit.</p></article>
+    <article class="pillar-card bento-card"><span class="pillar-num">04 / PEMULIHAN</span><h3>Chain Replacement</h3><p>Ketika petugas batal mendadak, koordinator membandingkan rencana minimal-disrupsi melawan penjadwalan ulang global sebelum menyetujui.</p></article>
+  </div>
+</section>
+
+<section class="oi-storyline" id="alur-cerita" aria-labelledby="storyline-heading">
+  <div class="oi-storyline-aside">
+    <div class="section-kicker">Alur Keputusan Koordinator</div>
+    <h2 id="storyline-heading" class="oi-section-title">Tujuh langkah dari persiapan hingga pemulihan.</h2>
+    <p class="muted">ReguJaga memisahkan keputusan komputasi di Python dari persetujuan akhir koordinator. Setiap usulan dapat diaudit, disimulasikan, dan dibatalkan sebelum menyentuh jadwal aktif.</p>
+    <div class="oi-storyline-diagram" aria-hidden="true">
+      <svg viewBox="0 0 340 210" class="oi-flow-svg">
+        <defs>
+          <linearGradient id="oiFlowGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#0c2b1d"/>
+            <stop offset="100%" stop-color="#173d28"/>
+          </linearGradient>
+        </defs>
+        <rect x="0" y="0" width="340" height="210" rx="14" fill="url(#oiFlowGrad)"/>
+        <path class="oi-flow-path" d="M 38 52 C 95 52, 95 104, 152 104 S 212 56, 296 56" fill="none" stroke="#b5a65c" stroke-width="1.6" stroke-dasharray="4 4"/>
+        <path class="oi-flow-path" d="M 38 156 C 102 156, 112 104, 152 104 S 225 154, 296 154" fill="none" stroke="#d4f47a" stroke-width="1.8"/>
+        <circle cx="38" cy="52" r="9" fill="#f4f1e6" stroke="#b5a65c" stroke-width="2"/>
+        <circle cx="38" cy="156" r="9" fill="#f4f1e6" stroke="#d4f47a" stroke-width="2"/>
+        <circle cx="152" cy="104" r="15" fill="#d4f47a"/>
+        <circle cx="296" cy="56" r="10" fill="#a6db3b"/>
+        <circle cx="296" cy="154" r="10" fill="#f5cd6a"/>
+        <text x="20" y="32" fill="#dceade" font-size="10" font-family="ui-monospace, monospace">RELAWAN</text>
+        <text x="16" y="182" fill="#dceade" font-size="10" font-family="ui-monospace, monospace">KENDALA</text>
+        <text x="122" y="138" fill="#d4f47a" font-size="10" font-family="ui-monospace, monospace">SOLVER PYTHON</text>
+        <text x="256" y="36" fill="#dceade" font-size="10" font-family="ui-monospace, monospace">JADWAL SAH</text>
+        <text x="248" y="180" fill="#f5cd6a" font-size="10" font-family="ui-monospace, monospace">PEMULIHAN</text>
+      </svg>
+    </div>
+  </div>
+  <ol class="oi-chapter-list" data-storyline-steps>
+    <li class="oi-chapter-item"><span class="oi-chapter-num">01</span><div><h3>Acara memerlukan relawan</h3><p>Definisikan posisi, jam operasional, divisi, lokasi, serta tingkat prioritas <em>Critical</em>, <em>High</em>, atau <em>Normal</em>.</p></div></li>
+    <li class="oi-chapter-item"><span class="oi-chapter-num">02</span><div><h3>Relawan mempunyai keterbatasan</h3><p>Setiap relawan mencatat irisan ketersediaan waktu, batas tugas harian, total menit kerja, dan jeda istirahat minimum.</p></div></li>
+    <li class="oi-chapter-item"><span class="oi-chapter-num">03</span><div><h3>Posisi membutuhkan keterampilan</h3><p>Keterampilan dinilai bertingkat 1–5; sebelum optimasi, matriks kapasitas dan saksi Hall mendeteksi kekurangan kandidat lokal.</p></div></li>
+    <li class="oi-chapter-item"><span class="oi-chapter-num">04</span><div><h3>Algoritma membangun jadwal</h3><p>Pilih metode Greedy hingga Branch-and-Bound MRV/LCV, atau bandingkan kelimanya di Lab Optimasi dengan trace langkah per langkah.</p></div></li>
+    <li class="oi-chapter-item"><span class="oi-chapter-num">05</span><div><h3>Relawan membatalkan mendadak</h3><p>Catat pembatalan, keterlambatan, atau lonjakan kebutuhan di Pusat Insiden tanpa mengubah jadwal aktif sebelum ditinjau.</p></div></li>
+    <li class="oi-chapter-item"><span class="oi-chapter-num">06</span><div><h3>ReguJaga menghitung alternatif</h3><p>Bandingkan rencana pemulihan berdisrupsi minimal terhadap penjadwalan ulang global lengkap dengan alur serah terima.</p></div></li>
+    <li class="oi-chapter-item"><span class="oi-chapter-num">07</span><div><h3>Koordinator memeriksa &amp; menyetujui</h3><p>Setiap perubahan menaikkan revisi secara atomik di SQLite dan menyimpan jejak audit untuk perbandingan maupun pemulihan.</p></div></li>
+  </ol>
+</section>
+
+<section class="field-story oi-story-panel" id="contoh">
+  <header>
+    <p class="field-label">Contoh sintetis · Keterampilan Langka</p>
+    <h2>Ikuti satu shift.</h2>
+    <p>Delapan relawan mempunyai jam dan keterampilan yang berbeda. Nara dapat mengisi satu dari tiga posisi interpreter yang berjalan bersamaan.</p>
+    {% if not story %}
+    <div class="actions" style="margin-top:16px">
+      <a class="btn primary" href="?contoh=langka#contoh">Hitung contoh pemulihan sekarang ↗</a>
+    </div>
+    {% endif %}
+  </header>
+  {% if story %}
+  {% set sample = story.sample %}
+  {% set plans = [('Susun', 'Sesudah optimasi', story.scheduled.assignment), ('Deteksi', 'Setelah Bima batal', story.disrupted), ('Pulihkan', 'Usulan pemulihan', story.proposed.assignment)] %}
+  <div class="story-book" data-story>
+    <div class="story-choices" hidden data-story-controls aria-label="Pilih tahap">
+      {% for label, heading, rows in plans %}
+      <button type="button" data-story-button aria-controls="stage-{{ loop.index }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">{{ label }}</button>
+      {% endfor %}
+    </div>
+    {% for label, heading, rows in plans %}
+    <article id="stage-{{ loop.index }}" data-story-panel>
+      <div class="story-summary"><div><small>{{ label }}</small><h3>{{ heading }}</h3></div><b>{{ rows|length }}<small> / {{ sample.positions|length }} terisi</small></b></div>
+      {% if loop.index == 1 %}<p>Jadwal awal mengisi {{ story.initial|length }} posisi. Optimasi mengisi {{ rows|length }} posisi dengan kendala yang sama.</p>
+      {% elif loop.index == 2 %}<p>{{ story.incident.description }}. {{ story.incident.affected|length }} posisi kehilangan petugas pada jadwal hasil optimasi.</p>
+      {% else %}<p>Usulan yang memprioritaskan stabilitas memulihkan {{ story.proposed.recovered|length }} dari {{ story.incident.affected|length }} posisi terdampak.</p>{% endif %}
+      {% for pid in story.incident.affected %}{% set seat = sample.positions[pid] %}{% set vid = rows.get(pid) %}
+      <div class="field-assignment"><span>{{ seat.start|clock }}–{{ seat.end|clock }}</span><strong>{{ seat.name }} <small>{{ pid }}</small></strong><b class="badge {{ 'success' if vid else 'warning' }}">{{ sample.volunteers[vid].name if vid else 'Kosong' }}</b></div>
+      {% else %}<p>Bima tidak ditugaskan pada hasil ini.</p>{% endfor %}
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <ol class="field-steps">
+    <li><b>Susun</b><span>Bandingkan jadwal awal dengan hasil optimasi solver Python pada dataset Keterampilan Langka.</span></li>
+    <li><b>Deteksi</b><span>Periksa posisi Bima jika ia batal hadir dan lihat kursi mana yang terdampak langsung.</span></li>
+    <li><b>Pulihkan</b><span>Periksa siapa yang bisa mengambil alih dengan perubahan penugasan paling minimal.</span></li>
+  </ol>
+  {% endif %}
+</section>
+
+<section class="field-end oi-welcome-cta">
+  <div>
+    <div class="cc-kicker-sm">Mulai Operasional</div>
+    <h2>Coba di ruang acara</h2>
+    <p>Gunakan data sintetis yang sama untuk membuat acara tersendiri di basis data SQLite lokal komputer ini.</p>
+  </div>
+  <div class="actions">
+    <form method="post" action="{{ url_for('roster.events') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="action" value="demo">
+      <input type="hidden" name="scenario" value="langka">
+      <input type="hidden" name="size" value="8">
+      <input type="hidden" name="seed" value="42">
+      <button class="btn primary">Buat acara demo</button>
+    </form>
+    <a class="btn" href="/events#buat">Buat acara kosong</a>
+    <a class="btn" href="/events">Daftar acara</a>
+  </div>
+</section>
 {% endblock %}
-{% block scripts %}<script type="module" src="{{url_for('static',filename='motion/showcase.js')}}"></script>{% endblock %}
+{% block scripts %}<script type="module" src="{{ url_for('static', filename='motion/showcase.js') }}"></script>{% endblock %}

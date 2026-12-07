@@ -1,52 +1,180 @@
-{% extends 'base.html' %}{% from 'roster_macros.html' import hidden,text,select,delete_button with context %}
+{% extends 'base.html' %}{% from 'roster_macros.html' import hidden,text,select,delete_button,avatar_badge with context %}
+{% from 'dashboard_icons.html' import icon %}
+{% set total_vol = state.volunteers|length %}
+{% set reserve_vol = state.volunteers.values()|selectattr('reserve')|list|length %}
+{% set active_vol = state.volunteers.values()|rejectattr('status','in',['absent','cancelled'])|list|length %}
 {% block content %}
-<div class="page-head"><div><h1>Relawan</h1><p>{{rows|length}} ditampilkan dari {{state.volunteers|length}} relawan</p></div><div class="actions"><a class="btn" href="{{ url_for('roster.import_legacy',eid=eid) }}">Impor CSV / XLSX</a>
-<a class="btn primary" href="?new=1#new">Tambah relawan</a></div></div>
+<div class="page-head">
+  <div>
+    <div class="cc-kicker-sm">Direktori Sumber Daya · Revisi {{ rev }}</div>
+    <h1>Relawan</h1>
+    <p>{{rows|length}} ditampilkan dari {{total_vol}} relawan · {{active_vol}} aktif · {{reserve_vol}} cadangan</p>
+  </div>
+  <div class="actions">
+    <a class="btn" href="{{ url_for('roster.import_legacy',eid=eid) }}">{{ icon('import', 15) }} Impor CSV / XLSX</a>
+    <a class="btn primary" href="?new=1#new">{{ icon('plus', 15) }} Tambah relawan</a>
+  </div>
+</div>
+
 {% if request.args.get('new') or request.args.get('edit') %}
 {% set v=profile or {} %}
-<section class="panel" id="new"><h2>{{ 'Edit relawan' if profile else 'Tambah relawan' }}</h2><form method="post" class="stack">{{ hidden(rev) }}
-<input type="hidden" name="action" value="{{ 'edit' if profile else 'add' }}"><fieldset><legend>Identitas dan keterampilan</legend><div class="form-grid">
-{{ text('id','ID relawan',v.get('id',''),true,'text','readonly' if profile else '') }}{{ text('name','Nama',v.get('name',''),true) }}
-{{ text('division','Divisi',v.get('division',''),false,'text','list="division_names"') }}
-{{ text('skills','Keterampilan dan tingkat (1–5)',v.get('skills',{})|roster_skills,false,'text','placeholder="Registrasi:2; Dokumentasi:1"') }}
-{{ text('preferences','Preferensi peran (pisahkan dengan ;)',v.get('preferences',[])|join('; ')) }}
-</div></fieldset><fieldset><legend>Ketersediaan dan beban kerja</legend><div class="form-grid">
-{{ text('availability','Interval tersedia',v.get('availability',[[state.opens,state.closes]])|roster_ranges) }}
-{{ text('max_tasks','Batas jumlah tugas',v.get('max_tasks',2),true,'number','min="0"') }}
-{{ text('max_minutes','Batas kerja (menit)',v.get('max_minutes',240),true,'number','min="0" max="1440"') }}
-{{ text('rest','Istirahat minimum (menit)',v.get('rest',0),true,'number','min="0" max="1440"') }}
-{{ select('status','Kehadiran',statuses,v.get('status','active')) }}
-<label><input type="checkbox" name="reserve" value="yes" {{ 'checked' if v.get('reserve') }}> Relawan cadangan</label>
-</div></fieldset><label>Catatan operasional<textarea name="notes">{{ v.get('notes','') }}</textarea></label>
-<div class="actions"><button class="btn primary">Simpan relawan</button><a class="btn" href="?">Tutup</a></div></form>
-{% if profile %}{{ delete_button(profile.id,rev,'relawan') }}{% endif %}</section>
+<section class="panel bento-card oi-drawer-panel" id="new">
+  <div class="panel-head">
+    <div>
+      <div class="cc-kicker-sm">{{ 'Pembaruan Profil' if profile else 'Pendaftaran Baru' }}</div>
+      <h2>{{ 'Edit relawan' if profile else 'Tambah relawan' }}</h2>
+    </div>
+    <a class="btn" href="?">Tutup</a>
+  </div>
+  <form method="post" class="stack" enctype="multipart/form-data">{{ hidden(rev) }}
+    <input type="hidden" name="action" value="{{ 'edit' if profile else 'add' }}">
+    <div class="rj-form-photo-row" data-photo-field>
+      {% if profile %}
+        {{ avatar_badge(eid, profile, 'xl', false) }}
+      {% else %}
+        <span class="rj-avatar rj-avatar-xl tone-0"><span class="rj-avatar-initials" data-photo-fallback>?</span></span>
+      {% endif %}
+      <div class="rj-photo-meta">
+        <strong>Foto Profil (Opsional)</strong>
+        <small class="muted">Format PNG, JPEG, atau WebP · Maks. 512 KB · Crop lingkaran otomatis.</small>
+        <div class="actions" style="margin-top:6px">
+          <label class="btn rj-file-btn">
+            <input type="file" name="avatar_file" accept="image/png,image/jpeg,image/webp" data-photo-input>
+            <span>{{ 'Ganti foto' if profile and profile.get('avatar') else 'Unggah foto' }}</span>
+          </label>
+          {% if profile and profile.get('avatar') %}
+          <label class="oi-check-field"><input type="checkbox" name="remove_avatar" value="yes"> Hapus foto saat simpan</label>
+          {% endif %}
+        </div>
+        <small class="muted" hidden data-photo-preview-note>Pratinjau foto baru siap disimpan.</small>
+      </div>
+    </div>
+    <fieldset><legend>Identitas dan keterampilan</legend><div class="form-grid">
+      {{ text('id','ID relawan',v.get('id',''),true,'text','readonly' if profile else '') }}{{ text('name','Nama',v.get('name',''),true) }}
+      {{ text('division','Divisi',v.get('division',''),false,'text','list="division_names"') }}
+      {{ text('skills','Keterampilan dan tingkat (1–5)',v.get('skills',{})|roster_skills,false,'text','placeholder="Registrasi:2; Dokumentasi:1"') }}
+      {{ text('preferences','Preferensi peran (pisahkan dengan ;)',v.get('preferences',[])|join('; ')) }}
+    </div></fieldset>
+    <fieldset><legend>Ketersediaan dan beban kerja</legend><div class="form-grid">
+      {{ text('availability','Interval tersedia',v.get('availability',[[state.opens,state.closes]])|roster_ranges) }}
+      {{ text('max_tasks','Batas jumlah tugas',v.get('max_tasks',2),true,'number','min="0"') }}
+      {{ text('max_minutes','Batas kerja (menit)',v.get('max_minutes',240),true,'number','min="0" max="1440"') }}
+      {{ text('rest','Istirahat minimum (menit)',v.get('rest',0),true,'number','min="0" max="1440"') }}
+      {{ select('status','Kehadiran',statuses,v.get('status','active')) }}
+      <label class="oi-check-field"><input type="checkbox" name="reserve" value="yes" {{ 'checked' if v.get('reserve') }}> Relawan cadangan</label>
+    </div></fieldset>
+    <label>Catatan operasional<textarea name="notes">{{ v.get('notes','') }}</textarea></label>
+    <div class="actions"><button class="btn primary">Simpan relawan</button><a class="btn" href="?">Tutup</a></div>
+  </form>
+  {% if profile %}<div class="oi-danger-divider">{{ delete_button(profile.id,rev,'relawan') }}</div>{% endif %}
+</section>
 {% elif request.args.get('profile') and profile %}
-<section class="panel"><div class="panel-head"><h2>{{ profile.name }}</h2><a class="btn" href="{{ url_for('roster.volunteers',eid=eid,edit=profile.id) }}#new">Edit profil</a></div>
-<p>{{ profile.id }} · {{ profile.division or 'Tanpa divisi' }} · {{ statuses[profile.status] }}{% if profile.reserve %} · Cadangan{% endif %}</p>
-<div class="roster-hours" aria-hidden="true">{% for start,end in profile.availability %}<i style="left:{{100*start/1440}}%;width:{{100*(end-start)/1440}}%"></i>{% endfor %}</div>
-<p>{{ profile.skills|roster_skills }} · Tersedia {{ profile.availability|roster_ranges or '—' }}</p>
-{% set minutes=shifts|sum(attribute='end') - shifts|sum(attribute='start') %}
-<dl class="profile-load">{% for label,used,limit in [('Tugas',shifts|length,profile.max_tasks),('Menit bertugas',minutes,profile.max_minutes)] %}
-<div><dt>{{label}}</dt><dd>{{used}} / {{limit}}</dd>{% if limit %}<progress aria-label="{{label}} untuk {{profile.name}}" value="{{used}}" max="{{limit}}"></progress>{% endif %}</div>{% endfor %}</dl>
-{% for shift in shifts %}<p>{{ shift.name }} · {{ shift.start|roster_clock }}–{{ shift.end|roster_clock }} · {{ shift.location }}</p>{% endfor %}
-{% if profile.notes %}<p>{{ profile.notes }}</p>{% endif %}
-<details><summary>Riwayat perubahan penugasan</summary>
-{% for rev,at,added,removed in changes %}<p>Revisi {{ rev }} · {{ at }} UTC{% if added %} · Masuk: {{ added|join(', ') }}{% endif %}{% if removed %} · Dilepas: {{ removed|join(', ') }}{% endif %}</p>{% else %}<p>Belum pernah ditugaskan.</p>{% endfor %}</details></section>
+{% set profile_av = avatar_of(eid, profile) %}
+<section class="panel bento-card oi-profile-card">
+  <div class="panel-head">
+    <div class="rj-profile-hero">
+      {{ avatar_badge(eid, profile, 'xl', false) }}
+      <div>
+        <div class="cc-kicker-sm">Profil Relawan · {{ profile.id }}</div>
+        <h2>{{ profile.name }}</h2>
+        <div class="oi-meta-pills">
+          <span class="badge">{{ profile.division or 'Tanpa divisi' }}</span>
+          <span class="badge {{ 'success' if profile.status in ('active','present') else 'warning' }}">{{ statuses[profile.status] }}</span>
+          {% if profile.reserve %}<span class="badge info">Cadangan</span>{% endif %}
+        </div>
+      </div>
+    </div>
+    <div class="actions">
+      <a class="btn primary" href="{{ url_for('roster.volunteers',eid=eid,edit=profile.id) }}#new">Edit profil</a>
+      <a class="btn" href="?">Tutup</a>
+    </div>
+  </div>
+  <div class="rj-inline-photo-bar">
+    <form method="post" action="{{ url_for('roster.volunteer_photo', eid=eid, vid=profile.id) }}" enctype="multipart/form-data" class="actions" data-photo-field>
+      {{ hidden(rev) }}
+      <input type="hidden" name="action" value="upload">
+      <input type="hidden" name="next" value="{{ url_for('roster.volunteers', eid=eid, profile=profile.id) }}">
+      <label class="btn rj-file-btn">
+        <input type="file" name="avatar_file" accept="image/png,image/jpeg,image/webp" required data-photo-input>
+        <span>{{ 'Ganti foto profil' if profile_av.has_photo else 'Unggah foto profil' }}</span>
+      </label>
+      <button type="submit" class="btn primary" data-photo-submit>Simpan foto</button>
+      <small class="muted" hidden data-photo-preview-note>Pratinjau foto baru dipilih.</small>
+    </form>
+    {% if profile_av.has_photo %}
+    <form method="post" action="{{ url_for('roster.volunteer_photo', eid=eid, vid=profile.id) }}">
+      {{ hidden(rev) }}
+      <input type="hidden" name="action" value="remove">
+      <input type="hidden" name="next" value="{{ url_for('roster.volunteers', eid=eid, profile=profile.id) }}">
+      <button type="submit" class="btn danger">Hapus foto</button>
+    </form>
+    {% endif %}
+  </div>
+  <div class="oi-hours-axis" aria-hidden="true"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div>
+  <div class="roster-hours" aria-hidden="true">{% for start,end in profile.availability %}<i style="left:{{100*start/1440}}%;width:{{100*(end-start)/1440}}%"></i>{% endfor %}</div>
+  <p><strong>Keterampilan:</strong> {{ profile.skills|roster_skills or '—' }} · <strong>Tersedia:</strong> {{ profile.availability|roster_ranges or '—' }}</p>
+  {% set minutes=shifts|sum(attribute='end') - shifts|sum(attribute='start') %}
+  <dl class="profile-load">{% for label,used,limit in [('Tugas',shifts|length,profile.max_tasks),('Menit bertugas',minutes,profile.max_minutes)] %}
+    <div><dt>{{label}}</dt><dd>{{used}} / {{limit}}</dd>{% if limit %}<progress aria-label="{{label}} untuk {{profile.name}}" value="{{used}}" max="{{limit}}"></progress>{% endif %}</div>{% endfor %}
+  </dl>
+  {% if shifts %}
+  <div class="oi-shift-chips">
+    {% for shift in shifts %}
+    <a class="oi-shift-chip" href="{{ url_for('board.seat', eid=eid, pid=shift.id) }}">
+      <strong>{{ shift.name }}</strong>
+      <span>{{ shift.start|roster_clock }}–{{ shift.end|roster_clock }} · {{ shift.location }}</span>
+    </a>
+    {% endfor %}
+  </div>
+  {% endif %}
+  {% if profile.notes %}<p class="muted" style="margin-top:10px">{{ profile.notes }}</p>{% endif %}
+  <details style="margin-top:12px"><summary>Riwayat perubahan penugasan ({{ changes|length }})</summary>
+    {% for rev_num,at,added,removed in changes %}<p>Revisi {{ rev_num }} · {{ at }} UTC{% if added %} · Masuk: {{ added|join(', ') }}{% endif %}{% if removed %} · Dilepas: {{ removed|join(', ') }}{% endif %}</p>{% else %}<p>Belum pernah ditugaskan.</p>{% endfor %}
+  </details>
+</section>
 {% endif %}
+
 <datalist id="division_names">{% for d in divisions %}<option value="{{ d }}">{% endfor %}</datalist>
-<section class="panel"><form method="get" class="toolbar">
-{{ text('q','Cari ID atau nama',request.args.get('q','')) }}
-<label>Divisi<select name="division"><option value="">Semua divisi</option>{% for d in divisions %}<option value="{{ d }}" {{ 'selected' if d==request.args.get('division') }}>{{ d }}</option>{% endfor %}</select></label>
-<label>Keterampilan<select name="skill"><option value="">Semua</option>{% for s in skill_names %}<option value="{{ s }}" {{ 'selected' if s==request.args.get('skill') }}>{{ s }}</option>{% endfor %}</select></label>
-{{ select('status','Status',dict({'':'Semua'},**statuses),request.args.get('status','')) }}
-{{ text('when','Tersedia pukul',request.args.get('when',''),false,'time') }}
-{{ select('sort','Urutkan',{'name':'Nama','id':'ID','division':'Divisi'},request.args.get('sort','name')) }}
-<button class="btn">Terapkan</button>{% if request.args.get('q') or request.args.get('skill') or request.args.get('when') or request.args.get('status') or request.args.get('division') %}<a href="{{url_for('roster.volunteers',eid=eid)}}">Hapus filter</a>{% endif %}</form></section>
-<section class="panel"><form method="post" class="stack">{{ hidden(rev) }}<input type="hidden" name="action" value="bulk">
-<div class="table-wrap"><table><thead><tr><th>Pilih</th><th>Nama</th><th>Divisi</th><th>Keterampilan</th><th>Kehadiran</th><th></th></tr></thead><tbody>
-{% for v in rows %}<tr><td><input type="checkbox" name="selected" value="{{ v.id }}" aria-label="Pilih {{ v.name }}"></td>
-<td><a href="{{ url_for('roster.volunteers',eid=eid,profile=v.id) }}">{{ v.name }}</a><br><small>{{ v.id }}</small></td><td>{{ v.division or '—' }}</td><td>{{ v.skills|roster_skills or '—' }}</td>
-<td>{{ statuses[v.status] }}{% if v.reserve %} · Cadangan{% endif %}</td><td><a href="{{ url_for('roster.volunteers',eid=eid,edit=v.id) }}#new">Edit</a></td></tr>
-{% else %}<tr><td colspan="6" class="empty">Tidak ada relawan yang cocok.</td></tr>{% endfor %}</tbody></table></div>
-{% if rows %}<div class="actions bulk-bar" data-bulk-bar>{{ select('reserve','Relawan terpilih',{'yes':'Jadikan cadangan','no':'Jadikan reguler'}) }}<button class="btn">Perbarui pilihan</button><output data-selected-count aria-live="polite"></output></div>{% endif %}</form></section>
+
+<section class="panel bento-card">
+  <form method="get" class="toolbar">
+    {{ text('q','Cari ID atau nama',request.args.get('q','')) }}
+    <label>Divisi<select name="division"><option value="">Semua divisi</option>{% for d in divisions %}<option value="{{ d }}" {{ 'selected' if d==request.args.get('division') }}>{{ d }}</option>{% endfor %}</select></label>
+    <label>Keterampilan<select name="skill"><option value="">Semua</option>{% for s in skill_names %}<option value="{{ s }}" {{ 'selected' if s==request.args.get('skill') }}>{{ s }}</option>{% endfor %}</select></label>
+    {{ select('status','Status',dict({'':'Semua'},**statuses),request.args.get('status','')) }}
+    {{ text('when','Tersedia pukul',request.args.get('when',''),false,'time') }}
+    {{ select('sort','Urutkan',{'name':'Nama','id':'ID','division':'Divisi'},request.args.get('sort','name')) }}
+    <div class="actions">
+      <button class="btn">Terapkan</button>
+      {% if request.args.get('q') or request.args.get('skill') or request.args.get('when') or request.args.get('status') or request.args.get('division') %}<a class="btn" href="{{url_for('roster.volunteers',eid=eid)}}">Hapus filter</a>{% endif %}
+    </div>
+  </form>
+</section>
+
+<section class="panel bento-card">
+  <form method="post" class="stack">{{ hidden(rev) }}<input type="hidden" name="action" value="bulk">
+    <div class="table-wrap"><table><thead><tr><th>Pilih</th><th>Nama</th><th>Divisi</th><th>Keterampilan</th><th>Ketersediaan &amp; Batas</th><th>Kehadiran</th><th></th></tr></thead><tbody>
+      {% for v in rows %}
+      <tr>
+        <td><input type="checkbox" name="selected" value="{{ v.id }}" aria-label="Pilih {{ v.name }}"></td>
+        <td>
+          <div class="rj-person-cell">
+            {{ avatar_badge(eid, v, 'md', true) }}
+            <div>
+              <a class="row-title" href="{{ url_for('roster.volunteers',eid=eid,profile=v.id) }}">{{ v.name }}</a><br>
+              <small class="muted"><code>{{ v.id }}</code></small>
+            </div>
+          </div>
+        </td>
+        <td>{{ v.division or '—' }}</td>
+        <td>{{ v.skills|roster_skills or '—' }}</td>
+        <td><small class="oi-mono-cell">{{ v.availability|roster_ranges or '—' }}</small><br><small class="muted">Maks {{ v.max_tasks }} tugas · {{ v.max_minutes }} mnt</small></td>
+        <td><span class="badge {{ 'success' if v.status in ('active','present') else ('warning' if v.status=='late' else 'danger') }}">{{ statuses[v.status] }}</span>{% if v.reserve %} <span class="badge info">Cadangan</span>{% endif %}</td>
+        <td><a class="panel-link" href="{{ url_for('roster.volunteers',eid=eid,edit=v.id) }}#new">Edit</a></td>
+      </tr>
+      {% else %}<tr><td colspan="7" class="empty">Tidak ada relawan yang cocok.</td></tr>{% endfor %}
+    </tbody></table></div>
+    {% if rows %}<div class="actions bulk-bar" data-bulk-bar>{{ select('reserve','Relawan terpilih',{'yes':'Jadikan cadangan','no':'Jadikan reguler'}) }}<button class="btn">Perbarui pilihan</button><output data-selected-count aria-live="polite"></output></div>{% endif %}
+  </form>
+</section>
 {% endblock %}

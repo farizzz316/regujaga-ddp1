@@ -17,7 +17,7 @@ def create_app(config_dict=None):
     app.config.from_mapping(
         DATABASE=str(Path.cwd() / "instance" / "regujaga.sqlite3"),
         SECRET_KEY=secrets.token_hex(32),
-        MAX_CONTENT_LENGTH=2 * 1024 * 1024,
+        MAX_CONTENT_LENGTH=12 * 1024 * 1024,
         SESSION_COOKIE_HTTPONLY=True,
         SESSION_COOKIE_SAMESITE="Strict",
         TRUSTED_HOSTS=["localhost", "127.0.0.1", "[::1]"],
@@ -26,7 +26,7 @@ def create_app(config_dict=None):
     if config_dict:
         app.config.update(config_dict)
 
-    from . import board, dashboard, history, operations, planning, roster, store
+    from . import board, dashboard, history, media, operations, planning, roster, store
     with app.app_context():
         Path(app.config["DATABASE"]).parent.mkdir(parents=True, exist_ok=True)
         store.init_db()
@@ -39,6 +39,7 @@ def create_app(config_dict=None):
         return session["csrf_token"]
 
     app.jinja_env.globals["csrf_token"] = csrf_token
+    app.jinja_env.globals["avatar_of"] = media.avatar_info
     app.jinja_env.filters["clock"] = format_clock
 
     @app.before_request

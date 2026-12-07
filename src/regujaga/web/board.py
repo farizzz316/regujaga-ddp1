@@ -370,6 +370,27 @@ def strategy_draft(eid):
     return redirect(url_for("history.timeline", eid=eid, draft=draft, _anchor="usulan"), code=303)
 
 
+def _is_benchmark_stale(eid, state, rev):
+    """Periksa apakah hasil benchmark sudah tertinggal dari perubahan operasional terbaru."""
+    if not state.get("benchmarks"):
+        return False
+    if state.get("benchmark_total") != len(state["positions"]):
+        return True
+    b_rev = state.get("benchmark_rev")
+    if b_rev == rev:
+        return False
+    if type(b_rev) is not int or b_rev < 1 or b_rev >= rev:
+        return True
+    try:
+        base = store.version(eid, b_rev)
+    except LookupError:
+        return True
+    ignored = {"benchmarks", "benchmark_rev", "benchmark_total", "benchmark_limits", "last_run"}
+    cur_op = {k: v for k, v in state.items() if k not in ignored}
+    base_op = {k: v for k, v in base.items() if k not in ignored}
+    return cur_op != base_op
+
+
 @bp.route("/e/<int:eid>/lab", methods=["GET", "POST"])
 def lab(eid):
     state, rev = store.get_event(eid)
@@ -378,5 +399,7 @@ def lab(eid):
         _revision(rev)
         result = solve(state, method="optimized", max_nodes=1200, time_limit=0.35, trace=trace)
     return _page("board_lab.html", eid, state, rev, "Lab optimasi", events=store.list_events(),
-                 portfolio=_portfolio_for_revision(eid, rev), trace=trace, trace_result=result, trace_limit=TRACE_LIMIT,
+                 portfolio=_portfolio_for_revision(eid, rev),
+                 benchmark_stale=_is_benchmark_stale(eid, state, rev),
+                 trace=trace, trace_result=result, trace_limit=TRACE_LIMIT,
                  max_people=TRACE_MAX_PEOPLE, max_seats=TRACE_MAX_SEATS)
