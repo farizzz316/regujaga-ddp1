@@ -10,3 +10,28 @@
 {{ hidden(rev) }}<input type="hidden" name="action" value="delete"><input type="hidden" name="id" value="{{ id }}">
 <label><input type="checkbox" name="confirmed" value="yes" required> Konfirmasi hapus {{ kind }}</label>
 <button class="btn danger">Hapus</button></form>{%- endmacro %}
+
+{% macro avatar_badge(eid, vol, size='sm', interactive=false, tip='') -%}
+{% if vol %}
+{% set av = avatar_of(eid, vol) %}
+{% set label = tip or av.name %}
+{% if interactive %}
+<a href="{{ url_for('roster.volunteers', eid=eid, profile=av.id) }}"
+   class="rj-avatar rj-avatar-{{ size }} tone-{{ av.tone }}"
+   data-volunteer-drawer="{{ av.id }}"
+   data-eid="{{ eid }}"
+   data-tip="{{ label }}"
+   title="{{ label }}"
+   aria-label="Buka profil {{ av.name }}">
+{% else %}
+<span class="rj-avatar rj-avatar-{{ size }} tone-{{ av.tone }}" data-tip="{{ label }}" title="{{ label }}">
+{% endif %}
+  {% if av.has_photo %}
+  <img src="{{ av.src }}" alt="{{ av.name }}" loading="lazy" onerror="this.hidden=true;this.nextElementSibling.hidden=false">
+  <span class="rj-avatar-initials" hidden>{{ av.initials }}</span>
+  {% else %}
+  <span class="rj-avatar-initials">{{ av.initials }}</span>
+  {% endif %}
+{% if interactive %}</a>{% else %}</span>{% endif %}
+{% endif %}
+{%- endmacro %}

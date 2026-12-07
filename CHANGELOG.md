@@ -1,5 +1,12 @@
 # Riwayat perubahan
 
+## Organic Intelligence · Rilis Final & QA (Desember 2026)
+
+- **Validasi media nyata dengan Pillow:** `src/regujaga/web/media.py` melakukan dekode penuh PNG/JPEG/WebP (`verify()` + `load()`), menolak berkas terpotong/rusak/header-only, mencegah decompression bomb (`MAX_DECODED_PIXELS`), memvalidasi konsistensi MIME-ekstensi, serta membersihkan metadata sensitif (EXIF/orientasi/trailing bytes).
+- **Perbaikan keakuratan Lab & editor peta:** `board.py` dan `board_lab.html` memperbaiki deteksi kedaluwarsa benchmark (`_is_benchmark_stale`) agar tidak memunculkan peringatan palsu pada revisi penyimpanan benchmark itu sendiri; `dashboard.html` memperbarui `step="0.01"` pada koordinat marker agar hasil drag-and-drop tersimpan bersih; `dashboard.py` mengetatkan validasi koordinat marker (`isfinite`); `core.js` dan `dashboard-motion.js` menambahkan probe dekode browser sebelum pratinjau unggahan; `maps.py` dan `organic.css` mencegah pemotongan label penanda serta pembungkus angka langkah pada Lab trace.
+- **Aksesibilitas WCAG 2.2 AA:** Perbaikan struktur `<dl>` KPI (`dashboard.html`) dan ringkasan kehadiran (`ops_attendance.html`), label aksesibel tautan matriks (`dashboard.html`), ukuran target sentuh tumpukan avatar (`organic.css`), dan atribut gambar kosong pada drawer profil (`base.html`), menghasilkan **0 pelanggaran `axe-core` 4.14.1** di 20 audit desktop/ponsel.
+- **Dokumentasi & QA akhir:** Penambahan `CONTRIBUTING.md`, `docs/ANTIGRAVITY_HANDOFF.md`, pembaruan matriks kepatuhan, 19 tangkapan layar final di `docs/ui/final/`, serta verifikasi penuh 156+ regression tests dan 56 cek viewport Chrome CDP.
+
 ## Botanical Command · Immersive Edition · kandidat V3
 
 - Panduan dapat menghitung pemulihan contoh sebelum pengguna memilih membuat acara.

@@ -1,19 +1,64 @@
 {% extends 'base.html' %}{% from 'roster_macros.html' import hidden,text,select with context %}
 {% from 'field_hero.html' import field_hero %}
+{% set status_map = {"Ready":"Siap","Draft":"Draf","Ongoing":"Berlangsung","Completed":"Selesai","Archived":"Diarsipkan"} %}
 {% block content %}
-{% if not events %}{{field_hero()}}{% endif %}
-<div class="page-head"><div><{{'h1' if events else 'h2'}}>Daftar acara</{{'h1' if events else 'h2'}}><p>{{events|length}} acara tersimpan di komputer ini</p></div><a class="btn primary" href="#buat">Buat acara</a></div>
-<section class="panel"><div class="table-wrap"><table>
-<thead><tr><th>Acara</th><th>Status</th><th></th></tr></thead><tbody>
-{% for event in events %}<tr><td><a class="row-title" href="/e/{{event.id}}/">{{ event.name }}</a></td><td><span class="badge">{{ event.status }}</span></td>
-<td><a href="/e/{{ event.id }}/">Buka acara</a></td></tr>{% else %}<tr><td colspan="3" class="empty">Belum ada acara. Buat acara pertama atau muat demo.</td></tr>{% endfor %}
-</tbody></table></div></section>
-<div class="grid-2"><section class="panel" id="buat"><h2>Buat acara</h2>
-<form method="post" class="stack">{{ hidden() }}<input type="hidden" name="action" value="create">
-{{ text('name','Nama acara','',true) }}<button class="btn primary">Buat acara kosong</button></form></section>
-<section class="panel"><h2>Muat acara demo</h2><p class="muted">Coba alur kerja dengan data sintetis di acara terpisah.</p><form class="stack" method="post">{{ hidden() }}
-<input type="hidden" name="action" value="demo">{{ select('scenario','Skenario sintetis',scenarios,'seminar') }}
-<div class="form-grid">{{ text('size','Jumlah relawan',8,true,'number','min="2" max="500"') }}{{ text('seed','Seed acak',42,true,'number','min="0" max="4294967295"') }}</div>
-<button class="btn">Muat acara demo</button></form></section></div>
+{% if not events %}{{ field_hero() }}{% endif %}
+<div class="page-head">
+  <div>
+    {% if events %}<div class="cc-kicker-sm">Ruang Kerja Lokal</div>{% endif %}
+    <{{ 'h1' if events else 'h2' }}>Daftar acara</{{ 'h1' if events else 'h2' }}>
+    <p>{{ events|length }} acara tersimpan di basis data lokal komputer ini</p>
+  </div>
+  <div class="actions">
+    <a class="btn" href="/panduan">Panduan interaktif</a>
+    <a class="btn primary" href="#buat">Buat acara</a>
+  </div>
+</div>
+
+<section class="panel bento-card">
+  <div class="panel-head">
+    <div>
+      <div class="cc-kicker-sm">Basis Data SQLite</div>
+      <h2>Acara Tersimpan</h2>
+    </div>
+  </div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Acara</th><th>Status</th><th>Tindakan</th></tr></thead>
+    <tbody>
+      {% for event in events %}
+      <tr>
+        <td><a class="row-title" href="/e/{{ event.id }}/">{{ event.name }}</a><br><small class="muted">ID #{{ event.id }}</small></td>
+        <td><span class="badge {{ 'success' if event.status in ('Ready','Ongoing') else ('info' if event.status=='Completed' else '') }}">{{ status_map.get(event.status, event.status) }}</span></td>
+        <td><a class="panel-link" href="/e/{{ event.id }}/">Buka Command Center →</a></td>
+      </tr>
+      {% else %}
+      <tr><td colspan="3" class="empty">Belum ada acara. Buat acara pertama atau muat acara demo di bawah.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table></div>
+</section>
+
+<div class="grid-2" style="margin-top:16px">
+  <section class="panel bento-card" id="buat">
+    <div class="cc-kicker-sm">Mulai Dari Awal</div>
+    <h2>Buat acara</h2>
+    <p class="muted" style="margin-bottom:12px">Siapkan wadah acara baru lalu impor CSV/XLSX atau tambahkan relawan dan posisi secara bertahap.</p>
+    <form method="post" class="stack">{{ hidden() }}<input type="hidden" name="action" value="create">
+      {{ text('name','Nama acara','',true) }}
+      <button class="btn primary">Buat acara kosong</button>
+    </form>
+  </section>
+  <section class="panel bento-card">
+    <div class="cc-kicker-sm">Eksplorasi Cepat</div>
+    <h2>Muat acara demo</h2>
+    <p class="muted" style="margin-bottom:12px">Coba alur kerja dengan data sintetis yang dapat direproduksi pada seed yang sama.</p>
+    <form class="stack" method="post">{{ hidden() }}
+      <input type="hidden" name="action" value="demo">
+      {{ select('scenario','Skenario sintetis',scenarios,'seminar') }}
+      <div class="form-grid">{{ text('size','Jumlah relawan',8,true,'number','min="2" max="500"') }}{{ text('seed','Seed acak',42,true,'number','min="0" max="4294967295"') }}</div>
+      <button class="btn">Muat acara demo</button>
+    </form>
+  </section>
+</div>
 {% endblock %}
-{% block scripts %}{% if not events %}<script type="module" src="{{url_for('static',filename='motion/showcase.js')}}"></script>{% endif %}{% endblock %}
+{% block scripts %}{% if not events %}<script type="module" src="{{ url_for('static', filename='motion/showcase.js') }}"></script>{% endif %}{% endblock %}

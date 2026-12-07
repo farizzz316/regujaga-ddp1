@@ -122,9 +122,12 @@ import { MOTION_DURATION, MOTION_EASE, MOTION_SPRING, prefersReducedMotion } fro
     }
 
     let tip = null;
+    const inspectorText = document.querySelector("[data-inspector-text]");
+    const defaultInspector = inspectorText?.textContent || "";
     function showTip(block) {
       const info = block.dataset.tip || block.getAttribute("aria-label") || block.title;
       if (!info) return;
+      if (inspectorText) inspectorText.textContent = info;
       if (!tip) {
         tip = document.createElement("div");
         tip.className = "rj-floating-tip";
@@ -148,6 +151,7 @@ import { MOTION_DURATION, MOTION_EASE, MOTION_SPRING, prefersReducedMotion } fro
     }
     function hideTip() {
       if (tip) tip.hidden = true;
+      if (inspectorText) inspectorText.textContent = defaultInspector;
     }
     document.addEventListener("keydown", e => { if (e.key === "Escape") hideTip(); });
     blocks.forEach((block) => {
@@ -304,6 +308,27 @@ import { MOTION_DURATION, MOTION_EASE, MOTION_SPRING, prefersReducedMotion } fro
     );
   }
 
+  /* ---------- Exchange Map Path Draw (ops_incidents.html) ---------- */
+  $$(".oi-exchange-map").forEach((mapEl) => {
+    const details = mapEl.closest("details");
+    const animateMap = () => {
+      if (prefersReducedMotion()) return;
+      const paths = $$("path", mapEl);
+      paths.forEach((p, idx) => {
+        if (typeof p.getTotalLength !== "function") return;
+        const len = p.getTotalLength();
+        p.style.strokeDasharray = p.classList.contains("gap") ? "4 4" : `${len}`;
+        if (!p.classList.contains("gap")) {
+          animate(p, { strokeDashoffset: [len, 0] }, { duration: 0.42, delay: idx * 0.025, ease: MOTION_EASE.out });
+        }
+      });
+    };
+    if (!details || details.open) animateMap();
+    details?.addEventListener("toggle", () => {
+      if (details.open) animateMap();
+    });
+  });
+
   /* ---------- Trace Player Step Transition ---------- */
   const tracePlayer = document.querySelector("[data-trace-player]");
   if (tracePlayer) {
@@ -311,6 +336,7 @@ import { MOTION_DURATION, MOTION_EASE, MOTION_SPRING, prefersReducedMotion } fro
     const back = tracePlayer.querySelector("[data-back]");
     const forward = tracePlayer.querySelector("[data-forward]");
     const slider = tracePlayer.querySelector("[data-step-index]");
+    const strip = tracePlayer.querySelector("[data-trace-strip]");
     const animateVisibleStep = () => {
       if (prefersReducedMotion()) return;
       const active = steps.find((s) => !s.hidden);
@@ -321,5 +347,6 @@ import { MOTION_DURATION, MOTION_EASE, MOTION_SPRING, prefersReducedMotion } fro
     back?.addEventListener("click", animateVisibleStep);
     forward?.addEventListener("click", animateVisibleStep);
     slider?.addEventListener("input", animateVisibleStep);
+    strip?.addEventListener("click", animateVisibleStep);
   }
 })();

@@ -1,17 +1,32 @@
 """Formulir koordinasi acara, daftar petugas, kebutuhan shift, dan impor CSV/XLSX."""
+import copy
 from datetime import date
 from itertools import groupby
+from pathlib import Path
 
-from flask import Blueprint, abort, current_app, flash, redirect, render_template, request, url_for
+from flask import Blueprint, Response, abort, current_app, flash, jsonify, redirect, render_template, request, url_for
 from itsdangerous import BadSignature, URLSafeTimedSerializer
 
 from ..datasets import SCENARIOS, demo_state
 from ..engine import solve
 from ..operations import recovery
 from . import format_clock as display_time
+from .maps import MAP_PRESETS
+from .media import AVATAR_MAX_BYTES, AVATAR_MAX_DIM, AVATAR_PRESETS, avatar_info, decode_data_uri, parse_uploaded_image
 from .roster_fields import availability, choice, clock, integer, items, parse_skills, timespan
 from . import roster_import
-from .store import EVENT_STATUSES, connection, create_event, empty_state, get_event, list_events, save_event, stage_import, apply_import
+from .store import (
+    EVENT_STATUSES,
+    apply_import,
+    connection,
+    create_event,
+    delete_event,
+    empty_state,
+    get_event,
+    list_events,
+    save_event,
+    stage_import,
+)
 
 bp = Blueprint("roster", __name__)
 VOL_STATUS = {"active": "Tersedia", "present": "Hadir", "late": "Terlambat",
@@ -88,7 +103,12 @@ def events():
 def settings(eid):
     state, rev = event_for_request(eid)
     if request.method == "POST":
-        action = choice(field("action"), ("save", "archive", "duplicate"), "Tindakan")
+        action = choice(field("action"), ("save", "archive", "duplicate", "delete"), "Tindakan")
+        if action == "delete":
+            explicit_confirm()
+            delete_event(eid)
+            flash("Acara dan seluruh data terkait telah dihapus permanen.", "success")
+            return redirect("/events")
         if action == "duplicate":
             clone = empty_state(field("new_name"))
             for key in ("date", "location", "description", "divisions", "categories",
@@ -97,6 +117,8 @@ def settings(eid):
             if "legacy_slots" in state:
                 clone["legacy_slots"] = dict(state["legacy_slots"])
                 clone["legacy_slots_manual"] = state.get("legacy_slots_manual", False)
+            if "map_config" in state:
+                clone["map_config"] = copy.deepcopy(state["map_config"])
             return redirect(f"/e/{create_event(clone)}/settings")
         if action == "archive":
             explicit_confirm()
@@ -118,7 +140,8 @@ def settings(eid):
         flash("Pengaturan acara tersimpan.")
         return redirect(url_for("roster.settings", eid=eid))
     return render_template("roster_settings.html", state=state, rev=rev, eid=eid,
-                           statuses=EVENT_STATUSES[:-1], title="Pengaturan acara")
+                           statuses=EVENT_STATUSES[:-1], map_presets=list(MAP_PRESETS.values()),
+                           title="Pengaturan acara")
 
 
 def existing(records, record_id):
@@ -181,6 +204,7 @@ def volunteers(eid):
                 raise ValueError("Relawan memiliki riwayat kehadiran. Ubah statusnya melalui pusat insiden.")
             del people[vid]
         else:
+            existing_vol = people.get(field("id")) if action == "edit" else None
             value = dict(id=field("id"), name=field("name"), division=field("division", False),
                          skills=parse_skills(field("skills", False)), preferences=items(field("preferences", False)),
                          availability=availability(field("availability", False)),
@@ -190,6 +214,13 @@ def volunteers(eid):
                          reserve=request.form.get("reserve") == "yes",
                          status=choice(field("status"), VOL_STATUS, "Status kehadiran"),
                          notes=field("notes", False))
+            upload = request.files.get("avatar_file")
+            if upload and upload.filename:
+                value["avatar"] = parse_uploaded_image(upload, max_bytes=AVATAR_MAX_BYTES, max_dim=AVATAR_MAX_DIM)["data_uri"]
+            elif request.form.get("remove_avatar") == "yes":
+                pass
+            elif existing_vol and existing_vol.get("avatar"):
+                value["avatar"] = existing_vol["avatar"]
             put_record(people, value, action == "add")
         state.pop("last_run", None)
         save_event(eid, state, rev, "Perubahan daftar relawan")
@@ -217,6 +248,105 @@ def volunteers(eid):
                            changes=assignment_history(eid, selection) if request.args.get("profile") else [],
                            skill_names=sorted({s for v in people.values() for s in v["skills"]}),
                            divisions=sorted(set(state["divisions"]) | {v["division"] for v in people.values() if v["division"]}))
+
+
+def _safe_next_url(eid, candidate, fallback):
+    if isinstance(candidate, str) and candidate.startswith(f"/e/{eid}/") and "//" not in candidate:
+        return candidate
+    return fallback
+
+
+@bp.get("/e/<int:eid>/volunteers/<vid>/avatar")
+def volunteer_avatar(eid, vid):
+    state, _ = get_event(eid)
+    vol = state["volunteers"].get(vid)
+    if not vol or not vol.get("avatar"):
+        abort(404)
+    raw = vol["avatar"]
+    if raw.startswith("preset:"):
+        key = raw.split(":", 1)[1]
+        if key not in AVATAR_PRESETS:
+            abort(404)
+        asset_path = Path(current_app.static_folder) / "assets" / "avatars" / f"{key}.png"
+        if not asset_path.is_file():
+            abort(404)
+        return Response(
+            asset_path.read_bytes(),
+            mimetype="image/png",
+            headers={"X-Content-Type-Options": "nosniff", "Cache-Control": "private, max-age=300"},
+        )
+    mime, _, _, data = decode_data_uri(raw, max_bytes=AVATAR_MAX_BYTES, max_dim=AVATAR_MAX_DIM)
+    return Response(
+        data,
+        mimetype=mime,
+        headers={"X-Content-Type-Options": "nosniff", "Cache-Control": "private, max-age=300"},
+    )
+
+
+@bp.post("/e/<int:eid>/volunteers/<vid>/photo")
+def volunteer_photo(eid, vid):
+    state, rev = event_for_request(eid)
+    vol = existing(state["volunteers"], vid)
+    action = choice(field("action"), ("upload", "remove"), "Tindakan foto")
+    if action == "remove":
+        vol.pop("avatar", None)
+        reason = f"Hapus foto profil {vid}"
+        msg = f"Foto profil {vol['name']} dihapus (kembali ke inisial)."
+    else:
+        parsed = parse_uploaded_image(request.files.get("avatar_file"), max_bytes=AVATAR_MAX_BYTES, max_dim=AVATAR_MAX_DIM)
+        vol["avatar"] = parsed["data_uri"]
+        reason = f"Perbarui foto profil {vid}"
+        msg = f"Foto profil {vol['name']} diperbarui."
+    save_event(eid, state, rev, reason)
+    flash(msg, "success")
+    dest = _safe_next_url(eid, request.form.get("next", ""), url_for("roster.volunteers", eid=eid, profile=vid))
+    return redirect(dest, code=303)
+
+
+@bp.get("/e/<int:eid>/volunteers/<vid>/card")
+def volunteer_card(eid, vid):
+    state, rev = get_event(eid)
+    vol = state["volunteers"].get(vid)
+    if not vol:
+        abort(404)
+    shifts = [
+        {
+            "id": pos["id"],
+            "name": pos["name"],
+            "location": pos["location"],
+            "start": display_time(pos["start"]),
+            "end": display_time(pos["end"]),
+            "minutes": pos["end"] - pos["start"],
+            "priority": pos["priority"],
+            "url": url_for("board.seat", eid=eid, pid=pos["id"]),
+        }
+        for pos in sorted(state["positions"].values(), key=lambda p: (p["start"], p["id"]))
+        if state["assignments"].get(pos["id"]) == vid
+    ]
+    used_minutes = sum(s["minutes"] for s in shifts)
+    return jsonify({
+        "eid": eid,
+        "rev": rev,
+        "id": vol["id"],
+        "name": vol["name"],
+        "division": vol.get("division") or "Tanpa divisi",
+        "status": vol["status"],
+        "status_label": VOL_STATUS.get(vol["status"], vol["status"]),
+        "reserve": bool(vol.get("reserve")),
+        "skills": vol.get("skills", {}),
+        "availability": display_ranges(vol.get("availability", [])),
+        "max_tasks": vol["max_tasks"],
+        "max_minutes": vol["max_minutes"],
+        "rest": vol["rest"],
+        "used_tasks": len(shifts),
+        "used_minutes": used_minutes,
+        "notes": vol.get("notes", ""),
+        "shifts": shifts,
+        "avatar": avatar_info(eid, vol),
+        "profile_url": url_for("roster.volunteers", eid=eid, profile=vid),
+        "edit_url": url_for("roster.volunteers", eid=eid, edit=vid) + "#new",
+        "photo_url": url_for("roster.volunteer_photo", eid=eid, vid=vid),
+    })
 
 
 @bp.route("/e/<int:eid>/positions", methods=["GET", "POST"])

@@ -1,1 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" rx="5" fill="#4936a2"/><g fill="none" stroke="#fff" stroke-width="3"><path d="M6 13h8q5 0 9 8t11 8M6 24h8q6 0 9-8t11-8"/></g><circle cx="29" cy="8.7" r="4" fill="#ffc951"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">
+  <defs>
+    <linearGradient id="rjBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1A4730"/>
+      <stop offset="100%" stop-color="#0B2719"/>
+    </linearGradient>
+    <linearGradient id="rjLeaf" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0%" stop-color="#8BC441"/>
+      <stop offset="100%" stop-color="#D9F584"/>
+    </linearGradient>
+  </defs>
+  <rect width="40" height="40" rx="10" fill="url(#rjBg)" stroke="#2F6244" stroke-width="1.2"/>
+  <path d="M11 28 C11 17 19 11 29 11 C29 21 22 28 11 28 Z" fill="url(#rjLeaf)" opacity="0.95"/>
+  <path d="M12 27 C17 22 22 17 28 12" fill="none" stroke="#0C2B1D" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M9 17 C13 13 18 11 23 11" fill="none" stroke="#F5F2E8" stroke-width="1.6" stroke-linecap="round" opacity="0.85"/>
+  <circle cx="29" cy="11" r="2.8" fill="#F5F2E8"/>
+</svg>

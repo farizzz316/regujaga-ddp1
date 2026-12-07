@@ -11,6 +11,8 @@ import time
 from flask import current_app
 
 from ..actuals import completed_assignments
+from .maps import validate_map_config
+from .media import validate_avatar_value
 
 SCHEMA_VERSION = 1
 SCHEMA_COLUMNS = {
@@ -176,6 +178,10 @@ def validate_state(state):
         for pair in v["availability"]:
             _require(isinstance(pair, (list, tuple)) and len(pair) == 2, "Interval ketersediaan invalid.")
             _interval(*pair)
+        if "avatar" in v:
+            validate_avatar_value(v["avatar"])
+    if "map_config" in state:
+        validate_map_config(state["map_config"])
     for p in state["positions"].values():
         _text(p.get("location"), "lokasi")
         _require(p.get("priority") in ("Normal", "High", "Critical"), "Prioritas invalid.")
@@ -289,6 +295,18 @@ def create_event(state):
         db.execute("INSERT INTO versions(event_id,rev,reason,payload) VALUES(?,1,?,?)",
                    (eid, "Acara dibuat", _encode(state)))
         return eid
+
+
+def delete_event(eid):
+    """Hapus satu acara beserta seluruh revisi, draf, pratinjau impor, dan medianya."""
+    with connection(write=True) as db:
+        row = db.execute("SELECT id FROM events WHERE id=?", (eid,)).fetchone()
+        if row is None:
+            raise LookupError("Acara tidak ditemukan.")
+        db.execute("DELETE FROM schedule_drafts WHERE event_id=?", (eid,))
+        db.execute("DELETE FROM import_previews WHERE event_id=?", (eid,))
+        db.execute("DELETE FROM versions WHERE event_id=?", (eid,))
+        db.execute("DELETE FROM events WHERE id=?", (eid,))
 
 
 def list_events():
