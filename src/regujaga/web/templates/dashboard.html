@@ -199,7 +199,7 @@
         <span class="cc-schematic-tag" data-map-caption-tag>Peta skematis · {{ cc.map.label }}</span>
         {% for z in cc.zones %}
         <a class="cc-zone-marker {{ 'is-crit' if z.critical_empty else ('is-short' if z.vacant else '') }}"
-           href="{{ url_for('board.schedule', eid=eid, view='timeline', q=z.name) }}"
+           href="{{ url_for('board.schedule', eid=eid, view='timeline', location=z.name) }}"
            style="left:{{ z.x }}%;top:{{ z.y }}%"
            data-zone-marker="{{ z.code }}"
            data-zone-name="{{ z.name }}"
@@ -230,7 +230,7 @@
           <ul class="cc-zone-rows">
             {% for z in cc.zones %}
             <li>
-              <a class="cc-zone-row" href="{{ url_for('board.schedule', eid=eid, view='timeline', q=z.name) }}" data-zone-row="{{ z.code }}">
+              <a class="cc-zone-row" href="{{ url_for('board.schedule', eid=eid, view='timeline', location=z.name) }}" data-zone-row="{{ z.code }}">
                 <span><code>{{ z.code }}</code> {{ z.name }}</span>
                 <span class="cc-zone-pill {{ 'crit' if z.critical_empty else ('warn' if z.vacant else '') }}"
                       data-zone-pill

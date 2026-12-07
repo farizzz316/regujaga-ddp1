@@ -182,6 +182,7 @@ def schedule(eid):
     view = request.args.get("view", "table")
     if view not in VIEWS:
         abort(400)
+    location = request.args.get("location", "")
     query = request.args.get("q", "").strip().casefold()
     status = request.args.get("status", "")
     rows = []
@@ -199,6 +200,8 @@ def schedule(eid):
     for p in sorted(state["positions"].values(), key=lambda p: (p["start"], p["id"])):
         session_label = f"{clock(p['start'])}–{clock(p['end'])}"
         sessions.add(session_label)
+        if location and p["location"] != location:
+            continue
         if time_error:
             continue
         if p["end"] <= lower or p["start"] >= upper:
@@ -228,7 +231,7 @@ def schedule(eid):
     start = start // step * step
     end = (end + step - 1) // step * step
     return _page("board.html", eid, state, rev, "Papan jadwal", rows=rows, seat_groups=groups,
-                 view=view, views=VIEWS, query=request.args.get("q", ""), status=status,
+                 location=location, view=view, views=VIEWS, query=request.args.get("q", ""), status=status,
                  sessions=sorted(sessions), session_filter=session_filter, time_error=time_error, from_time=from_time, to_time=to_time,
                  start=start, end=end, ticks=range(start, end + 1, step))
 
@@ -239,7 +242,7 @@ def seat(eid):
     pid = request.values.get("pid", "")
     if pid not in state["positions"]:
         abort(404)
-    board_filters = {key: request.args[key] for key in ("q", "status", "session", "from_time", "to_time") if request.args.get(key)}
+    board_filters = {key: request.args[key] for key in ("q", "status", "location", "session", "from_time", "to_time") if request.args.get(key)}
     if request.args.get("view") in VIEWS:
         board_filters["view"] = request.args["view"]
     assignment = state["assignments"]
