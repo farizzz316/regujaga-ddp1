@@ -1,18 +1,41 @@
 {% macro field_hero(guide=false) %}
-<section class="atlas-hero showcase-hero">
-<div class="atlas-cover"><p class="atlas-kicker">{{'Panduan ReguJaga' if guide else 'Ruang acara'}}</p>
-<h1 data-split-heading>Jika satu relawan batal hadir?</h1>
-<p class="atlas-intro">Tiga posisi interpreter dimulai bersamaan. Telusuri pilihan penempatan, lalu periksa siapa yang bisa mengambil alih ketika jadwal berubah.</p>
-<div class="actions"><a class="btn primary" href="{{'?contoh=langka#contoh' if guide else '#buat'}}">{{'Hitung contoh pemulihan' if guide else 'Buat acara'}} ↗</a><a class="btn" href="{{'/events' if guide else '/panduan'}}">{{'Buka ruang acara' if guide else 'Pelajari cara kerja'}}</a></div></div>
-<figure class="route-plate"><figcaption><span>Studi penempatan</span><b>08:00 — 09:30</b></figcaption>
-<fieldset class="route-study"><legend>Pilih kursi untuk Nara</legend>
-{% for k in range(1,4) %}<label><input type="radio" name="illustrated-seat" value="{{k}}" {% if loop.first %}checked{% endif %}><span>Kursi {{k}}</span></label>{% endfor %}
-<svg viewBox="0 0 520 265" aria-hidden="true" focusable="false">
-<defs><pattern id="atlas-grid" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".85" fill="#aaa0ca"/></pattern></defs><rect width="520" height="265" fill="url(#atlas-grid)"/>
-{% for y in [40,132,224] %}{% set k=loop.index %}
-<g class="track track-{{k}}">{% for offset in range(-7,8) %}
-<path transform="translate(0 {{offset*1.8}})" d="M 0 132 H 88 C 165 132 167 {{y+(132-y)*0.65}} 220 {{y+(132-y)*0.4}} S 302 {{y}} 356 {{y}} H 442"/>
-{% endfor %}<circle cx="442" cy="{{y}}" r="11"/><text x="467" y="{{y+6}}">0{{k}}</text></g>{% endfor %}
-<circle cx="63" cy="132" r="12" fill="#ffc951" stroke="#27205a" stroke-width="4"/><text x="39" y="174">NARA</text></svg>
-</fieldset><p>Satu relawan dapat mengisi satu kursi pada interval ini.</p></figure></section>
+<section class="oi-welcome-hero showcase-hero">
+  <canvas class="topology-canvas" data-topology-canvas aria-hidden="true"></canvas>
+  <svg class="oi-hero-contours" viewBox="0 0 1200 420" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M -40 310 C 210 220, 420 390, 720 260 S 1050 130, 1260 220" fill="none" stroke="#b5a65c" stroke-width="1.2" opacity="0.28"/>
+    <path d="M -40 355 C 240 265, 450 420, 760 298 S 1080 175, 1260 265" fill="none" stroke="#d4f47a" stroke-width="0.9" opacity="0.2"/>
+  </svg>
+  <div class="showcase-hero-inner">
+    <p class="oi-welcome-kicker">{{ 'Panduan Interaktif · Organic Intelligence' if guide else 'Ruang Kerja Acara · ReguJaga' }}</p>
+    <h1 data-split-heading>Jika satu relawan batal hadir?</h1>
+    <p class="oi-welcome-lead">Tiga posisi interpreter dimulai bersamaan. Telusuri pilihan penempatan, ukur ketahanan N−1, lalu periksa siapa yang dapat mengambil alih ketika jadwal berubah.</p>
+    <div class="actions">
+      <a class="btn primary btn-shimmer" href="{{ '?contoh=langka#contoh' if guide else '#buat' }}">{{ 'Hitung contoh pemulihan' if guide else 'Buat acara' }} ↗</a>
+      <a class="btn" href="{{ '/events' if guide else '/panduan' }}">{{ 'Buka ruang acara' if guide else 'Pelajari cara kerja' }}</a>
+    </div>
+    <div class="hero-stats" aria-label="Kemampuan inti ReguJaga">
+      <div class="hero-stat"><strong>5 Metode</strong><span>Greedy, Backtracking, MRV/LCV &amp; Hill Climbing</span></div>
+      <div class="hero-stat"><strong>N−1 &amp; Hall</strong><span>Diagnosis bottleneck &amp; saksi kekurangan lokal</span></div>
+      <div class="hero-stat"><strong>Pemulihan</strong><span>Perbandingan Pareto stabilitas vs jadwal global</span></div>
+    </div>
+  </div>
+  <figure class="route-plate">
+    <figcaption><span>Studi penempatan</span><b>08:00 — 09:30</b></figcaption>
+    <fieldset class="route-study">
+      <legend>Pilih kursi untuk Nara</legend>
+      {% for k in range(1, 4) %}<label><input type="radio" name="illustrated-seat" value="{{ k }}" {% if loop.first %}checked{% endif %}><span>Kursi {{ k }}</span></label>{% endfor %}
+      <svg viewBox="0 0 520 265" aria-hidden="true" focusable="false">
+        <defs><pattern id="oi-grid" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".85" fill="#b7c2ad"/></pattern></defs>
+        <rect width="520" height="265" fill="url(#oi-grid)"/>
+        {% for y in [40, 132, 224] %}{% set k = loop.index %}
+        <g class="track track-{{ k }}">{% for offset in range(-7, 8) %}
+          <path transform="translate(0 {{ offset * 1.8 }})" d="M 0 132 H 88 C 165 132 167 {{ y + (132 - y) * 0.65 }} 220 {{ y + (132 - y) * 0.4 }} S 302 {{ y }} 356 {{ y }} H 442"/>
+        {% endfor %}<circle cx="442" cy="{{ y }}" r="11"/><text x="467" y="{{ y + 6 }}">0{{ k }}</text></g>
+        {% endfor %}
+        <circle cx="63" cy="132" r="12" fill="#d4f47a" stroke="#0c2b1d" stroke-width="4"/><text x="39" y="174">NARA</text>
+      </svg>
+    </fieldset>
+    <p class="muted" style="margin:6px 0 0;font-size:12.5px">Satu relawan dapat mengisi satu kursi pada interval yang sama.</p>
+  </figure>
+</section>
 {% endmacro %}

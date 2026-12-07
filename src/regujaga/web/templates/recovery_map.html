@@ -2,15 +2,32 @@
 {% set lanes=namespace(before=[], after=[]) %}
 {% for pid in shown %}{% set a=state.assignments.get(pid) %}{% set b=plan.assignment.get(pid) %}
 {% if a not in lanes.before %}{% set lanes.before=lanes.before+[a] %}{% endif %}{% if b not in lanes.after %}{% set lanes.after=lanes.after+[b] %}{% endif %}{% endfor %}
-<figure class="exchange-map"><figcaption><strong>Peta alih tugas</strong><small>{{shown|length}} dari {{seats|length}} perubahan · {{modes[key]}}</small></figcaption>
-<div class="exchange-scroll" tabindex="0" role="region" aria-label="Peta alih tugas per posisi">
-<svg viewBox="0 0 720 {{58+shown|length*37}}" role="group" aria-label="Penanggung jawab sebelum insiden dan dalam usulan">
-<text x="12" y="19">SEBELUM INSIDEN</text><text x="360" y="19" text-anchor="middle">POSISI</text><text x="708" y="19" text-anchor="end">DALAM USULAN</text>
-{% for pid in shown %}{% set a=state.assignments.get(pid) %}{% set b=plan.assignment.get(pid) %}
-{% set y=50+loop.index0*37 %}{% set ya=50+lanes.before.index(a)*37 %}{% set yb=50+lanes.after.index(b)*37 %}
-<a data-exchange-seat="{{pid}}" href="{{url_for('board.seat',eid=eid,pid=pid)}}" aria-label="Periksa {{pid}} · {{altered.positions[pid].name}}">
-<title>{{altered.positions[pid].name}} · {{state.volunteers[a].name if a else 'Kosong'}} → {{altered.volunteers[b].name if b else 'Kosong'}}</title>
-<path class="{{'gap' if not a}}" d="M132 {{ya}} C220 {{ya}} 220 {{y}} 314 {{y}}"/><path class="{{'gap' if not b}}" d="M406 {{y}} C500 {{y}} 500 {{yb}} 588 {{yb}}"/>
-<rect x="314" y="{{y-13}}" width="92" height="26" rx="3"/><text x="360" y="{{y+5}}" text-anchor="middle">{{pid|truncate(12,true)}}</text></a>{% endfor %}
-{% for side, ids in [('before',lanes.before),('after',lanes.after)] %}{% for vid in ids %}{% set y=50+loop.index0*37 %}<circle cx="{{132 if side=='before' else 588}}" cy="{{y}}" r="4"/><text x="{{122 if side=='before' else 598}}" y="{{y+5}}" text-anchor="{{'end' if side=='before' else 'start'}}">{{(altered.volunteers[vid].name if vid else 'Kosong')|truncate(14,true)}}</text>{% endfor %}{% endfor %}
-</svg></div></figure>
+<figure class="exchange-map oi-exchange-map">
+  <figcaption>
+    <div>
+      <div class="cc-kicker-sm">Visualisasi Perubahan Snapshot</div>
+      <strong>Peta alih tugas</strong>
+    </div>
+    <small class="badge info">{{shown|length}} dari {{seats|length}} perubahan · {{modes[key]}}</small>
+  </figcaption>
+  <div class="exchange-scroll" tabindex="0" role="region" aria-label="Peta alih tugas per posisi">
+    <svg viewBox="0 0 720 {{64+shown|length*39}}" role="group" aria-label="Penanggung jawab sebelum insiden dan dalam usulan">
+      <text x="12" y="21" class="oi-map-col-label">SEBELUM INSIDEN</text>
+      <text x="360" y="21" text-anchor="middle" class="oi-map-col-label">POSISI TERDAMPAK</text>
+      <text x="708" y="21" text-anchor="end" class="oi-map-col-label">DALAM USULAN</text>
+      {% for pid in shown %}{% set a=state.assignments.get(pid) %}{% set b=plan.assignment.get(pid) %}
+      {% set y=54+loop.index0*39 %}{% set ya=54+lanes.before.index(a)*39 %}{% set yb=54+lanes.after.index(b)*39 %}
+      <a data-exchange-seat="{{pid}}" href="{{url_for('board.seat',eid=eid,pid=pid)}}" aria-label="Periksa {{pid}} · {{altered.positions[pid].name}}">
+        <title>{{altered.positions[pid].name}} · {{state.volunteers[a].name if a else 'Kosong'}} → {{altered.volunteers[b].name if b else 'Kosong'}}</title>
+        <path class="{{'gap' if not a}}" d="M136 {{ya}} C224 {{ya}} 224 {{y}} 310 {{y}}"/>
+        <path class="{{'gap' if not b}}" d="M410 {{y}} C496 {{y}} 496 {{yb}} 584 {{yb}}"/>
+        <rect x="310" y="{{y-14}}" width="100" height="28" rx="6"/>
+        <text x="360" y="{{y+5}}" text-anchor="middle">{{pid|truncate(12,true)}}</text>
+      </a>{% endfor %}
+      {% for side, ids in [('before',lanes.before),('after',lanes.after)] %}{% for vid in ids %}{% set y=54+loop.index0*39 %}
+      <circle cx="{{136 if side=='before' else 584}}" cy="{{y}}" r="5"/>
+      <text x="{{124 if side=='before' else 596}}" y="{{y+5}}" text-anchor="{{'end' if side=='before' else 'start'}}">{{(altered.volunteers[vid].name if vid else 'Kosong')|truncate(15,true)}}</text>
+      {% endfor %}{% endfor %}
+    </svg>
+  </div>
+</figure>

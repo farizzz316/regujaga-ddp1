@@ -39,10 +39,13 @@ def demo_state(scenario="seminar", size=8, seed=42):
             skills = {role: 2}
         vid = f"V{i+1:03}"
         name = _NAMES[i % len(_NAMES)]
-        people[vid] = dict(id=vid, name=name if i < 10 else f"{name} {i//10 + 1}",
-                           division=role, skills=skills, preferences=[role],
-                           availability=[[480, 1080]], max_tasks=2, max_minutes=240,
-                           rest=0, status="active", reserve=i % 7 == 6, notes="")
+        vol = dict(id=vid, name=name if i < 10 else f"{name} {i//10 + 1}",
+                   division=role, skills=skills, preferences=[role],
+                   availability=[[480, 1080]], max_tasks=2, max_minutes=240,
+                   rest=0, status="active", reserve=i % 7 == 6, notes="")
+        if i % 8 < 7:
+            vol["avatar"] = f"preset:avatar-{(i % 8) + 1:02d}"
+        people[vid] = vol
     count = size + (size // 2 if scenario == "kekurangan" else 2)
     for i in range(count):
         role = roles[i % 4]

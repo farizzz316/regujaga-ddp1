@@ -1,29 +1,62 @@
 {% extends "base.html" %}
 {% block content %}
-<div class="page-head"><div><h1>Simulator skenario</h1><p>Uji perubahan kapasitas pada salinan acara. Jadwal aktif tetap tersimpan.</p></div></div>
-<section class="panel"><h2>Parameter gangguan</h2>
-<form method="post" action="#hasil-simulasi" class="stack" data-ops-form data-async-feedback><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="rev" value="{{ rev }}">
-<div class="form-grid">
-<label>Skenario<select name="scenario" data-switch>{% for k,v in scenarios.items() %}<option value="{{ k }}" {{ 'selected' if data.get('scenario') == k }}>{{ v }}</option>{% endfor %}</select></label>
-<label>Pengulangan<input type="number" name="repeat" min="1" max="30" value="{{ data.get('repeat',5) }}"></label>
-<label>Seed acak<input type="number" name="seed" min="0" max="2147483647" value="{{ data.get('seed',42) }}"></label>
-<label data-show="random division">Persentase relawan batal<select name="percent">{% for p in (0,5,10,20,30,50,100) %}<option {{ 'selected' if data.get('percent','20') == p|string }}>{{ p }}</option>{% endfor %}</select></label>
-<label data-show="division">Divisi<select name="division">{% for d in state.volunteers.values()|map(attribute='division')|unique|sort %}<option {{ 'selected' if data.get('division') == d }}>{{ d }}</option>{% endfor %}</select></label>
-<label data-show="selected">Relawan yang batal (pilih beberapa)<select name="selected" multiple size="4">{% for vid,v in state.volunteers.items() if v.status not in ('absent','cancelled') %}<option value="{{ vid }}" {{ 'selected' if data and vid in data.getlist('selected') }}>{{ v.name }} · {{ vid }}</option>{% endfor %}</select></label>
-<label data-show="reserve">Salin profil untuk cadangan<select name="vid">{% for vid,v in state.volunteers.items() %}<option value="{{ vid }}" {{ 'selected' if data.get('vid') == vid }}>{{ v.name }} · {{ vid }}</option>{% endfor %}</select></label>
-<label data-show="critical delay capacity reserve surge">Besaran perubahan<input type="number" name="amount" min="1" max="120" value="{{ data.get('amount',1) }}"><small>Menit untuk pergeseran, jumlah tugas untuk kapasitas, atau jumlah kursi/relawan tambahan.</small></label>
+<div class="page-head">
+  <div>
+    <div class="cc-kicker-sm">Eksperimen Kontrafaktual · Revisi {{ rev }}</div>
+    <h1>Simulator skenario</h1>
+    <p>Uji perubahan kapasitas dan gangguan acak pada salinan acara. Jadwal aktif tidak pernah dimodifikasi oleh simulasi.</p>
+  </div>
+  <a class="btn" href="{{ url_for('planning.overview', eid=eid) }}">Buka perencanaan cadangan</a>
 </div>
-<p class="muted">Pembatalan diambil acak tanpa pengulangan dalam setiap percobaan. Jumlah orang dibulatkan ke atas. Hasil menggambarkan asumsi skenario dengan penjadwal improved greedy.</p>
-<div><button class="btn primary">Jalankan simulasi</button></div>
-</form></section>
+
+<section class="panel bento-card">
+  <div class="panel-head">
+    <div>
+      <div class="cc-kicker-sm">Konfigurasi Simulasi Sintetis</div>
+      <h2>Parameter gangguan</h2>
+    </div>
+    <span class="badge info">Read-only · Improved Greedy</span>
+  </div>
+  <form method="post" action="#hasil-simulasi" class="stack" data-ops-form data-async-feedback>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="rev" value="{{ rev }}">
+    <div class="form-grid">
+      <label>Skenario<select name="scenario" data-switch>{% for k,v in scenarios.items() %}<option value="{{ k }}" {{ 'selected' if data.get('scenario') == k }}>{{ v }}</option>{% endfor %}</select></label>
+      <label>Pengulangan<input type="number" name="repeat" min="1" max="30" value="{{ data.get('repeat',5) }}"></label>
+      <label>Seed acak<input type="number" name="seed" min="0" max="2147483647" value="{{ data.get('seed',42) }}"></label>
+      <label data-show="random division">Persentase relawan batal<select name="percent">{% for p in (0,5,10,20,30,50,100) %}<option {{ 'selected' if data.get('percent','20') == p|string }}>{{ p }}</option>{% endfor %}</select></label>
+      <label data-show="division">Divisi<select name="division">{% for d in state.volunteers.values()|map(attribute='division')|unique|sort %}<option {{ 'selected' if data.get('division') == d }}>{{ d }}</option>{% endfor %}</select></label>
+      <label data-show="selected">Relawan yang batal (pilih beberapa)<select name="selected" multiple size="4">{% for vid,v in state.volunteers.items() if v.status not in ('absent','cancelled') %}<option value="{{ vid }}" {{ 'selected' if data and vid in data.getlist('selected') }}>{{ v.name }} · {{ vid }}</option>{% endfor %}</select></label>
+      <label data-show="reserve">Salin profil untuk cadangan<select name="vid">{% for vid,v in state.volunteers.items() %}<option value="{{ vid }}" {{ 'selected' if data.get('vid') == vid }}>{{ v.name }} · {{ vid }}</option>{% endfor %}</select></label>
+      <label data-show="critical delay capacity reserve surge">Besaran perubahan<input type="number" name="amount" min="1" max="120" value="{{ data.get('amount',1) }}"><small>Menit untuk pergeseran, jumlah tugas untuk kapasitas, atau jumlah kursi/relawan tambahan.</small></label>
+    </div>
+    <p class="muted">Pembatalan diambil acak tanpa pengulangan dalam setiap percobaan. Hasil menggambarkan asumsi skenario dengan penjadwal improved greedy, bukan prediksi operasional dunia nyata yang terkalibrasi.</p>
+    <div><button class="btn primary">Jalankan simulasi</button></div>
+  </form>
+</section>
+
 {% if result %}
-<section class="panel" id="hasil-simulasi"><div class="section-kicker">Simulasi <span>Seed {{result.seed}}</span></div><h2>Hasil {{ result.records|length }} percobaan</h2>
-<div class="grid-3 simulation-results"><div><strong>{{ '%.1f'|format(result.mean) }}%</strong><p>Cakupan rata-rata</p></div><div><strong>{{ '%.1f'|format(result.minimum) }}%</strong><p>Cakupan terendah</p></div><div><strong>{{ result.critical_failures }}/{{ result.records|length }}</strong><p>Percobaan dengan kursi kritis kosong</p></div></div>
-<p>Rata-rata {{ '%.1f'|format(result.mean_replaced) }} petugas diganti per percobaan. Jumlah cadangan terbanyak yang ditugaskan adalah {{ result.max_reserve }} orang. Kebutuhan tambahan bergantung pada keterampilan dan waktu lowong.</p>
-{% if result.vulnerable %}<h3>Posisi rentan</h3><div class="table-wrap"><table><thead><tr><th>Posisi</th><th>Frekuensi kosong</th></tr></thead><tbody>{% for pid,n in result.vulnerable %}<tr><td>{{ state.positions.get(pid,{}).get('name','Posisi tambahan') }} · {{ pid }}</td><td><progress value="{{n}}" max="{{ result.records|length }}" aria-label="Frekuensi kosong"></progress> {{ n }}/{{ result.records|length }}</td></tr>{% endfor %}</tbody></table></div>{% endif %}
-<h3>Rincian percobaan · seed {{ result.seed }}</h3>
-<div class="table-wrap"><table><thead><tr><th>Percobaan</th><th>Relawan batal</th><th>Cakupan</th><th>Kursi kosong</th><th>Kritis kosong</th><th>Penggantian</th><th>Cadangan bertugas</th></tr></thead>
-<tbody>{% for row in result.records %}<tr><th>{{row.run}}</th><td>{{row.cancelled|join(', ') or '—'}}</td><td>{{'%.1f'|format(row.coverage)}}%</td><td>{{row.empty}}</td><td>{{row.critical_empty}}</td><td>{{row.replaced}}</td><td>{{row.reserves}}</td></tr>{% endfor %}</tbody></table></div>
-</section>{% endif %}
+<section class="panel bento-card" id="hasil-simulasi">
+  <div class="panel-head">
+    <div>
+      <div class="cc-kicker-sm">Seed {{result.seed}} · {{ result.records|length }} Percobaan</div>
+      <h2>Hasil {{ result.records|length }} percobaan</h2>
+    </div>
+    <span class="badge {{ 'danger' if result.critical_failures else 'success' }}">{{ result.critical_failures }}/{{ result.records|length }} gagal kritis</span>
+  </div>
+  <div class="grid-3 simulation-results">
+    <div class="oi-sim-stat"><strong>{{ '%.1f'|format(result.mean) }}%</strong><p>Cakupan rata-rata</p></div>
+    <div class="oi-sim-stat"><strong>{{ '%.1f'|format(result.minimum) }}%</strong><p>Cakupan terendah</p></div>
+    <div class="oi-sim-stat"><strong>{{ result.critical_failures }}/{{ result.records|length }}</strong><p>Percobaan dengan kursi kritis kosong</p></div>
+  </div>
+  <p style="margin-top:12px">Rata-rata <strong>{{ '%.1f'|format(result.mean_replaced) }}</strong> petugas diganti per percobaan. Jumlah cadangan terbanyak yang ditugaskan adalah <strong>{{ result.max_reserve }}</strong> orang. Kebutuhan tambahan bergantung pada keterampilan dan waktu lowong.</p>
+  {% if result.vulnerable %}
+  <h3>Posisi rentan</h3>
+  <div class="table-wrap"><table><thead><tr><th>Posisi</th><th>Frekuensi kosong</th></tr></thead><tbody>{% for pid,n in result.vulnerable %}<tr><td>{{ state.positions.get(pid,{}).get('name','Posisi tambahan') }} · <code>{{ pid }}</code></td><td><progress value="{{n}}" max="{{ result.records|length }}" aria-label="Frekuensi kosong"></progress> <span class="oi-mono-cell">{{ n }}/{{ result.records|length }}</span></td></tr>{% endfor %}</tbody></table></div>
+  {% endif %}
+  <h3 style="margin-top:16px">Rincian percobaan · seed {{ result.seed }}</h3>
+  <div class="table-wrap"><table><thead><tr><th>Percobaan</th><th>Relawan batal</th><th>Cakupan</th><th>Kursi kosong</th><th>Kritis kosong</th><th>Penggantian</th><th>Cadangan bertugas</th></tr></thead>
+  <tbody>{% for row in result.records %}<tr><th>#{{row.run}}</th><td>{{row.cancelled|join(', ') or '—'}}</td><td class="oi-mono-cell">{{'%.1f'|format(row.coverage)}}%</td><td>{{row.empty}}</td><td><span class="badge {{ 'danger' if row.critical_empty else 'success' }}">{{row.critical_empty}}</span></td><td>{{row.replaced}}</td><td>{{row.reserves}}</td></tr>{% endfor %}</tbody></table></div>
+</section>
+{% endif %}
 <script defer src="{{ url_for('static',filename='ops.js') }}"></script>
 {% endblock %}

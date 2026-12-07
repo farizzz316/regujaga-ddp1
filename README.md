@@ -1,12 +1,12 @@
-# ReguJaga · Atlas Penugasan
+# ReguJaga · Organic Intelligence
 
 Bila satu-satunya interpreter batal hadir, apakah kursi kritis masih bisa diisi? ReguJaga membantu koordinator memeriksa kapasitas pada tiap interval, menguji ketidakhadiran satu relawan, dan membandingkan profil cadangan sebelum mengubah jadwal. Saat insiden benar-benar terjadi, koordinator melihat perubahan per kursi dan per orang, menyetujui rencana, lalu memeriksa riwayatnya.
 
-Proyek kelompok DDP1 (CSGE601020), Fasilkom UI, semester gasal 2026/2027. Aplikasi web berjalan di komputer koordinator dengan Python, Flask dan SQLite. Contoh acara bersifat sintetis. Pengembangan teknis dibantu Codex.
+Proyek kelompok DDP1 (CSGE601020), Fasilkom UI, semester gasal 2026/2027. Aplikasi web berjalan di komputer koordinator dengan Python, Flask, Pillow, dan SQLite. Contoh acara bersifat sintetis. Pengembangan teknis dibantu secara transparan oleh Codex dan Antigravity.
 
-![Perbandingan tiga pusat operasi untuk acara sintetis yang sama. Kolom kanan menunjukkan Atlas Penugasan.](docs/ui/atlas/dashboard.webp)
+![Command Center Organic Intelligence pada acara sintetis](docs/ui/final/command-center.png)
 
-[Perbandingan visual, rekaman gerak, dan hasil pengujian V3](docs/ATLAS_PENUGASAN.md) · [Alasan desain dan prototipe](DESIGN.md)
+[Perbandingan visual, rekaman gerak, dan hasil pengujian V3](docs/ATLAS_PENUGASAN.md) · [Alasan desain dan prototipe](DESIGN.md) · [Bukti visual final](docs/ui/final/command-center.png)
 
 ## Menjalankan aplikasi
 

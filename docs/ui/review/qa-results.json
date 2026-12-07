@@ -1,0 +1,344 @@
+{
+  "checks": [
+    {
+      "name": "command_center_zone_mode",
+      "value": "0 kosong"
+    },
+    {
+      "name": "command_palette_open",
+      "ok": true
+    },
+    {
+      "name": "board_reversed_time_inline_error",
+      "text": "Waktu selesai harus sesudah waktu mulai pada hari yang sama."
+    },
+    {
+      "viewport": "1586x992",
+      "route": "welcome",
+      "overflow": false,
+      "scrollWidth": 1571,
+      "clientWidth": 1571,
+      "brokenImgs": 0
+    },
+    {
+      "viewport": "1586x992",
+      "route": "command-center",
+      "overflow": false,
+      "scrollWidth": 1571,
+      "clientWidth": 1571,
+      "brokenImgs": 0
+    },
+    {
+      "viewport": "1586x992",
+      "route": "board",
+      "overflow": false,
+      "scrollWidth": 1571,
+      "clientWidth": 1571,
+      "brokenImgs": 0
+    },
+    {
+      "viewport": "1586x992",
+      "route": "volunteers",
+      "overflow": false,
+      "scrollWidth": 1571,
+      "clientWidth": 1571,
+      "brokenImgs": 0
+    },
+    {
+      "viewport": "1586x992",
+      "route": "matrix",
+      "overflow": false,
+      "scrollWidth": 1571,
+      "clientWidth": 1571,
+      "brokenImgs": 0
+    },
+    {
+      "viewport": "1586x992",
+      "route": "planning",
+      "overflow": false,
+      "scrollWidth": 1586,
+      "clientWidth": 1586,
+      "brokenImgs": 0
+    },
+    {
+      "viewport": "1586x992",
+      "route": "lab",
+      "overflow": false,
+      "scrollWidth": 1571,
+      "clientWidth": 1571,
+      "brokenImgs": 0
+    },
+    {
+      "viewport": "1586x992",
+      "route": "incidents",
+      "overflow": false,
+      "scrollWidth": 1586,
+      "clientWidth": 1586,
+      "brokenImgs": 0
+    },
+    {
+      "viewport": "1366x768",
+      "route": "welcome",
+      "overflow": false,
+      "scrollWidth": 1351,
+      "clientWidth": 1351,
+      "brokenImgs": 0
+    },
+    {
+      "viewport": "1366x768",
+      "route": "command-center",
+      "overflow": false,
+      "scrollWidth": 1351,
+      "clientWidth": 1351,
+      "brokenImgs": 0
+    },
+    {
+      "viewport": "1366x768",
+      "route": "board",
+      "overflow": false,
+      "scrollWidth": 1351,
+      "clientWidth": 1351,
+      "brokenImgs": 0
+    },
+    {
+      "viewport": "1366x768",
+      "route": "volunteers",
+      "overflow": false,
+      "scrollWidth": 1351,
+      "clientWidth": 1351,
+      "brokenImgs": 0
+    },
+    {
+      "viewport": "1366x768",
+      "route": "matrix",
+      "overflow": false,
+      "scrollWidth": 1351,
+      "clientWidth": 1351,
+      "brokenImgs": 0
+    },
+    {
+      "viewport": "1366x768",
+      "route": "planning",
+      "overflow": false,
+      "scrollWidth": 1366,
+      "clientWidth": 1366,
+      "brokenImgs": 0
+    },
+    {
+      "viewport": "1366x768",
+      "route": "lab",
+      "overflow": false,
+      "scrollWidth": 1351,
+      "clientWidth": 1351,
+      "brokenImgs": 0
+    },
+    {
+      "viewport": "1366x768",
+      "route": "incidents",
+      "overflow": false,
+      "scrollWidth": 1366,
+      "clientWidth": 1366,
+      "brokenImgs": 0
+    },
+    {
+      "viewport": "768x1024",
+      "route": "welcome",
+      "overflow": false,
+      "scrollWidth": 768,
+      "clientWidth": 768,
+      "brokenImgs": 0
+    },
+    {
+      "viewport": "768x1024",
+      "route": "command-center",
+      "overflow": false,
+      "scrollWidth": 768,
+      "clientWidth": 768,
+      "brokenImgs": 0
+    },
+    {
+      "viewport": "768x1024",
+      "route": "board",
+      "overflow": false,
+      "scrollWidth": 768,
+      "clientWidth": 768,
+      "brokenImgs": 0
+    },
+    {
+      "viewport": "768x1024",
+      "route": "volunteers",
+      "overflow": false,
+      "scrollWidth": 768,
+      "clientWidth": 768,
+      "brokenImgs": 0
+    },
+    {
+      "viewport": "768x1024",
+      "route": "matrix",
+      "overflow": false,
+      "scrollWidth": 768,
+      "clientWidth": 768,
+      "brokenImgs": 0
+    },
+    {
+      "viewport": "768x1024",
+      "route": "planning",
+      "overflow": false,
+      "scrollWidth": 768,
+      "clientWidth": 768,
+      "brokenImgs": 0
+    },
+    {
+      "viewport": "768x1024",
+      "route": "lab",
+      "overflow": false,
+      "scrollWidth": 768,
+      "clientWidth": 768,
+      "brokenImgs": 0
+    },
+    {
+      "viewport": "768x1024",
+      "route": "incidents",
+      "overflow": false,
+      "scrollWidth": 768,
+      "clientWidth": 768,
+      "brokenImgs": 0
+    },
+    {
+      "viewport": "390x844",
+      "route": "welcome",
+      "overflow": false,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "brokenImgs": 0
+    },
+    {
+      "viewport": "390x844",
+      "route": "command-center",
+      "overflow": false,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "brokenImgs": 0
+    },
+    {
+      "viewport": "390x844",
+      "route": "board",
+      "overflow": false,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "brokenImgs": 0
+    },
+    {
+      "viewport": "390x844",
+      "route": "volunteers",
+      "overflow": false,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "brokenImgs": 0
+    },
+    {
+      "viewport": "390x844",
+      "route": "matrix",
+      "overflow": false,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "brokenImgs": 0
+    },
+    {
+      "viewport": "390x844",
+      "route": "planning",
+      "overflow": false,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "brokenImgs": 0
+    },
+    {
+      "viewport": "390x844",
+      "route": "lab",
+      "overflow": false,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "brokenImgs": 0
+    },
+    {
+      "viewport": "390x844",
+      "route": "incidents",
+      "overflow": false,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "brokenImgs": 0
+    },
+    {
+      "viewport": "360x800",
+      "route": "welcome",
+      "overflow": false,
+      "scrollWidth": 360,
+      "clientWidth": 360,
+      "brokenImgs": 0
+    },
+    {
+      "viewport": "360x800",
+      "route": "command-center",
+      "overflow": false,
+      "scrollWidth": 360,
+      "clientWidth": 360,
+      "brokenImgs": 0
+    },
+    {
+      "viewport": "360x800",
+      "route": "board",
+      "overflow": false,
+      "scrollWidth": 360,
+      "clientWidth": 360,
+      "brokenImgs": 0
+    },
+    {
+      "viewport": "360x800",
+      "route": "volunteers",
+      "overflow": false,
+      "scrollWidth": 360,
+      "clientWidth": 360,
+      "brokenImgs": 0
+    },
+    {
+      "viewport": "360x800",
+      "route": "matrix",
+      "overflow": false,
+      "scrollWidth": 360,
+      "clientWidth": 360,
+      "brokenImgs": 0
+    },
+    {
+      "viewport": "360x800",
+      "route": "planning",
+      "overflow": false,
+      "scrollWidth": 360,
+      "clientWidth": 360,
+      "brokenImgs": 0
+    },
+    {
+      "viewport": "360x800",
+      "route": "lab",
+      "overflow": false,
+      "scrollWidth": 360,
+      "clientWidth": 360,
+      "brokenImgs": 0
+    },
+    {
+      "viewport": "360x800",
+      "route": "incidents",
+      "overflow": false,
+      "scrollWidth": 360,
+      "clientWidth": 360,
+      "brokenImgs": 0
+    },
+    {
+      "name": "mobile_drawer_and_reduced_motion",
+      "opened": true,
+      "mode": "reduced"
+    }
+  ],
+  "errors": [],
+  "console_errors": [],
+  "failed_requests": []
+}

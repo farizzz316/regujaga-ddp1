@@ -1,7 +1,7 @@
 # Instalasi Windows
 
 1. Pasang Python 3.14 dari [python.org](https://www.python.org/downloads/windows/). Sertakan Python Launcher dan Tcl/Tk jika ingin mencoba GUI desktop lama. Buka PowerShell baru lalu jalankan `py --version`.
-2. Ambil ReguJaga dari [branch antarmuka koordinator](https://github.com/farizzz316/regujaga-ddp1/tree/feature/regujaga-v3-ui-ux-refinement). Pilih **Code → Download ZIP**, lalu **Extract All**. Dengan Git, jalankan `git clone --branch feature/regujaga-v3-ui-ux-refinement https://github.com/farizzz316/regujaga-ddp1.git`.
+2. Dari [repositori ReguJaga](https://github.com/farizzz316/regujaga-ddp1), pilih branch yang berisi Organic Intelligence lalu pilih **Code → Download ZIP** dan **Extract All**.
 3. Di folder berisi `run_web.py`, klik dua kali **JALANKAN_REGUJAGA.bat**. Launcher menginstal seluruh isi `requirements.txt` ke `.venv`. Pada instalasi pertama, koneksi internet digunakan untuk Flask, openpyxl, defusedxml, dan dependensinya. Browser dapat dipakai untuk mengunduh templat Excel meski Microsoft Excel tidak terpasang. Tunggu hingga browser membuka alamat lokal.
 4. Pilih acara demo kecil di halaman acara. Data tetap tersimpan ketika browser ditutup. Hentikan proses dengan Ctrl+C di jendela terminal setelah selesai.
 
