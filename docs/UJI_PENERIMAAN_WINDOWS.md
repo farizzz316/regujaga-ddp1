@@ -9,3 +9,5 @@ Prosedur ini mendukung Issue #10. Gunakan clone bersih dan data sintetis. Catat 
 5. Bila ada kegagalan, simpan langkah reproduksi, hasil aktual dan yang diharapkan. Tutupi nama pengguna sistem dan data pribadi pada bukti.
 
 Pengujian teknis Codex pada Linux dan CI Windows tercatat terpisah dari pengujian interaktif Hanif. Hasil dari perangkat Hanif dicatat setelah ia menjalankan dan meninjaunya sendiri.
+
+Untuk memeriksa cadangan saat aplikasi masih terbuka, simpan satu perubahan di acara A sebelum menjalankan perintah backup, lalu buat perubahan kedua setelah perintah selesai. Clone tujuan harus memuat perubahan pertama dan riwayatnya. Pengujian otomatis juga memeriksa konfigurasi SQLite WAL dengan satu transaksi yang sudah tercatat dan satu transaksi yang masih terbuka.
