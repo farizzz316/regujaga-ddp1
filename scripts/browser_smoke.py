@@ -8,7 +8,7 @@ from tempfile import TemporaryDirectory
 from threading import Thread
 
 from openpyxl import load_workbook
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 from werkzeug.serving import make_server
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
@@ -129,7 +129,7 @@ def check_import_and_draft(page, app, event, folder):
     page.keyboard.press("Home")
     assert page.get_by_role("button", name="Sebelumnya").is_disabled()
     page.get_by_role("button", name="Bandingkan algoritma").click()
-    assert page.locator("#hasil tbody tr").count() == 5
+    expect(page.locator("#hasil tbody tr")).to_have_count(5)
     page.get_by_role("button", name="Tinjau draf nominal").click()
     with app.app_context():
         assert not get_event(2)[0]["assignments"]
