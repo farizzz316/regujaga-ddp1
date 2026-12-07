@@ -134,6 +134,34 @@ class StoreTest(unittest.TestCase):
         self.assertEqual(store.get_event(self.eid), (self.state, 2))
         self.assertEqual([v["rev"] for v in store.history(self.eid)], [2, 1])
 
+    def test_online_backup_includes_committed_wal_and_excludes_uncommitted_changes(self):
+        dest = Path(self.tmp.name) / "wal-backup.sqlite3"
+        script = Path(__file__).resolve().parents[1] / "scripts" / "backup_db.py"
+        writer = sqlite3.connect(self.path)
+        self.addCleanup(writer.close)
+        self.assertEqual(writer.execute("PRAGMA journal_mode=WAL").fetchone()[0], "wal")
+        writer.execute("PRAGMA wal_autocheckpoint=0")
+        reader = sqlite3.connect(self.path)
+        self.addCleanup(reader.close)
+        reader.execute("BEGIN")
+        reader.execute("SELECT rev FROM events").fetchall()
+        store.save_event(self.eid, self.state, 1, "Revisi sudah commit")
+        self.assertGreater(Path(self.path + "-wal").stat().st_size, 0)
+
+        writer.execute("UPDATE events SET name=? WHERE id=?", ("Belum commit", self.eid))
+        try:
+            result = subprocess.run([sys.executable, str(script), self.path, str(dest)],
+                                    capture_output=True, text=True, timeout=10)
+            self.assertEqual(result.returncode, 0, result.stderr)
+        finally:
+            writer.rollback()
+
+        self.app.config["DATABASE"] = str(dest)
+        self.assertEqual(store.get_event(self.eid), (self.state, 2))
+        self.assertEqual(store.get_event(self.other)[1], 1)
+        self.assertEqual(next(e["name"] for e in store.list_events() if e["id"] == self.eid),
+                         self.state["name"])
+
     def test_derived_metadata_is_validated_for_restore(self):
         from regujaga.engine import solve
         run = solve(self.state, method="greedy")
