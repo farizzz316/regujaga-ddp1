@@ -1,61 +1,134 @@
 {% extends "base.html" %}
 {% block content %}
-<div class="page-head"><div><h1>Lab optimasi</h1><p class="muted">Bandingkan lima metode dengan data, kendala, dan prioritas acara yang sama.</p></div></div>
-<nav class="view-tabs" aria-label="Bagian Lab"><a href="#eksperimen">Eksperimen</a><a href="#hasil">Hasil perbandingan</a><a href="#strategi">Pilihan jadwal</a><a href="#jejak">Jejak keputusan</a></nav>
-<section class="panel" id="eksperimen"><h2>Eksperimen</h2>
-<details><summary>Dataset acara · {{state.name}}</summary><ul>{% for event in events %}<li><a href="{{url_for('board.lab',eid=event.id)}}">{{event.name}}</a></li>{% endfor %}</ul></details>
-<form class="toolbar" method="post" action="{{url_for('board.experiment',eid=eid)}}" data-async-feedback><input type="hidden" name="csrf_token" value="{{csrf_token()}}"><input type="hidden" name="rev" value="{{rev}}">
-<label>Batas node per pencarian<input name="nodes" type="number" value="10000" min="0" max="100000" required></label><label>Detik per pencarian<input type="number" name="seconds" step=".1" value="1" min="0" max="5" required></label>
-<button class="btn primary">Bandingkan algoritma</button></form></section>
-<section class="panel" id="hasil"><h2>Hasil perbandingan</h2>
-{% if state.benchmarks %}<p class="muted">Revisi masukan {{state.benchmark_rev}} · {{state.benchmark_total}} posisi · batas {{state.benchmark_limits[0]}} node dan {{state.benchmark_limits[1]}} detik. Jadwal aktif tetap tersedia di papan jadwal.</p>
-<div class="table-wrap"><table><thead><tr><th>Metode</th><th>Cakupan</th><th>Critical terisi</th><th>Beban puncak</th><th>Pelanggaran</th><th>Waktu (ms)</th><th>Node</th><th>Pruning</th><th>Status</th></tr></thead>
-<tbody>{% for r in state.benchmarks %}<tr><th>{{methods[r.method]}}</th><td>{{r.coverage}}/{{state.benchmark_total}}{% if state.benchmark_total %}<br><meter aria-label="Cakupan {{methods[r.method]}}" min="0" max="{{state.benchmark_total}}" value="{{r.coverage}}"></meter> {{ "%.0f"|format(100*r.coverage/state.benchmark_total) }}%{% endif %}</td><td>{{r.critical}}</td><td>{{r.max_load}}</td><td>{{r.violations}}</td><td>{{ "%.2f"|format(r.elapsed*1000) }}</td><td>{{r.nodes}}</td><td>{{r.pruned}}</td><td>{{statuses.get(r.status,r.status)}}</td></tr>{% endfor %}</tbody></table></div>
-{% for r in state.benchmarks %}<details><summary>Skor dan beban · {{methods[r.method]}}</summary><p>Skor leksikografis {{r.score}}.</p>{% if r.method=="local" %}<p>{{r.moves_tested}} langkah lokal dicoba, {{r.accepted_moves}} diterima.</p>{% endif %}<p>{% for vid,n in r.distribution.items() %}{{vid}} ({{n}}){% if not loop.last %}, {% endif %}{% endfor %}</p></details>{% endfor %}
-{% else %}<p class="empty">Belum ada hasil eksperimen. Jalankan perbandingan pada dataset acara ini.</p>{% endif %}</section>
-<section class="panel" id="strategi">
-<h2>Pilih jadwal menurut risiko</h2>
-{% if portfolio %}
-<p>Setiap orang aktif diuji bergiliran sebagai satu ketidakhadiran. Angka menunjukkan kursi yang masih terisi sebelum ada pengganti. Penugasan yang telah selesai tetap dihitung. Orang penyebab nilai terendah untuk kursi kritis dan total bisa berbeda.</p>
-<div class="table-wrap"><table><thead><tr><th>Kandidat</th><th>Kritis awal</th><th>Total awal</th><th>Kritis terburuk</th><th>Total terburuk</th></tr></thead>
-<tbody>{% for r in portfolio.rows %}<tr><th>{{methods.get(r.method,'Jadwal aktif')}}</th><td>{{r.critical}}</td><td>{{r.coverage}}</td><td>{{r.worst_critical if r.scenarios else '—'}}{% if r.scenarios %} <small class="muted">({{r.critical_witness}} absen)</small>{% endif %}</td><td>{{r.worst_total if r.scenarios else '—'}}{% if r.scenarios %} <small class="muted">({{r.total_witness}} absen)</small>{% endif %}</td></tr>{% endfor %}</tbody></table></div>
-<p class="muted">Pilihan nominal memakai skor leksikografis penjadwal. Pilihan N−1 memaksimalkan kritis terburuk, lalu total terburuk, lalu skor nominal. Jika mutu seri, jadwal aktif diutamakan, kemudian metode dengan waktu terukur paling singkat. Perbandingan berlaku untuk kandidat, revisi, dan anggaran eksperimen ini.</p>
-<div class="actions">{% for goal,method in portfolio.winners.items() %}<div><strong>{{'Nominal' if goal=='nominal' else 'Ketahanan N−1'}} · {{methods.get(method,'Jadwal aktif')}}</strong>
-{% if method!='active' %}<form method="post" action="{{url_for('board.strategy_draft',eid=eid)}}"><input type="hidden" name="csrf_token" value="{{csrf_token()}}"><input type="hidden" name="rev" value="{{rev}}"><input type="hidden" name="goal" value="{{goal}}"><button class="btn">Tinjau draf {{'nominal' if goal=='nominal' else 'N−1'}}</button></form>{% endif %}</div>{% endfor %}</div>
-{% if 'robust' not in portfolio.winners %}<p>Tidak ada relawan aktif untuk skenario satu orang absen.</p>{% endif %}
-{% else %}<p class="empty">Jalankan perbandingan pada revisi saat ini untuk melihat kandidat dan membuat draf. Usulan tersedia selama hasil eksperimen lokal ini masih tersimpan.</p>{% endif %}
-</section>
-<section class="panel" id="jejak"><h2>Jejak keputusan MRV/LCV</h2>
-<p>Telusuri pilihan pada data revisi {{ rev }} dengan anggaran 1.200 simpul dan 0,35 detik. Tampilan memuat hingga {{ trace_limit }} langkah awal. Angka berikut berasal dari pencarian khusus untuk visualisasi dan tidak mengubah jadwal.</p>
-{% if state.positions|length > max_seats or state.volunteers|length > max_people %}
-<p class="empty">Pilih acara dengan maksimal {{ max_seats }} posisi dan {{ max_people }} relawan untuk melihat jejak.</p>
-{% elif not state.positions %}<p class="empty">Tambahkan posisi atau pilih acara demo kecil.</p>
-{% else %}
-<form method="post" action="{{url_for('board.lab',eid=eid)}}#jejak"><input type="hidden" name="rev" value="{{rev}}"><input type="hidden" name="csrf_token" value="{{csrf_token()}}"><button class="btn">Jalankan jejak</button></form>
-{% endif %}
-{% if trace_result is not none %}
-<p>Hasil akhir: {{ trace_result.coverage }}/{{ state.positions|length }} posisi terisi · {{ statuses[trace_result.status] }} · {{ trace_result.nodes }} simpul · {{ trace_result.pruned }} cabang dipangkas.</p>
-{% if trace %}
-{% set titles = {'incumbent':'Perbarui jadwal terbaik','empty':'Propagasi kursi kosong','bound':'Pangkas cabang','mrv':'Pilih kursi dengan MRV','lcv':'Coba relawan menurut LCV','vacancy':'Coba cabang kursi kosong'} %}
-<div data-trace-player>
-<div class="trace-strip" hidden data-trace-strip aria-label="Pilih keputusan dalam jejak">{% for step in trace %}<button type="button" data-jump="{{loop.index0}}" title="{{loop.index}} · {{titles[step.kind]}}" aria-label="Langkah {{loop.index}} · {{titles[step.kind]}}">{{loop.index}}</button>{% endfor %}</div>
-<div class="toolbar" hidden data-trace-controls><button type="button" class="btn" data-reset>Ke awal</button><label>Tempo<select data-speed><option value="2800">Lambat</option><option value="1700" selected>Normal</option><option value="850">Cepat</option></select></label><button type="button" class="btn" data-back>Sebelumnya</button><button type="button" class="btn" data-forward>Berikutnya</button><button type="button" class="btn" data-play aria-pressed="false">Putar jejak</button><output aria-live="polite" data-trace-status></output><label>Langkah<input type="range" min="1" max="{{trace|length}}" value="1" data-step-index></label></div>
-{% for step in trace %}<article data-trace-step>
-<h3>{{loop.index}}. {{titles[step.kind]}}</h3>
-{% if step.node == 0 %}<p>Inisialisasi sebelum DFS.</p>{% else %}<p>Simpul DFS {{step.node}}.</p>{% endif %}
-{% if step.kind == 'incumbent' %}<p>Penempatan ini mengungguli hasil sebelumnya menurut urutan sasaran dan pemecah seri. Skor {{step.score|join(', ')}}.</p>
-{% elif step.kind == 'mrv' %}<p><strong>{{step.pid}}</strong> dipilih dari kursi yang masih memiliki kandidat. Jumlah kandidat yang tersisa untuk setiap kursi:</p>
-<div class="table-wrap"><table><thead><tr><th>Kursi</th><th>Kandidat tersedia</th></tr></thead><tbody>
-{% for pid,n in step.counts|dictsort %}<tr><th>{{pid}} {% if pid == step.pid %}<span class="badge info">Dipilih</span>{% endif %}</th><td><meter min="0" max="{{state.volunteers|length or 1}}" value="{{n}}" aria-label="Kandidat {{pid}}"></meter> {{n}}</td></tr>{% endfor %}</tbody></table></div>
-{% elif step.kind == 'lcv' %}<p>Coba <strong>{{step.vid}}</strong> pada {{step.pid}}. Urutan relawan dan jumlah pilihan yang hilang pada kursi lain: {% for vid,lost in step.ranking %}{{vid}} ({{lost}}){{ ', ' if not loop.last }}{% endfor %}.</p>
-<p>Kursi lain yang kehilangan opsi {{step.vid}}: {{step.lost|join(', ') or 'tidak ada'}}.</p>
-{% elif step.kind == 'empty' %}<p>{{step.empty|join(', ')}} tidak memiliki kandidat pada cabang ini.</p>
-{% elif step.kind == 'bound' %}<p>Batas atas cakupan (kritis, tinggi, total) {{step.possible|join(', ')}} kalah secara leksikografis dari jadwal terbaik {{step.best|join(', ')}}.</p>
-{% elif step.kind == 'vacancy' %}<p>Pencarian melepas pilihan sebelumnya dan menguji {{step.pid}} sebagai kursi kosong.</p>{% endif %}
-{% if step.assignment %}<p><strong>Penempatan pada langkah ini</strong></p><div class="actions">{% for pid,vid in step.assignment|dictsort %}<span class="badge info">{{pid}} → {{vid}}</span>{% endfor %}</div>{% else %}<p class="muted">Belum ada kursi terisi pada langkah ini.</p>{% endif %}
-</article>{% endfor %}
+<div class="page-head">
+  <div>
+    <div class="cc-kicker-sm">Studio Algoritma &amp; Benchmark · Revisi {{ rev }}</div>
+    <h1>Lab optimasi</h1>
+    <p>Bandingkan lima metode dengan data, kendala, dan prioritas acara yang sama, lalu telusuri trace keputusan MRV/LCV aktual.</p>
+  </div>
+  <a class="btn" href="{{ url_for('board.schedule', eid=eid) }}">Buka papan jadwal</a>
 </div>
-{% else %}<p>Penelusuran selesai tanpa langkah keputusan tambahan untuk ditampilkan.</p>{% endif %}{% endif %}
+
+<nav class="view-tabs" aria-label="Bagian Lab">
+  <a href="#eksperimen">Eksperimen</a>
+  <a href="#hasil">Hasil perbandingan</a>
+  <a href="#strategi">Pilihan jadwal</a>
+  <a href="#jejak">Jejak keputusan</a>
+</nav>
+
+<section class="panel bento-card" id="eksperimen">
+  <div class="panel-head">
+    <div>
+      <div class="cc-kicker-sm">Benchmark Lima Metode</div>
+      <h2>Eksperimen</h2>
+    </div>
+  </div>
+  <details><summary>Dataset acara · {{state.name}}</summary><ul>{% for event in events %}<li><a href="{{url_for('board.lab',eid=event.id)}}">{{event.name}}</a></li>{% endfor %}</ul></details>
+  <form class="toolbar" method="post" action="{{url_for('board.experiment',eid=eid)}}" data-async-feedback style="margin-top:10px">
+    <input type="hidden" name="csrf_token" value="{{csrf_token()}}"><input type="hidden" name="rev" value="{{rev}}">
+    <label>Batas node per pencarian<input name="nodes" type="number" value="10000" min="0" max="100000" required></label>
+    <label>Detik per pencarian<input name="seconds" type="number" step=".1" value="1" min="0" max="5" required></label>
+    <button class="btn primary">Bandingkan algoritma</button>
+  </form>
+</section>
+
+<section class="panel bento-card" id="hasil">
+  <div class="panel-head">
+    <div>
+      <div class="cc-kicker-sm">Komparasi Objektif &amp; Runtime</div>
+      <h2>Hasil perbandingan</h2>
+    </div>
+    {% if state.benchmarks %}<span class="badge info">Revisi {{state.benchmark_rev}} · {{state.benchmark_total}} posisi</span>{% endif %}
+  </div>
+  {% if state.benchmarks %}
+  {% set bench_crit_total = state.positions.values()|selectattr('priority','equalto','Critical')|list|length if not benchmark_stale else none %}
+  {% if benchmark_stale %}
+  <p class="notice warning" role="status">Hasil di bawah dihitung pada revisi {{state.benchmark_rev}} ({{state.benchmark_total}} posisi), sedangkan revisi aktif saat ini adalah {{rev}} ({{state.positions|length}} posisi). Jalankan ulang perbandingan untuk data terbaru.</p>
+  {% endif %}
+  <p class="muted">Batas eksperimen: {{state.benchmark_limits[0]}} node dan {{state.benchmark_limits[1]}} detik per metode. Jadwal aktif tetap tersedia di papan jadwal.</p>
+  <div class="table-wrap"><table><thead><tr><th>Metode</th><th>Cakupan</th><th>Critical terisi</th><th>Beban puncak</th><th>Pelanggaran</th><th>Waktu (ms)</th><th>Node</th><th>Pruning</th><th>Status</th></tr></thead>
+  <tbody>{% for r in state.benchmarks %}<tr>
+    <th>{{methods[r.method]}}</th>
+    <td>{{r.coverage}}/{{state.benchmark_total}}{% if state.benchmark_total %}<br><meter aria-label="Cakupan {{methods[r.method]}}" min="0" max="{{state.benchmark_total}}" value="{{r.coverage}}"></meter> <span class="oi-mono-cell">{{ "%.0f"|format(100*r.coverage/state.benchmark_total) }}%</span>{% endif %}</td>
+    <td>{{r.critical}}{% if bench_crit_total is not none %}/{{bench_crit_total}}{% endif %}</td><td>{{r.max_load}}</td><td>{{r.violations}}</td>
+    <td class="oi-mono-cell">{{ "%.2f"|format(r.elapsed*1000) }}</td><td class="oi-mono-cell">{{r.nodes}}</td><td class="oi-mono-cell">{{r.pruned}}</td>
+    <td><span class="badge {{ 'success' if r.status=='optimal' else 'info' }}">{{statuses.get(r.status,r.status)}}</span></td>
+  </tr>{% endfor %}</tbody></table></div>
+  {% for r in state.benchmarks %}<details><summary>Skor dan beban · {{methods[r.method]}}</summary><p>Skor leksikografis {{r.score}}.</p>{% if r.method=="local" %}<p>{{r.moves_tested}} langkah lokal dicoba, {{r.accepted_moves}} diterima.</p>{% endif %}<p>{% for vid,n in r.distribution.items() %}{{vid}} ({{n}}){{', ' if not loop.last}}{% endfor %}</p></details>{% endfor %}
+  {% else %}<p class="empty">Belum ada hasil eksperimen. Jalankan perbandingan pada dataset acara ini.</p>{% endif %}
+</section>
+
+<section class="panel bento-card" id="strategi">
+  <div class="panel-head">
+    <div>
+      <div class="cc-kicker-sm">Portofolio Ketahanan</div>
+      <h2>Pilih jadwal menurut risiko</h2>
+    </div>
+  </div>
+  {% if portfolio %}
+  <p>Setiap orang aktif diuji bergiliran sebagai satu ketidakhadiran. Angka menunjukkan kursi yang masih terisi sebelum ada pengganti. Penugasan yang telah selesai tetap dihitung. Orang penyebab nilai terendah untuk kursi kritis dan total bisa berbeda.</p>
+  <div class="table-wrap"><table><thead><tr><th>Kandidat</th><th>Kritis awal</th><th>Total awal</th><th>Kritis terburuk</th><th>Total terburuk</th></tr></thead>
+  <tbody>{% for r in portfolio.rows %}<tr><th>{{methods.get(r.method,'Jadwal aktif')}}</th><td>{{r.critical}}</td><td>{{r.coverage}}</td><td>{{r.worst_critical if r.scenarios else '—'}}{% if r.scenarios %} <small class="muted">({{r.critical_witness}} absen)</small>{% endif %}</td><td>{{r.worst_total if r.scenarios else '—'}}{% if r.scenarios %} <small class="muted">({{r.total_witness}} absen)</small>{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+  <p class="muted" style="margin-top:10px">Pilihan nominal memakai skor leksikografis penjadwal. Pilihan N−1 memaksimalkan kritis terburuk, lalu total terburuk, lalu skor nominal. Jika mutu seri, jadwal aktif diutamakan, kemudian metode dengan waktu terukur paling singkat. Perbandingan berlaku untuk kandidat, revisi, dan anggaran eksperimen ini.</p>
+  <div class="actions" style="margin-top:12px">{% for goal,method in portfolio.winners.items() %}<div class="oi-winner-chip"><strong>{{'Nominal' if goal=='nominal' else 'Ketahanan N−1'}} · {{methods.get(method,'Jadwal aktif')}}</strong>
+  {% if method!='active' %}<form method="post" action="{{url_for('board.strategy_draft',eid=eid)}}"><input type="hidden" name="csrf_token" value="{{csrf_token()}}"><input type="hidden" name="rev" value="{{rev}}"><input type="hidden" name="goal" value="{{goal}}"><button class="btn">Tinjau draf {{'nominal' if goal=='nominal' else 'N−1'}}</button></form>{% endif %}</div>{% endfor %}</div>
+  {% if 'robust' not in portfolio.winners %}<p>Tidak ada relawan aktif untuk skenario satu orang absen.</p>{% endif %}
+  {% else %}<p class="empty">Jalankan perbandingan pada revisi saat ini untuk melihat kandidat dan membuat draf. Usulan tersedia selama hasil eksperimen lokal ini masih tersimpan.</p>{% endif %}
+</section>
+
+<section class="panel bento-card" id="jejak">
+  <div class="panel-head">
+    <div>
+      <div class="cc-kicker-sm">Visualisasi Trace Aktual · Maks {{ max_seats }} Kursi / {{ max_people }} Relawan</div>
+      <h2>Jejak keputusan MRV/LCV</h2>
+    </div>
+    <span class="badge info">Maks {{ trace_limit }} langkah awal</span>
+  </div>
+  <p>Telusuri pilihan aktual pada data revisi {{ rev }} dengan anggaran 1.200 simpul dan 0,35 detik. Tampilan memuat hingga {{ trace_limit }} langkah awal dan tidak menggambarkan seluruh pohon pencarian apabila anggaran atau batas capture tercapai.</p>
+  {% if state.positions|length > max_seats or state.volunteers|length > max_people %}
+  <p class="empty">Pilih acara dengan maksimal {{ max_seats }} posisi dan {{ max_people }} relawan untuk melihat jejak.</p>
+  {% elif not state.positions %}<p class="empty">Tambahkan posisi atau pilih acara demo kecil.</p>
+  {% else %}
+  <form method="post" action="{{url_for('board.lab',eid=eid)}}#jejak"><input type="hidden" name="rev" value="{{rev}}"><input type="hidden" name="csrf_token" value="{{csrf_token()}}"><button class="btn primary">Jalankan jejak</button></form>
+  {% endif %}
+  {% if trace_result is not none %}
+  <div class="oi-last-run" style="margin-top:12px">
+    <span>Cakupan: <strong>{{ trace_result.coverage }}/{{ state.positions|length }}</strong></span>
+    <span>Status: <strong>{{ statuses[trace_result.status] }}</strong></span>
+    <span>Simpul: <strong>{{ trace_result.nodes }}</strong></span>
+    <span>Dipangkas: <strong>{{ trace_result.pruned }}</strong></span>
+  </div>
+  {% if trace %}
+  {% set titles = {'incumbent':'Perbarui jadwal terbaik','empty':'Propagasi kursi kosong','bound':'Pangkas cabang','mrv':'Pilih kursi dengan MRV','lcv':'Coba relawan menurut LCV','vacancy':'Coba cabang kursi kosong'} %}
+  <div data-trace-player style="margin-top:14px">
+    <div class="trace-strip" hidden data-trace-strip aria-label="Pilih keputusan dalam jejak">{% for step in trace %}<button type="button" data-jump="{{loop.index0}}" title="{{loop.index}} · {{titles[step.kind]}}" aria-label="Langkah {{loop.index}} · {{titles[step.kind]}}">{{loop.index}}</button>{% endfor %}</div>
+    <div class="toolbar" hidden data-trace-controls style="margin-top:10px">
+      <button type="button" class="btn" data-reset>Ke awal</button>
+      <label>Tempo<select data-speed><option value="2800">Lambat</option><option value="1700" selected>Normal</option><option value="850">Cepat</option></select></label>
+      <button type="button" class="btn" data-back>Sebelumnya</button>
+      <button type="button" class="btn" data-forward>Berikutnya</button>
+      <button type="button" class="btn primary" data-play aria-pressed="false">Putar jejak</button>
+      <output aria-live="polite" data-trace-status></output>
+      <label>Langkah<input type="range" min="1" max="{{trace|length}}" value="1" data-step-index></label>
+    </div>
+    {% for step in trace %}<article data-trace-step>
+      <div class="oi-trace-head">
+        <h3>{{loop.index}}. {{titles[step.kind]}}</h3>
+        <span class="badge info">{{ 'Inisialisasi DFS' if step.node == 0 else 'Simpul DFS ' ~ step.node }}</span>
+      </div>
+      {% if step.kind == 'incumbent' %}<p>Penempatan ini mengungguli hasil sebelumnya menurut urutan sasaran dan pemecah seri. Skor {{step.score|join(', ')}}.</p>
+      {% elif step.kind == 'mrv' %}<p><strong>{{step.pid}}</strong> dipilih dari kursi yang masih memiliki kandidat. Jumlah kandidat yang tersisa untuk setiap kursi:</p>
+      <div class="table-wrap"><table><thead><tr><th>Kursi</th><th>Kandidat tersedia</th></tr></thead><tbody>
+      {% for pid,n in step.counts|dictsort %}<tr><th>{{pid}} {% if pid == step.pid %}<span class="badge info">Dipilih MRV</span>{% endif %}</th><td><meter min="0" max="{{state.volunteers|length or 1}}" value="{{n}}" aria-label="Kandidat {{pid}}"></meter> {{n}}</td></tr>{% endfor %}</tbody></table></div>
+      {% elif step.kind == 'lcv' %}<p>Coba <strong>{{step.vid}}</strong> pada {{step.pid}}. Urutan relawan dan jumlah pilihan yang hilang pada kursi lain: {% for vid,lost in step.ranking %}{{vid}} ({{lost}}){{ ', ' if not loop.last }}{% endfor %}.</p>
+      <p>Kursi lain yang kehilangan opsi {{step.vid}}: {{step.lost|join(', ') or 'tidak ada'}}.</p>
+      {% elif step.kind == 'empty' %}<p>{{step.empty|join(', ')}} tidak memiliki kandidat pada cabang ini.</p>
+      {% elif step.kind == 'bound' %}<p>Batas atas cakupan (kritis, tinggi, total) {{step.possible|join(', ')}} kalah secara leksikografis dari jadwal terbaik {{step.best|join(', ')}}.</p>
+      {% elif step.kind == 'vacancy' %}<p>Pencarian melepas pilihan sebelumnya dan menguji {{step.pid}} sebagai kursi kosong.</p>{% endif %}
+      {% if step.assignment %}<p><strong>Penempatan pada langkah ini</strong></p><div class="actions">{% for pid,vid in step.assignment|dictsort %}<span class="badge success">{{pid}} → {{vid}}</span>{% endfor %}</div>{% else %}<p class="muted">Belum ada kursi terisi pada langkah ini.</p>{% endif %}
+    </article>{% endfor %}
+  </div>
+  {% else %}<p>Penelusuran selesai tanpa langkah keputusan tambahan untuk ditampilkan.</p>{% endif %}{% endif %}
 </section>
 {% endblock %}
 {% block scripts %}<script defer src="{{url_for('static',filename='trace.js')}}"></script>{% endblock %}

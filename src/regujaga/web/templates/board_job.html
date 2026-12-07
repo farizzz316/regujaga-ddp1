@@ -1,3 +1,14 @@
 {% extends "base.html" %}
-{% block content %}<section class="panel" role="status"><h1>Perhitungan berlangsung</h1><div class="job-loading" aria-hidden="true"></div><p>Hasil akan muncul saat pencarian selesai. Anda dapat tetap membuka halaman acara lain.</p>
-<a class="btn" href="{{request.path}}">Periksa hasil</a></section>{% endblock %}
+{% block content %}
+<section class="panel bento-card oi-job-panel" role="status">
+  <div class="cc-kicker-sm">Solver Sedang Bekerja</div>
+  <h1>Perhitungan berlangsung</h1>
+  <div class="skeleton-panel" aria-hidden="true">
+    <div class="skeleton-line w-40"></div>
+    <div class="skeleton-line w-90"></div>
+    <div class="skeleton-line w-75"></div>
+  </div>
+  <p style="margin-top:14px">Hasil akan muncul saat pencarian selesai. Anda dapat tetap membuka halaman acara lain tanpa kehilangan data.</p>
+  <div class="actions"><a class="btn primary" href="{{request.path}}">Periksa hasil</a><a class="btn" href="/e/{{eid}}/board">Kembali ke papan</a></div>
+</section>
+{% endblock %}

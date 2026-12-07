@@ -1,17 +1,56 @@
 {% extends 'base.html' %}{% from 'roster_macros.html' import hidden,text,select with context %}
-{% block content %}<div class="page-head"><h1>Pengaturan acara</h1><a class="btn" href="/events">Daftar acara</a></div>
-<section class="panel"><form method="post" class="stack">{{ hidden(rev) }}<input type="hidden" name="action" value="save">
-<fieldset><legend>Identitas acara</legend><div class="form-grid">{{ text('name','Nama acara',state.name,true) }}{{ text('date','Tanggal',state.date,false,'date') }}
-{{ text('location','Lokasi',state.location) }}{{ select('status','Status saat disimpan',statuses,state.status) }}
-</div></fieldset><fieldset><legend>Jam operasi dan pembagian tugas</legend><div class="form-grid">{{ text('opens','Jam buka',state.opens|roster_clock,true) }}{{ text('closes','Jam tutup',state.closes|roster_clock,true) }}
-{{ text('travel','Perpindahan antarlokasi (menit)',state.travel,true,'number','min="0" max="1440"') }}
-{{ text('divisions','Divisi (pisahkan dengan ;)',state.divisions|join('; ')) }}
-{{ text('categories','Kategori posisi (pisahkan dengan ;)',state.categories|join('; ')) }}</div></fieldset>
-<label>Deskripsi<textarea name="description">{{ state.description }}</textarea></label>
-<button class="btn primary">Simpan pengaturan</button></form></section>
-<div class="grid-2"><section class="panel"><h2>Duplikasi konfigurasi</h2><form class="stack" method="post">{{ hidden(rev) }}<input type="hidden" name="action" value="duplicate">
-<p class="muted">Salin pengaturan, divisi, dan posisi ke acara baru. Daftar relawan dan jadwal mulai kosong.</p>
-{{ text('new_name','Nama acara baru',state.name ~ ' (salinan)',true) }}<button class="btn">Duplikasi</button></form></section>
-<section class="panel caution-zone"><h2>Arsipkan acara</h2><form method="post" class="stack" data-confirm="Arsipkan acara ini?">{{ hidden(rev) }}
-<input type="hidden" name="action" value="archive"><label><input type="checkbox" name="confirmed" value="yes" required> Konfirmasi arsip {{ state.name }}</label>
-<button class="btn danger">Arsipkan acara</button></form></section></div>{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <div class="cc-kicker-sm">Konfigurasi Acara · Revisi {{ rev }}</div>
+    <h1>Pengaturan acara</h1>
+    <p>{{ state.name }} · {{ state.opens|roster_clock }}–{{ state.closes|roster_clock }} · Perpindahan antarlokasi {{ state.travel }} menit</p>
+  </div>
+  <a class="btn" href="/events">Daftar acara</a>
+</div>
+
+<section class="panel bento-card">
+  <form method="post" class="stack">{{ hidden(rev) }}<input type="hidden" name="action" value="save">
+    <fieldset><legend>Identitas acara</legend><div class="form-grid">{{ text('name','Nama acara',state.name,true) }}{{ text('date','Tanggal',state.date,false,'date') }}
+      {{ text('location','Lokasi',state.location) }}{{ select('status','Status saat disimpan',statuses,state.status) }}
+    </div></fieldset>
+    <fieldset><legend>Jam operasi dan pembagian tugas</legend><div class="form-grid">{{ text('opens','Jam buka',state.opens|roster_clock,true) }}{{ text('closes','Jam tutup',state.closes|roster_clock,true) }}
+      {{ text('travel','Perpindahan antarlokasi (menit)',state.travel,true,'number','min="0" max="1440"') }}
+      {{ text('divisions','Divisi (pisahkan dengan ;)',state.divisions|join('; ')) }}
+      {{ text('categories','Kategori posisi (pisahkan dengan ;)',state.categories|join('; ')) }}
+    </div></fieldset>
+    <label>Deskripsi<textarea name="description">{{ state.description }}</textarea></label>
+    <div><button class="btn primary">Simpan pengaturan</button></div>
+  </form>
+</section>
+
+<div class="grid-2" style="margin-top:16px">
+  <section class="panel bento-card">
+    <div class="cc-kicker-sm">Templat Acara</div>
+    <h2>Duplikasi konfigurasi</h2>
+    <form class="stack" method="post">{{ hidden(rev) }}<input type="hidden" name="action" value="duplicate">
+      <p class="muted">Salin pengaturan, divisi, dan posisi ke acara baru. Daftar relawan dan jadwal mulai kosong.</p>
+      {{ text('new_name','Nama acara baru',state.name ~ ' (salinan)',true) }}
+      <div><button class="btn">Duplikasi</button></div>
+    </form>
+  </section>
+  <section class="panel bento-card caution-zone">
+    <div class="cc-kicker-sm">Tindakan Permanen</div>
+    <h2>Arsipkan atau hapus acara</h2>
+    <form method="post" class="stack" data-confirm="Arsipkan acara ini?">{{ hidden(rev) }}
+      <input type="hidden" name="action" value="archive">
+      <p class="muted">Acara yang diarsipkan tetap dapat dibaca sebagai arsip tanpa mengubah riwayat revisi.</p>
+      <label class="oi-check-field"><input type="checkbox" name="confirmed" value="yes" required> Konfirmasi arsip {{ state.name }}</label>
+      <div><button class="btn danger">Arsipkan acara</button></div>
+    </form>
+    <div class="oi-danger-divider">
+      <form method="post" class="stack" data-confirm="Hapus permanen acara ini beserta seluruh riwayat, penugasan, dan peta?">{{ hidden(rev) }}
+        <input type="hidden" name="action" value="delete">
+        <p class="muted">Menghapus acara akan membersihkan seluruh versi SQLite, draf, foto profil, dan konfigurasi peta acara ini.</p>
+        <label class="oi-check-field"><input type="checkbox" name="confirmed" value="yes" required> Konfirmasi hapus permanen {{ state.name }}</label>
+        <div><button class="btn danger-action">Hapus acara permanen</button></div>
+      </form>
+    </div>
+  </section>
+</div>
+{% endblock %}

@@ -309,7 +309,7 @@ import {
         if (chartEl) {
           chartEl.hidden = !active;
           if (active && !prefersReducedMotion()) {
-            const bars = $$(".bar-fill", chartEl);
+            const bars = $$(".cc-seg-reg, .cc-seg-res, .bar-fill", chartEl);
             if (bars.length) {
               animate(
                 bars,
@@ -574,4 +574,275 @@ import {
     if (table.hasAttribute("tabindex")) table.dataset.fixedTabstop = "";
     tableObserver.observe(table);
   });
+
+  /* ---------- Contextual Tooltip for Avatars & Zone Markers ---------- */
+  let contextTip = null;
+  function showContextTip(target) {
+    const text = target?.dataset?.tip;
+    if (!text) return;
+    if (!contextTip) {
+      contextTip = document.createElement("div");
+      contextTip.className = "rj-floating-tip";
+      contextTip.setAttribute("role", "tooltip");
+      document.body.appendChild(contextTip);
+    }
+    contextTip.textContent = text;
+    contextTip.hidden = false;
+    const rect = target.getBoundingClientRect();
+    const tipRect = contextTip.getBoundingClientRect();
+    const top = Math.max(8, rect.top - tipRect.height - 8);
+    const left = Math.min(
+      window.innerWidth - tipRect.width - 12,
+      Math.max(12, rect.left + rect.width / 2 - tipRect.width / 2)
+    );
+    contextTip.style.top = `${top}px`;
+    contextTip.style.left = `${left}px`;
+  }
+  function hideContextTip() {
+    if (contextTip) contextTip.hidden = true;
+  }
+  document.addEventListener("pointerover", (e) => {
+    const el = e.target.closest?.(".rj-avatar[data-tip], .cc-zone-marker[data-tip]");
+    if (el) showContextTip(el);
+  });
+  document.addEventListener("pointerout", (e) => {
+    const el = e.target.closest?.(".rj-avatar[data-tip], .cc-zone-marker[data-tip]");
+    if (el && !el.contains(e.relatedTarget)) hideContextTip();
+  });
+  document.addEventListener("focusin", (e) => {
+    const el = e.target.closest?.(".rj-avatar[data-tip], .cc-zone-marker[data-tip]");
+    if (el) showContextTip(el);
+  });
+  document.addEventListener("focusout", (e) => {
+    const el = e.target.closest?.(".rj-avatar[data-tip], .cc-zone-marker[data-tip]");
+    if (el) hideContextTip();
+  });
+
+  /* ---------- Inline Photo Upload Preview (Volunteers Form & Profile) ---------- */
+  const MAX_AVATAR_BYTES = 512 * 1024;
+  const ALLOWED_IMAGE_TYPES = new Set(["image/png", "image/jpeg", "image/webp"]);
+  $$("[data-photo-field]").forEach((field) => {
+    const input = field.querySelector("[data-photo-input]");
+    if (!input) return;
+    const note = field.querySelector("[data-photo-preview-note]");
+    const avatarEl = field.closest(".rj-form-photo-row, .oi-profile-card")?.querySelector(".rj-avatar");
+    input.addEventListener("change", () => {
+      const file = input.files?.[0];
+      if (!file) return;
+      if (!ALLOWED_IMAGE_TYPES.has(file.type) || file.size > MAX_AVATAR_BYTES) {
+        input.value = "";
+        if (note) {
+          note.textContent = "Gunakan gambar PNG, JPEG, atau WebP maksimal 512 KB.";
+          note.hidden = false;
+        }
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        const dataUrl = String(reader.result);
+        const probe = new Image();
+        probe.onload = () => {
+          if (avatarEl) {
+            let img = avatarEl.querySelector("img");
+            const init = avatarEl.querySelector(".rj-avatar-initials");
+            if (!img) {
+              img = document.createElement("img");
+              img.alt = "Pratinjau foto profil";
+              avatarEl.prepend(img);
+            }
+            img.src = dataUrl;
+            img.hidden = false;
+            if (init) init.hidden = true;
+          }
+          if (note) {
+            note.textContent = `Pratinjau: ${file.name} (${probe.naturalWidth}×${probe.naturalHeight}, ${Math.max(1, Math.round(file.size / 1024))} KB)`;
+            note.hidden = false;
+          }
+        };
+        probe.onerror = () => {
+          input.value = "";
+          if (note) {
+            note.textContent = "Berkas gambar rusak atau tidak dapat didekode oleh browser.";
+            note.hidden = false;
+          }
+        };
+        probe.src = dataUrl;
+      };
+      reader.readAsDataURL(file);
+    });
+  });
+
+  /* ---------- Global Volunteer Profile Drawer ---------- */
+  const drawer = $("#volunteer-drawer");
+  if (drawer) {
+    const dName = $("[data-drawer-name]", drawer);
+    const dKicker = $("[data-drawer-kicker]", drawer);
+    const dPills = $("[data-drawer-pills]", drawer);
+    const dAvatarBox = $("[data-drawer-avatar]", drawer);
+    const dImg = $("[data-drawer-img]", drawer);
+    const dInit = $("[data-drawer-initials]", drawer);
+    const dPrevBox = $("[data-drawer-preview-box]", drawer);
+    const dPrevImg = $("[data-drawer-preview-img]", drawer);
+    const dPrevInit = $("[data-drawer-preview-initials]", drawer);
+    const dPrevStatus = $("[data-drawer-preview-status]", drawer);
+    const dUploadForm = $("[data-drawer-upload-form]", drawer);
+    const dRemoveForm = $("[data-drawer-remove-form]", drawer);
+    const dFile = $("[data-drawer-file]", drawer);
+    const dSaveBtn = $("[data-drawer-save-photo]", drawer);
+    const dUploadLabel = $("[data-drawer-upload-label]", drawer);
+    const dErr = $("[data-drawer-photo-error]", drawer);
+    const dStats = $("[data-drawer-stats]", drawer);
+    const dDetail = $("[data-drawer-detail]", drawer);
+    const dFull = $("[data-drawer-full-link]", drawer);
+    const dEdit = $("[data-drawer-edit-link]", drawer);
+
+    const setAvatarBox = (box, img, init, av) => {
+      box.className = box.className.replace(/\btone-\d\b/, `tone-${av.tone || 0}`);
+      init.textContent = av.initials || "?";
+      if (av.has_photo && av.src) {
+        img.src = av.src;
+        img.alt = av.name;
+        img.hidden = false;
+        init.hidden = true;
+      } else {
+        img.hidden = true;
+        img.removeAttribute("src");
+        init.hidden = false;
+      }
+    };
+
+    const escapeHtml = (val) =>
+      String(val ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+
+    const openDrawerFor = async (eid, vid) => {
+      hideContextTip();
+      dErr.hidden = true;
+      dPrevStatus.hidden = true;
+      dFile.value = "";
+      dSaveBtn.disabled = true;
+      dName.textContent = "Memuat profil…";
+      dPills.innerHTML = "";
+      dStats.innerHTML = "";
+      dDetail.innerHTML = "";
+      if (!drawer.open) {
+        drawer.showModal();
+        if (!prefersReducedMotion()) {
+          animate(drawer, { x: [28, 0], opacity: [0, 1] }, { duration: MOTION_DURATION.standard, ease: MOTION_EASE.out });
+        }
+      }
+      try {
+        const res = await fetch(`/e/${eid}/volunteers/${encodeURIComponent(vid)}/card`, {
+          headers: { Accept: "application/json" },
+        });
+        if (!res.ok) throw new Error("Gagal memuat profil relawan.");
+        const data = await res.json();
+        dKicker.textContent = `Profil Relawan · ${data.id}`;
+        dName.textContent = data.name;
+        const statusCls = data.status === "active" || data.status === "present" ? "success" : "warning";
+        dPills.innerHTML =
+          `<span class="badge">${escapeHtml(data.division)}</span>` +
+          `<span class="badge ${statusCls}">${escapeHtml(data.status_label)}</span>` +
+          (data.reserve ? `<span class="badge info">Cadangan</span>` : "");
+        setAvatarBox(dAvatarBox, dImg, dInit, data.avatar);
+        setAvatarBox(dPrevBox, dPrevImg, dPrevInit, data.avatar);
+        dUploadForm.action = data.photo_url;
+        dRemoveForm.action = data.photo_url;
+        $("[data-drawer-rev]", drawer).value = String(data.rev);
+        $("[data-drawer-rev-remove]", drawer).value = String(data.rev);
+        const currentUrl = location.pathname + location.search;
+        $("[data-drawer-next]", drawer).value = currentUrl;
+        $("[data-drawer-next-remove]", drawer).value = currentUrl;
+        dUploadLabel.textContent = data.avatar.has_photo ? "Ganti foto" : "Unggah foto";
+        dRemoveForm.hidden = !data.avatar.has_photo;
+        dFull.href = data.profile_url;
+        dEdit.href = data.edit_url;
+
+        dStats.innerHTML =
+          `<div><dt>Tugas terjadwal</dt><dd>${data.used_tasks} / ${data.max_tasks}</dd></div>` +
+          `<div><dt>Durasi bertugas</dt><dd>${data.used_minutes} / ${data.max_minutes} mnt</dd></div>`;
+
+        const skillsText = Object.entries(data.skills || {})
+          .map(([k, v]) => `${escapeHtml(k)} (Lv.${v})`)
+          .join(" · ") || "Belum tercatat";
+        const shiftsHtml = (data.shifts || []).length
+          ? `<div class="oi-shift-chips">${data.shifts
+              .map(
+                (s) =>
+                  `<a class="oi-shift-chip" href="${escapeHtml(s.url)}"><strong>${escapeHtml(s.name)}</strong><span>${escapeHtml(s.start)}–${escapeHtml(s.end)} · ${escapeHtml(s.location)}</span></a>`
+              )
+              .join("")}</div>`
+          : `<p class="muted" style="margin:6px 0 0">Belum ada shift aktif untuk relawan ini.</p>`;
+        dDetail.innerHTML =
+          `<p><strong>Keterampilan:</strong> ${skillsText}</p>` +
+          `<p><strong>Ketersediaan:</strong> ${escapeHtml(data.availability || "—")} · <strong>Jeda min:</strong> ${data.rest} mnt</p>` +
+          (data.notes ? `<p class="muted">${escapeHtml(data.notes)}</p>` : "") +
+          `<div style="margin-top:10px"><strong>Penugasan Aktif (${data.shifts.length})</strong>${shiftsHtml}</div>`;
+      } catch (err) {
+        dName.textContent = "Profil tidak tersedia";
+        dErr.textContent = err?.message || "Terjadi kesalahan saat memuat profil.";
+        dErr.hidden = false;
+      }
+    };
+
+    dFile?.addEventListener("change", () => {
+      dErr.hidden = true;
+      const file = dFile.files?.[0];
+      if (!file) {
+        dSaveBtn.disabled = true;
+        dPrevStatus.hidden = true;
+        return;
+      }
+      if (!ALLOWED_IMAGE_TYPES.has(file.type)) {
+        dErr.textContent = "Format berkas harus PNG, JPEG, atau WebP.";
+        dErr.hidden = false;
+        dFile.value = "";
+        dSaveBtn.disabled = true;
+        return;
+      }
+      if (file.size > MAX_AVATAR_BYTES) {
+        dErr.textContent = "Ukuran foto melebihi batas maksimum 512 KB.";
+        dErr.hidden = false;
+        dFile.value = "";
+        dSaveBtn.disabled = true;
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        const dataUrl = String(reader.result);
+        const probe = new Image();
+        probe.onload = () => {
+          dPrevImg.src = dataUrl;
+          dPrevImg.hidden = false;
+          dPrevInit.hidden = true;
+          dPrevStatus.textContent = `Pratinjau: ${file.name} (${probe.naturalWidth}×${probe.naturalHeight}, ${Math.max(1, Math.round(file.size / 1024))} KB)`;
+          dPrevStatus.hidden = false;
+          dSaveBtn.disabled = false;
+        };
+        probe.onerror = () => {
+          dErr.textContent = "Berkas gambar rusak atau tidak dapat didekode oleh browser.";
+          dErr.hidden = false;
+          dFile.value = "";
+          dPrevStatus.hidden = true;
+          dSaveBtn.disabled = true;
+        };
+        probe.src = dataUrl;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    $("[data-drawer-close]", drawer)?.addEventListener("click", () => drawer.close());
+    drawer.addEventListener("click", (e) => {
+      if (e.target === drawer) drawer.close();
+    });
+    document.addEventListener("click", (e) => {
+      const trigger = e.target.closest?.("[data-volunteer-drawer]");
+      if (!trigger || e.metaKey || e.ctrlKey || e.shiftKey) return;
+      const eid = trigger.dataset.eid;
+      const vid = trigger.dataset.volunteerDrawer;
+      if (eid && vid) {
+        e.preventDefault();
+        openDrawerFor(eid, vid);
+      }
+    });
+  }
 })();

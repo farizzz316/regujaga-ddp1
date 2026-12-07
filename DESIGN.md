@@ -1,6 +1,6 @@
 # Merancang ruang kerja koordinator
 
-Arah antarmuka saat ini memakai Atlas Penugasan. Peta kursi dan interval, graf perubahan, sumber visual, serta pengujian dijelaskan dalam [rancangan Atlas](docs/ATLAS_PENUGASAN.md).
+Organic Intelligence memakai hijau hutan, permukaan gading, aksen lime, dan garis kontur emas. Command Center menampilkan denah per acara, cakupan posisi kritis per sesi, dan akses ke profil relawan. Atlas Penugasan mendokumentasikan tahap rancangan sebelumnya. Peta kursi dan interval, graf perubahan, sumber visual, serta pengujian dijelaskan dalam [rancangan Atlas](docs/ATLAS_PENUGASAN.md).
 
 ## Riwayat Botanical Command
 

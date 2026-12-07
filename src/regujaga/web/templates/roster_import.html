@@ -1,36 +1,73 @@
 {% extends 'base.html' %}{% from 'roster_macros.html' import hidden with context %}
-{% block content %}<div class="page-head"><h1>Impor relawan dan posisi</h1><div class="actions"><a class="btn" href="{{url_for('roster.import_template',eid=eid,kind='xlsx')}}">Unduh templat Excel</a></div></div>
-<ol class="step-list" aria-label="Tahap impor"><li {% if not preview %}aria-current="step"{% endif %}>1. Pilih berkas</li><li {% if preview %}aria-current="step"{% endif %}>2. Periksa data</li><li>3. Simpan ke acara</li></ol>
-<ol class="import-stages" aria-label="Tahap impor"><li {{'aria-current=step' if not preview}}>Pilih berkas</li><li {{'aria-current=step' if preview}}>Periksa pratinjau</li><li>Konfirmasi simpan</li></ol>
-<section class="panel"><h2>Pilih berkas</h2><p>Sertakan dua tabel dengan skema yang sama. Impor menambahkan ID baru setelah Anda menyetujui pratinjau.</p>
-<form method="post" enctype="multipart/form-data" data-async-feedback class="stack" action="#preview-impor">{{ hidden(rev) }}<input type="hidden" name="action" value="preview">
-<label hidden data-format-choice>Format unggahan<select><option value="xlsx">Workbook Excel (.xlsx)</option><option value="csv">Dua berkas CSV</option></select></label>
-<fieldset data-format="xlsx"><legend>Buku kerja Excel</legend><label>Workbook dengan sheet volunteers dan positions<input type="file" name="workbook" accept=".xlsx"></label></fieldset>
-<fieldset data-format="csv"><legend>Pasangan CSV UTF-8</legend><div class="form-grid">
-<label>Relawan<input type="file" name="volunteers" accept=".csv"></label><label>Posisi<input type="file" name="positions" accept=".csv"></label></div>
-<div class="actions"><a href="{{url_for('roster.import_template',eid=eid,kind='volunteers')}}">Templat relawan CSV</a><a href="{{url_for('roster.import_template',eid=eid,kind='positions')}}">Templat posisi CSV</a></div></fieldset>
-<details><summary>Format kolom dan batas unggahan</summary>
-<p>Gunakan hingga 1.000 baris per tabel. Batas permintaan 2 MiB. Workbook menerima nilai biasa. Gunakan format teks untuk mempertahankan nol awal pada ID.</p>
-<p>Templat interval memakai waktu HH:MM, keterampilan seperti Registrasi:2;Foto:1, dan ketersediaan seperti 08:00-11:00;13:00-15:00. Prioritas menerima Normal, High, Critical. Isi reserve dengan yes/no. Kolom yang tersisa sesudah max_tasks pada relawan atau skills pada posisi dapat dihilangkan.</p>
-<p>Format CSV v1 tetap didukung. Setiap slot berlangsung 60 menit. Pada acara kosong slot diurutkan secara alami dari jam buka. Impor berikutnya memakai kembali jam tersimpan.</p></details>
-<details><summary>Pemetaan kolom dan jam slot v1</summary>
-<p>Jika header berbeda, tulis satu pasangan nama_asal=nama_templat per baris untuk setiap tabel. Pada acara berisi data sebelum pemetaan tersedia, beri jam mulai eksplisit untuk setiap slot lama. Nama slot peka huruf besar/kecil.</p>
-<div class="form-grid"><label>Kolom relawan<textarea name="volunteers_columns" placeholder="Nama lengkap=name"></textarea></label>
-<label>Kolom posisi<textarea name="positions_columns" placeholder="Tempat=location"></textarea></label>
-<label>Slot v1 dan jam mulai<textarea name="slot_times" placeholder="S1=08:00&#10;S2=09:00"></textarea></label></div>
-{% if state.get('legacy_slots') %}<p>Pemetaan tersimpan: {% for slot,span in state.legacy_slots.items() %}{{slot}} {{span[0]|roster_clock}}{% if not loop.last %} · {% endif %}{% endfor %}</p>{% endif %}</details>
-<button class="btn primary">Pratinjau impor</button></form></section>
-{% if preview %}<section class="panel" id="preview-impor"><h2>Pratinjau konversi</h2><p>{{ preview.volunteers|length }} relawan dan {{ preview.positions|length }} posisi akan ditambahkan.</p>
-{% if preview.mapping %}<div class="table-wrap"><table><thead><tr><th>Slot lama</th><th>Waktu mulai</th><th>Waktu selesai</th></tr></thead><tbody>{% for slot,times in preview.mapping.items() %}<tr><td>{{ slot }}</td><td>{{ times[0]|roster_clock }}</td><td>{{ times[1]|roster_clock }}</td></tr>{% endfor %}</tbody></table></div>{% endif %}
-<details open><summary>Relawan yang akan ditambahkan</summary><div class="table-wrap"><table>
-<thead><tr><th>Relawan</th><th>Divisi</th><th>Keterampilan dan preferensi</th><th>Tersedia</th><th>Kapasitas</th><th>Status</th><th>Catatan</th></tr></thead>
-<tbody>{% for v in preview.volunteers.values() %}<tr><td>{{v.name}}<br><small>{{v.id}}</small></td><td>{{v.division or '—'}}</td>
-<td>{{v.skills|roster_skills or '—'}}{% if v.preferences %}<br><small>Preferensi: {{v.preferences|join(', ')}}</small>{% endif %}</td><td>{{v.availability|roster_ranges or '—'}}</td>
-<td>{{v.max_tasks}} tugas · {{v.max_minutes}} menit<br><small>Istirahat {{v.rest}} menit</small></td><td>{{v.status}}{% if v.reserve %} · Cadangan{% endif %}</td><td>{{v.notes or '—'}}</td></tr>
-{% else %}<tr><td colspan="7">Tidak ada relawan baru.</td></tr>{% endfor %}</tbody></table></div></details>
-<details open><summary>Posisi yang akan ditambahkan</summary><div class="table-wrap"><table>
-<thead><tr><th>Posisi</th><th>Divisi dan kategori</th><th>Lokasi</th><th>Waktu</th><th>Keterampilan</th><th>Prioritas</th><th>Catatan</th></tr></thead>
-<tbody>{% for p in preview.positions.values() %}<tr><td>{{p.name}}<br><small>{{p.id}}</small></td><td>{{p.division or '—'}}{% if p.category %} · {{p.category}}{% endif %}</td>
-<td>{{p.location}}</td><td>{{p.start|roster_clock}}–{{p.end|roster_clock}}</td><td>{{p.skills|roster_skills or '—'}}</td><td>{{p.priority}}</td><td>{{p.notes or '—'}}</td></tr>
-{% else %}<tr><td colspan="7">Tidak ada posisi baru.</td></tr>{% endfor %}</tbody></table></div></details>
-<form method="post" class="actions">{{ hidden(rev) }}<input type="hidden" name="action" value="apply"><input type="hidden" name="token" value="{{ token }}"><button class="btn primary">Simpan hasil impor</button></form></section>{% endif %}{% endblock %}
+{% from 'dashboard_icons.html' import icon %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <div class="cc-kicker-sm">Pipeline Data Tervalidasi · Revisi {{ rev }}</div>
+    <h1>Impor relawan dan posisi</h1>
+    <p>Unggah workbook Excel (.xlsx) atau pasangan CSV UTF-8, lalu tinjau hasil konversi sebelum disimpan.</p>
+  </div>
+  <div class="actions"><a class="btn" href="{{url_for('roster.import_template',eid=eid,kind='xlsx')}}">{{ icon('download', 15) }} Unduh templat Excel</a></div>
+</div>
+
+<ol class="step-list oi-stepper" aria-label="Tahap impor">
+  <li {% if not preview %}aria-current="step"{% endif %}><span class="oi-step-num">01</span><span>Pilih berkas</span></li>
+  <li {% if preview %}aria-current="step"{% endif %}><span class="oi-step-num">02</span><span>Periksa pratinjau</span></li>
+  <li><span class="oi-step-num">03</span><span>Simpan ke acara</span></li>
+</ol>
+
+<section class="panel bento-card">
+  <div class="panel-head">
+    <div>
+      <div class="cc-kicker-sm">Sumber Data</div>
+      <h2>Pilih berkas</h2>
+      <p>Sertakan dua tabel dengan skema yang sama. Impor menambahkan ID baru setelah Anda menyetujui pratinjau.</p>
+    </div>
+  </div>
+  <form method="post" enctype="multipart/form-data" data-async-feedback class="stack" action="#preview-impor">{{ hidden(rev) }}<input type="hidden" name="action" value="preview">
+    <label hidden data-format-choice>Format unggahan<select><option value="xlsx">Workbook Excel (.xlsx)</option><option value="csv">Dua berkas CSV</option></select></label>
+    <fieldset data-format="xlsx"><legend>Buku kerja Excel</legend><label>Workbook dengan sheet volunteers dan positions<input type="file" name="workbook" accept=".xlsx"></label></fieldset>
+    <fieldset data-format="csv"><legend>Pasangan CSV UTF-8</legend><div class="form-grid">
+      <label>Relawan<input type="file" name="volunteers" accept=".csv"></label><label>Posisi<input type="file" name="positions" accept=".csv"></label></div>
+      <div class="actions"><a href="{{url_for('roster.import_template',eid=eid,kind='volunteers')}}">Templat relawan CSV</a><a href="{{url_for('roster.import_template',eid=eid,kind='positions')}}">Templat posisi CSV</a></div>
+    </fieldset>
+    <details><summary>Format kolom dan batas unggahan</summary>
+      <p>Gunakan hingga 1.000 baris per tabel. Batas permintaan 2 MiB. Workbook menerima nilai biasa. Gunakan format teks untuk mempertahankan nol awal pada ID.</p>
+      <p>Templat interval memakai waktu HH:MM, keterampilan seperti Registrasi:2;Foto:1, dan ketersediaan seperti 08:00-11:00;13:00-15:00. Prioritas menerima Normal, High, Critical. Isi reserve dengan yes/no. Kolom yang tersisa sesudah max_tasks pada relawan atau skills pada posisi dapat dihilangkan.</p>
+      <p>Format CSV v1 tetap didukung. Setiap slot berlangsung 60 menit. Pada acara kosong slot diurutkan secara alami dari jam buka. Impor berikutnya memakai kembali jam tersimpan.</p>
+    </details>
+    <details><summary>Pemetaan kolom dan jam slot v1</summary>
+      <p>Jika header berbeda, tulis satu pasangan nama_asal=nama_templat per baris untuk setiap tabel. Pada acara berisi data sebelum pemetaan tersedia, beri jam mulai eksplisit untuk setiap slot lama. Nama slot peka huruf besar/kecil.</p>
+      <div class="form-grid"><label>Kolom relawan<textarea name="volunteers_columns" placeholder="Nama lengkap=name"></textarea></label>
+        <label>Kolom posisi<textarea name="positions_columns" placeholder="Tempat=location"></textarea></label>
+        <label>Slot v1 dan jam mulai<textarea name="slot_times" placeholder="S1=08:00&#10;S2=09:00"></textarea></label></div>
+      {% if state.get('legacy_slots') %}<p>Pemetaan tersimpan: {% for slot,span in state.legacy_slots.items() %}{{slot}} {{span[0]|roster_clock}}{% if not loop.last %} · {% endif %}{% endfor %}</p>{% endif %}
+    </details>
+    <div><button class="btn primary">Pratinjau impor</button></div>
+  </form>
+</section>
+
+{% if preview %}<section class="panel bento-card" id="preview-impor">
+  <div class="panel-head">
+    <div>
+      <div class="cc-kicker-sm">Konfirmasi Atomik</div>
+      <h2>Pratinjau konversi</h2>
+      <p>{{ preview.volunteers|length }} relawan dan {{ preview.positions|length }} posisi akan ditambahkan.</p>
+    </div>
+    <span class="badge success">Siap diterapkan</span>
+  </div>
+  {% if preview.mapping %}<div class="table-wrap"><table><thead><tr><th>Slot lama</th><th>Waktu mulai</th><th>Waktu selesai</th></tr></thead><tbody>{% for slot,times in preview.mapping.items() %}<tr><td>{{ slot }}</td><td>{{ times[0]|roster_clock }}</td><td>{{ times[1]|roster_clock }}</td></tr>{% endfor %}</tbody></table></div>{% endif %}
+  <details open><summary>Relawan yang akan ditambahkan ({{ preview.volunteers|length }})</summary><div class="table-wrap"><table>
+    <thead><tr><th>Relawan</th><th>Divisi</th><th>Keterampilan dan preferensi</th><th>Tersedia</th><th>Kapasitas</th><th>Status</th><th>Catatan</th></tr></thead>
+    <tbody>{% for v in preview.volunteers.values() %}<tr><td>{{v.name}}<br><small>{{v.id}}</small></td><td>{{v.division or '—'}}</td>
+    <td>{{v.skills|roster_skills or '—'}}{% if v.preferences %}<br><small>Preferensi: {{v.preferences|join(', ')}}</small>{% endif %}</td><td>{{v.availability|roster_ranges or '—'}}</td>
+    <td>{{v.max_tasks}} tugas · {{v.max_minutes}} menit<br><small>Istirahat {{v.rest}} menit</small></td><td>{{v.status}}{% if v.reserve %} · Cadangan{% endif %}</td><td>{{v.notes or '—'}}</td></tr>
+    {% else %}<tr><td colspan="7">Tidak ada relawan baru.</td></tr>{% endfor %}</tbody></table></div></details>
+  <details open><summary>Posisi yang akan ditambahkan ({{ preview.positions|length }})</summary><div class="table-wrap"><table>
+    <thead><tr><th>Posisi</th><th>Divisi dan kategori</th><th>Lokasi</th><th>Waktu</th><th>Keterampilan</th><th>Prioritas</th><th>Catatan</th></tr></thead>
+    <tbody>{% for p in preview.positions.values() %}<tr><td>{{p.name}}<br><small>{{p.id}}</small></td><td>{{p.division or '—'}}{% if p.category %} · {{p.category}}{% endif %}</td>
+    <td>{{p.location}}</td><td>{{p.start|roster_clock}}–{{p.end|roster_clock}}</td><td>{{p.skills|roster_skills or '—'}}</td><td>{{p.priority}}</td><td>{{p.notes or '—'}}</td></tr>
+    {% else %}<tr><td colspan="7">Tidak ada posisi baru.</td></tr>{% endfor %}</tbody></table></div></details>
+  <form method="post" class="actions" style="margin-top:14px">{{ hidden(rev) }}<input type="hidden" name="action" value="apply"><input type="hidden" name="token" value="{{ token }}"><button class="btn primary">Simpan hasil impor</button></form>
+</section>{% endif %}
+{% endblock %}
