@@ -19,22 +19,23 @@
 
 <nav class="board-counts" aria-label="Ringkasan seluruh papan">
 {% for key, label, count in [('', 'Seluruh posisi', total_count), ('filled','Terisi',filled_count), ('vacant','Kosong',total_count - filled_count), ('locked','Terkunci',state.locks|length)] %}
-<a href="{{url_for('board.schedule',eid=eid,view=view,status=key)}}" {% if status==key and not query and not session_filter and not from_time and not to_time %}aria-current="true"{% endif %}><span>{{label}}</span><strong>{{count}}</strong></a>
+<a href="{{url_for('board.schedule',eid=eid,view=view,status=key,location=location or none)}}" {% if status==key and not location and not query and not session_filter and not from_time and not to_time %}aria-current="true"{% endif %}><span>{{label}}</span><strong>{{count}}</strong></a>
 {% endfor %}
 </nav>
 
 <section class="panel bento-card oi-board-workspace">
   <div class="oi-board-head">
     <nav class="view-tabs" aria-label="Tampilan papan">{% for key,label in views.items() %}
-      <a href="{{url_for('board.schedule',eid=eid,view=key,q=query,status=status,session=session_filter or none,from_time=from_time or none,to_time=to_time or none)}}" {% if view==key %}aria-current="page"{% endif %}>{{label}}</a>{% endfor %}
+      <a href="{{url_for('board.schedule',eid=eid,view=key,q=query,location=location or none,status=status,session=session_filter or none,from_time=from_time or none,to_time=to_time or none)}}" {% if view==key %}aria-current="page"{% endif %}>{{label}}</a>{% endfor %}
     </nav>
-    {% if query or status or session_filter or from_time or to_time %}
+    {% if query or location or status or session_filter or from_time or to_time %}
     <p class="result-total oi-filter-pill" role="status">{{rows|length}} dari {{total_count}} posisi ditampilkan</p>
     {% endif %}
   </div>
 
   <form class="toolbar oi-board-toolbar" method="get">
     <input type="hidden" name="view" value="{{view}}">
+    {% if location %}<input type="hidden" name="location" value="{{ location }}"><span>Lokasi · {{ location }}</span>{% endif %}
     <label>Cari posisi atau relawan<input type="search" name="q" value="{{ query }}" placeholder="Nama, divisi, atau lokasi"></label>
     <label>Sesi<select name="session"><option value="">Semua sesi</option>{% for label in sessions %}<option {% if session_filter==label %}selected{% endif %}>{{label}}</option>{% endfor %}</select></label>
     <details class="time-range" {% if from_time or to_time or time_error %}open{% endif %}><summary>Rentang waktu</summary><div>
@@ -43,13 +44,13 @@
     <label>Status<select name="status">{% for k,v in [('', 'Semua posisi'),('vacant','Kosong'),('filled','Terisi'),('locked','Terkunci')] %}<option value="{{k}}" {% if k==status %}selected{% endif %}>{{v}}</option>{% endfor %}</select></label>
     <div class="actions">
       <button class="btn">Tampilkan</button>
-      {% if query or status or session_filter or from_time or to_time %}<a class="btn" href="{{url_for('board.schedule',eid=eid,view=view)}}">Hapus filter</a>{% endif %}
+      {% if query or location or status or session_filter or from_time or to_time %}<a class="btn" href="{{url_for('board.schedule',eid=eid,view=view)}}">Hapus filter</a>{% endif %}
     </div>
   </form>
 
   {% macro seat_table(items) %}<div class="table-wrap"><table><thead><tr><th>Posisi</th><th>Waktu</th><th>Relawan</th><th>Prioritas</th><th>Penempatan</th></tr></thead><tbody>{% for p in items %}
   <tr>
-    <td><a class="row-title" href="{{ url_for('board.seat',eid=eid,pid=p.id,view=view,q=query,status=status,session=session_filter or none,from_time=from_time or none,to_time=to_time or none) }}">{{ p.name }}</a><br><small class="muted"><code>{{ p.id }}</code> · {{ p.division or 'Umum' }} · {{ p.location }}</small></td>
+    <td><a class="row-title" href="{{ url_for('board.seat',eid=eid,pid=p.id,view=view,q=query,location=location or none,status=status,session=session_filter or none,from_time=from_time or none,to_time=to_time or none) }}">{{ p.name }}</a><br><small class="muted"><code>{{ p.id }}</code> · {{ p.division or 'Umum' }} · {{ p.location }}</small></td>
     <td class="oi-mono-cell">{{ clock(p.start) }}–{{ clock(p.end) }}</td>
     <td>
       {% if p.vid and state.volunteers.get(p.vid) %}
@@ -97,12 +98,12 @@
       {% set is_res = p.vid and state.volunteers.get(p.vid,{}).get('reserve') %}
       <div class="lane" data-seat="{{p.id}}" data-start="{{p.start}}" data-end="{{p.end}}">
         <div class="lane-label">
-          <a href="{{url_for('board.seat',eid=eid,pid=p.id,view=view,q=query,status=status,session=session_filter or none,from_time=from_time or none,to_time=to_time or none)}}">{{p.name}}</a>
+          <a href="{{url_for('board.seat',eid=eid,pid=p.id,view=view,q=query,location=location or none,status=status,session=session_filter or none,from_time=from_time or none,to_time=to_time or none)}}">{{p.name}}</a>
           <small><code>{{p.id}}</code> · {{p.location}} · <span class="oi-prio-tag {{p.priority|lower}}">{{p.priority}}</span></small>
         </div>
         <div class="time-track">
           <a class="shift-block {{'scheduled' if p.vid else 'vacant'}} {{'is-reserve' if is_res else ''}} {{'is-locked' if p.locked else ''}} prio-{{p.priority|lower}}"
-             href="{{url_for('board.seat',eid=eid,pid=p.id,view=view,q=query,status=status,session=session_filter or none,from_time=from_time or none,to_time=to_time or none)}}"
+             href="{{url_for('board.seat',eid=eid,pid=p.id,view=view,q=query,location=location or none,status=status,session=session_filter or none,from_time=from_time or none,to_time=to_time or none)}}"
              style="left:{{100*(p.start-start)/(end-start)}}%;width:{{100*(p.end-p.start)/(end-start)}}%"
              data-tip="{{p.name}} ({{p.id}}) · {{clock(p.start)}}–{{clock(p.end)}} · {{p.volunteer}}{{' · Terkunci' if p.locked}} · {{p.priority}}{% if p.skills %} · Syarat: {% for sk,lv in p.skills.items() %}{{sk}}:{{lv}}{{', ' if not loop.last}}{% endfor %}{% endif %}"
              aria-label="{{p.name}} · {{clock(p.start)}}–{{clock(p.end)}} · {{p.volunteer}}{{' · Terkunci' if p.locked}}"

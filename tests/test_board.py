@@ -59,6 +59,20 @@ class BoardTests(TestCase):
         self.edit("P001", "assign", vid="")
         self.assertFalse(self.snapshot()[0]["assignments"])
 
+    def test_zone_uses_exact_location_and_survives_opening_seat(self):
+        state, rev = self.snapshot()
+        state["positions"]["P001"].update(name="Kursi utama", location="Aula")
+        state["positions"]["P002"].update(name="Aula koordinator", location="Aula Barat")
+        with self.app.app_context():
+            store.save_event(self.eid, state, rev, "Fixture zona")
+        dashboard = self.client.get(self.base + "/").get_data(as_text=True)
+        self.assertIn("location=Aula", dashboard)
+        board = self.client.get(self.base + "/board?location=Aula").get_data(as_text=True)
+        self.assertIn("Kursi utama", board)
+        self.assertNotIn("Aula koordinator", board)
+        detail = self.client.get(self.base + "/board/seat?pid=P001&location=Aula")
+        self.assertIn("location=Aula", detail.get_data(as_text=True))
+
     def test_session_filters_all_matching_seats_and_preserves_snapshot(self):
         before = self.snapshot()
         seats = list(before[0]["positions"].values())
