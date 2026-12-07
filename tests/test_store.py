@@ -120,6 +120,17 @@ class StoreTest(unittest.TestCase):
         self.assertEqual(store.get_event(self.eid)[1], 2)
         self.assertEqual(store.get_event(self.other)[1], 1)
 
+    def test_backup_refuses_incomplete_schema_even_at_supported_version(self):
+        with store.connection(write=True) as db:
+            db.execute("DROP TABLE schedule_drafts")
+        dest = Path(self.tmp.name) / "invalid-backup.sqlite3"
+        script = Path(__file__).resolve().parents[1] / "scripts" / "backup_db.py"
+        result = subprocess.run([sys.executable, str(script), self.path, str(dest)],
+                                capture_output=True, text=True, timeout=10)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("schedule_drafts", result.stderr)
+        self.assertFalse(dest.exists())
+
     def test_online_backup_keeps_versions_and_refuses_overwrite(self):
         store.save_event(self.eid, self.state, 1, "Uji cadangan basis data")
         dest = Path(self.tmp.name) / "salinan.sqlite3"

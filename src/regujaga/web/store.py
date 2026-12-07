@@ -74,16 +74,22 @@ def connection(*, write=False):
         db.close()
 
 
+def validate_database_schema(db):
+    if db.execute("PRAGMA user_version").fetchone()[0] != SCHEMA_VERSION:
+        raise ValueError("Versi skema SQLite ReguJaga tidak didukung.")
+    for table, required in SCHEMA_COLUMNS.items():
+        columns = {row[0] for row in db.execute("SELECT name FROM pragma_table_info(?)", (table,))}
+        if not required <= columns:
+            raise ValueError(f"Skema SQLite tidak sesuai. Tabel {table} ReguJaga tidak lengkap.")
+
+
 def init_db():
     path = Path(current_app.config["DATABASE"])
     path.parent.mkdir(parents=True, exist_ok=True)
     with connection(write=True) as db:
         version = db.execute("PRAGMA user_version").fetchone()[0]
         if version == SCHEMA_VERSION:
-            for table, required in SCHEMA_COLUMNS.items():
-                columns = {r["name"] for r in db.execute("SELECT name FROM pragma_table_info(?)", (table,))}
-                if not required <= columns:
-                    raise ValueError(f"Skema SQLite tidak sesuai. Tabel {table} ReguJaga tidak lengkap.")
+            validate_database_schema(db)
             return
         if version or db.execute("SELECT 1 FROM sqlite_master WHERE name NOT LIKE 'sqlite_%'").fetchone():
             raise ValueError("Skema SQLite tidak dikenali. Gunakan basis data ReguJaga yang sesuai.")
