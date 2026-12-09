@@ -8,6 +8,7 @@ from tempfile import TemporaryDirectory
 from threading import Thread
 
 from openpyxl import load_workbook
+from PIL import Image
 from playwright.sync_api import expect, sync_playwright
 from werkzeug.serving import make_server
 
@@ -75,6 +76,41 @@ def check_mobile_drawer(page):
     page.locator('#sidebar a[href$="/board"]').click()
     page.get_by_role("heading", name="Papan jadwal").wait_for()
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+
+
+def check_event_map(page, app, event, folder):
+    """Exercise the map editor and verify its image and marker reach SQLite."""
+    page.goto(event)
+    image = page.locator("[data-map-preview-img]")
+    image.evaluate("img => img.decode()")
+    assert image.evaluate("img => img.naturalWidth > 0")
+
+    page.get_by_role("button", name="Atur peta & penanda").click()
+    selector = page.locator("[data-marker-select]")
+    zone = selector.locator("option").first.get_attribute("value")
+    selector.select_option(zone)
+    x_input = page.locator("[data-marker-x]")
+    original_x = float(x_input.input_value())
+    page.get_by_role("button", name="Geser kanan").click()
+    changed_x = float(x_input.input_value())
+    assert changed_x > original_x
+
+    upload = folder / "map-smoke.png"
+    Image.new("RGB", (64, 40), (34, 76, 52)).save(upload, format="PNG")
+    page.locator("[data-map-file-input]").set_input_files(upload)
+    page.get_by_text("Pratinjau siap: map-smoke.png", exact=False).wait_for()
+    page.get_by_role("button", name="Simpan peta & penanda").click()
+    page.locator("[data-map-preview-img]").wait_for()
+
+    with app.app_context():
+        state, _ = get_event(1)
+    config = state["map_config"]
+    assert config["mode"] == "custom"
+    assert config["markers"][zone]["x"] == changed_x
+    response = page.request.get(event + "map-image")
+    assert response.status == 200
+    assert response.headers["content-type"].startswith("image/png")
+    assert response.body().startswith(b"\x89PNG\r\n\x1a\n")
 
 
 def check_import_and_draft(page, app, event, folder):
@@ -201,6 +237,16 @@ def check(browser, app, origin):
     page = browser.new_page(viewport={"width": 1366, "height": 900})
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
+    def capture_console_error(message):
+        if message.type != "error":
+            return
+        # The backup rejection flow intentionally renders a 400 response; the
+        # browser reports that expected document navigation as a resource error.
+        if message.text == "Failed to load resource: the server responded with a status of 400 (BAD REQUEST)":
+            return
+        errors.append(message.text)
+
+    page.on("console", capture_console_error)
     page.on("dialog", lambda dialog: dialog.accept())
     page.goto(origin)
     page.get_by_role("button", name="Muat acara demo").click()
@@ -208,6 +254,8 @@ def check(browser, app, origin):
     event = page.url
     assert event.endswith("/e/1/")
     check_planning(page, app, event)
+    with TemporaryDirectory() as tmp:
+        check_event_map(page, app, event, Path(tmp))
     page.get_by_role("link", name="Optimalkan jadwal").click()
     page.locator('[name="method"]').select_option("optimized")
     page.get_by_role("button", name="Optimalkan jadwal").click()
@@ -260,7 +308,7 @@ def check(browser, app, origin):
         check_import_and_draft(page, app, empty_event, Path(tmp))
         check_backup_and_attendance(page, app, empty_event, Path(tmp))
     assert not errors, errors
-    print("Lulus: buat demo, optimasi, pratinjau dan penerapan insiden, simulasi, N−1, kebutuhan cadangan, panduan setup, CSV/cetak, keyboard seluler, impor XLSX, edit relawan dan shift, jejak, benchmark, draf, kunci, riwayat, check-in/out dan restore JSON.")
+    print("Lulus: buat demo, optimasi, Event Map (unggah denah, geser penanda, simpan dan baca media), pratinjau dan penerapan insiden, simulasi, N−1, kebutuhan cadangan, panduan setup, CSV/cetak, keyboard seluler, impor XLSX, edit relawan dan shift, jejak, benchmark, draf, kunci, riwayat, check-in/out, restore JSON, dan console tanpa error.")
 
 
 def main():
