@@ -21,6 +21,22 @@ SCHEMA_COLUMNS = {
     "schedule_drafts": {"id", "event_id", "base_rev", "reason", "payload"},
     "import_previews": {"token", "event_id", "base_rev", "expires", "payload"},
 }
+# Required keys are expressed as ordered columns so composite identities cannot
+# silently degrade into ordinary columns with the same names.
+SCHEMA_PRIMARY_KEYS = {
+    "events": ("id",),
+    "versions": ("event_id", "rev"),
+    "schedule_drafts": ("id",),
+    "import_previews": ("token",),
+}
+SCHEMA_FOREIGN_KEYS = {
+    "events": (("id", "versions", "event_id"), ("rev", "versions", "rev")),
+    "versions": (("event_id", "events", "id"),),
+    "schedule_drafts": (("event_id", "versions", "event_id"),
+                        ("base_rev", "versions", "rev")),
+    "import_previews": (("event_id", "versions", "event_id"),
+                        ("base_rev", "versions", "rev")),
+}
 SCHEMA = """
 CREATE TABLE events (
     id INTEGER PRIMARY KEY,
@@ -78,9 +94,19 @@ def validate_database_schema(db):
     if db.execute("PRAGMA user_version").fetchone()[0] != SCHEMA_VERSION:
         raise ValueError("Versi skema SQLite ReguJaga tidak didukung.")
     for table, required in SCHEMA_COLUMNS.items():
-        columns = {row[0] for row in db.execute("SELECT name FROM pragma_table_info(?)", (table,))}
+        info = db.execute(f"PRAGMA table_info({table})").fetchall()
+        columns = {row[1] for row in info}
         if not required <= columns:
             raise ValueError(f"Skema SQLite tidak sesuai. Tabel {table} ReguJaga tidak lengkap.")
+        primary_key = tuple(row[1] for row in sorted(info, key=lambda row: row[5]) if row[5])
+        if primary_key != SCHEMA_PRIMARY_KEYS[table]:
+            raise ValueError(f"Skema SQLite tidak sesuai. Kunci utama tabel {table} tidak valid.")
+        foreign_keys = {
+            (row[3], row[2], row[4])
+            for row in db.execute(f"PRAGMA foreign_key_list({table})")
+        }
+        if not set(SCHEMA_FOREIGN_KEYS[table]) <= foreign_keys:
+            raise ValueError(f"Skema SQLite tidak sesuai. Relasi tabel {table} tidak lengkap.")
 
 
 def init_db():
