@@ -153,6 +153,64 @@ class StoreTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Relasi tabel schedule_drafts"):
             store.init_db()
 
+    def test_schema_rejects_split_composite_foreign_keys(self):
+        malformed_tables = {
+            "events": """CREATE TABLE events (
+                id INTEGER PRIMARY KEY, rev INTEGER NOT NULL, name TEXT NOT NULL, status TEXT NOT NULL,
+                FOREIGN KEY(id) REFERENCES versions(event_id),
+                FOREIGN KEY(rev) REFERENCES versions(rev)
+            )""",
+            "schedule_drafts": """CREATE TABLE schedule_drafts (
+                id INTEGER PRIMARY KEY,
+                event_id INTEGER NOT NULL REFERENCES versions(event_id),
+                base_rev INTEGER NOT NULL REFERENCES versions(rev),
+                reason TEXT NOT NULL, payload TEXT NOT NULL
+            )""",
+            "import_previews": """CREATE TABLE import_previews (
+                token TEXT PRIMARY KEY,
+                event_id INTEGER NOT NULL REFERENCES versions(event_id),
+                base_rev INTEGER NOT NULL REFERENCES versions(rev),
+                expires INTEGER NOT NULL, payload TEXT NOT NULL
+            )""",
+            "versions": """CREATE TABLE versions (
+                event_id INTEGER NOT NULL REFERENCES schedule_drafts(id),
+                rev INTEGER NOT NULL, reason TEXT NOT NULL,
+                created TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+                payload TEXT NOT NULL, PRIMARY KEY(event_id,rev)
+            )""",
+        }
+        for table, replacement in malformed_tables.items():
+            with self.subTest(table=table), tempfile.TemporaryDirectory() as folder:
+                db = sqlite3.connect(Path(folder) / "malformed.db")
+                try:
+                    for statement in store.SCHEMA.split(";"):
+                        if statement.strip():
+                            db.execute(statement)
+                    db.execute("PRAGMA user_version=1")
+                    db.execute(f"DROP TABLE {table}")
+                    db.execute(replacement)
+                    with self.assertRaisesRegex(ValueError, f"Relasi tabel {table}"):
+                        store.validate_database_schema(db)
+                finally:
+                    db.close()
+
+    def test_schema_accepts_valid_composite_foreign_keys_and_deferred_event_fk(self):
+        with store.connection() as db:
+            store.validate_database_schema(db)
+            event_fk = db.execute("PRAGMA foreign_key_list(events)").fetchall()
+            self.assertEqual([(row[0], row[1], row[3], row[4]) for row in event_fk],
+                             [(0, 0, "id", "event_id"), (0, 1, "rev", "rev")])
+
+            # The events → versions reference is intentionally deferred: a
+            # new event and its first version are inserted in one transaction.
+            db.execute("SAVEPOINT verify_deferred_event_fk")
+            try:
+                db.execute("INSERT INTO events(id,rev,name,status) VALUES(10001,1,'uji','Draft')")
+                db.execute("INSERT INTO versions(event_id,rev,reason,payload) VALUES(10001,1,'uji','{}')")
+            finally:
+                db.execute("ROLLBACK TO verify_deferred_event_fk")
+                db.execute("RELEASE verify_deferred_event_fk")
+
     def test_online_backup_keeps_versions_and_refuses_overwrite(self):
         store.save_event(self.eid, self.state, 1, "Uji cadangan basis data")
         dest = Path(self.tmp.name) / "salinan.sqlite3"
