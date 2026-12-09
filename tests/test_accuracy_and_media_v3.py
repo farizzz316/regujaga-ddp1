@@ -213,6 +213,14 @@ class VolunteerAvatarSystemTests(unittest.TestCase):
         with self.app.app_context():
             self.eid = store.create_event(self.state)
 
+    def _post_and_close_multipart(self, client, *args, **kwargs):
+        """Close Werkzeug's spooled request body after a multipart test request."""
+        response = client.post(*args, **kwargs)
+        request_stream = response.request.environ.get("wsgi.input")
+        if hasattr(request_stream, "close"):
+            request_stream.close()
+        return response
+
     def test_upload_replace_persist_backup_restore_delete_and_security(self):
         png_a = make_png(24, 24, (20, 80, 40))
         png_b = make_png(32, 32, (160, 90, 40))
@@ -225,14 +233,16 @@ class VolunteerAvatarSystemTests(unittest.TestCase):
             (b"\x89PNG\r\n\x1a\n" + b"A" * (520 * 1024), "huge.png"),
         ]:
             with self.subTest(fname=fname):
-                resp = self.client.post(
+                resp = self._post_and_close_multipart(
+                    self.client,
                     f"/e/{self.eid}/volunteers/V008/photo",
                     data={"rev": 1, "action": "upload", "avatar_file": (io.BytesIO(bad_bytes), fname)},
                 )
                 self.assertEqual(resp.status_code, 400)
 
         # 2. Valid PNG upload for V008 (initially had no photo -> fallback initials)
-        resp = self.client.post(
+        resp = self._post_and_close_multipart(
+            self.client,
             f"/e/{self.eid}/volunteers/V008/photo",
             data={"rev": 1, "action": "upload", "avatar_file": (io.BytesIO(png_a), "v8.png")},
         )
@@ -243,7 +253,8 @@ class VolunteerAvatarSystemTests(unittest.TestCase):
         self.assertEqual(av_resp.headers.get("X-Content-Type-Options"), "nosniff")
 
         # 3. Replace photo & verify persistence across app restart (fresh create_app on same SQLite)
-        resp2 = self.client.post(
+        resp2 = self._post_and_close_multipart(
+            self.client,
             f"/e/{self.eid}/volunteers/V008/photo",
             data={"rev": 2, "action": "upload", "avatar_file": (io.BytesIO(png_b), "v8_new.png")},
         )
@@ -273,7 +284,8 @@ class VolunteerAvatarSystemTests(unittest.TestCase):
         backup_doc = restarted_client.get(f"/e/{self.eid}/backup?download=1").get_json()
         with restarted_app.app_context():
             other_eid = store.create_event(store.empty_state("Acara Restorasi"))
-        prev = restarted_client.post(
+        prev = self._post_and_close_multipart(
+            restarted_client,
             f"/e/{other_eid}/backup",
             data={"action": "preview", "rev": 1, "backup": (io.BytesIO(json.dumps(backup_doc).encode()), "b.json")},
         )
