@@ -30,12 +30,11 @@ SCHEMA_PRIMARY_KEYS = {
     "import_previews": ("token",),
 }
 SCHEMA_FOREIGN_KEYS = {
-    "events": (("id", "versions", "event_id"), ("rev", "versions", "rev")),
-    "versions": (("event_id", "events", "id"),),
-    "schedule_drafts": (("event_id", "versions", "event_id"),
-                        ("base_rev", "versions", "rev")),
-    "import_previews": (("event_id", "versions", "event_id"),
-                        ("base_rev", "versions", "rev")),
+    # Each inner tuple is one constraint, with ordered (source, target) columns.
+    "events": (("versions", (("id", "event_id"), ("rev", "rev"))),),
+    "versions": (("events", (("event_id", "id"),)),),
+    "schedule_drafts": (("versions", (("event_id", "event_id"), ("base_rev", "rev"))),),
+    "import_previews": (("versions", (("event_id", "event_id"), ("base_rev", "rev"))),),
 }
 SCHEMA = """
 CREATE TABLE events (
@@ -101,10 +100,21 @@ def validate_database_schema(db):
         primary_key = tuple(row[1] for row in sorted(info, key=lambda row: row[5]) if row[5])
         if primary_key != SCHEMA_PRIMARY_KEYS[table]:
             raise ValueError(f"Skema SQLite tidak sesuai. Kunci utama tabel {table} tidak valid.")
-        foreign_keys = {
-            (row[3], row[2], row[4])
-            for row in db.execute(f"PRAGMA foreign_key_list({table})")
-        }
+        grouped_foreign_keys = {}
+        for row in db.execute(f"PRAGMA foreign_key_list({table})"):
+            # SQLite reports one row per column; id groups rows in one
+            # constraint and seq preserves the order of composite columns.
+            grouped_foreign_keys.setdefault(row[0], []).append(row)
+        foreign_keys = set()
+        for rows in grouped_foreign_keys.values():
+            rows.sort(key=lambda row: row[1])
+            target_tables = {row[2] for row in rows}
+            if len(target_tables) != 1:
+                continue
+            foreign_keys.add((
+                rows[0][2],
+                tuple((row[3], row[4]) for row in rows),
+            ))
         if not set(SCHEMA_FOREIGN_KEYS[table]) <= foreign_keys:
             raise ValueError(f"Skema SQLite tidak sesuai. Relasi tabel {table} tidak lengkap.")
 
