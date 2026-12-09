@@ -131,6 +131,28 @@ class StoreTest(unittest.TestCase):
         self.assertIn("schedule_drafts", result.stderr)
         self.assertFalse(dest.exists())
 
+    def test_schema_rejects_missing_primary_and_foreign_keys(self):
+        with store.connection(write=True) as db:
+            db.execute("PRAGMA foreign_keys=OFF")
+            db.execute("ALTER TABLE schedule_drafts RENAME TO schedule_drafts_original")
+            db.execute("""CREATE TABLE schedule_drafts (
+                id INTEGER, event_id INTEGER, base_rev INTEGER, reason TEXT, payload TEXT
+            )""")
+
+        with self.assertRaisesRegex(ValueError, "Kunci utama tabel schedule_drafts"):
+            store.init_db()
+
+        # Once the primary key is restored, the absent event/revision relation
+        # must also be detected rather than allowing orphan drafts.
+        with store.connection(write=True) as db:
+            db.execute("DROP TABLE schedule_drafts")
+            db.execute("""CREATE TABLE schedule_drafts (
+                id INTEGER PRIMARY KEY, event_id INTEGER NOT NULL,
+                base_rev INTEGER NOT NULL, reason TEXT NOT NULL, payload TEXT NOT NULL
+            )""")
+        with self.assertRaisesRegex(ValueError, "Relasi tabel schedule_drafts"):
+            store.init_db()
+
     def test_online_backup_keeps_versions_and_refuses_overwrite(self):
         store.save_event(self.eid, self.state, 1, "Uji cadangan basis data")
         dest = Path(self.tmp.name) / "salinan.sqlite3"
