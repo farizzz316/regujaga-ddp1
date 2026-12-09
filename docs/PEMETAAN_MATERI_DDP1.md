@@ -27,22 +27,40 @@ Gunakan tabel ini saat menelusuri repositori atau berlatih menjelaskan satu kepu
 | Modularity | `web/__init__.py · create_app`; `engine.py · solve` | Application factory mendaftarkan blueprint. Modul algoritma mengambil dictionary biasa sehingga dapat diuji tanpa request HTTP, browser, atau koneksi database. |
 | GUI dan event | `ui.py · ReguJagaApp.cancel_volunteer`; `web/board.py · seat` | Tk menghubungkan tombol ke callback Python. Web menghubungkan formulir HTML ke fungsi Flask dan mengirim hasil sebagai halaman. |
 
-## Teknik di luar fondasi
+## Menelusuri keputusan dari layar ke fungsi
+
+Modul aplikasi berada di [src/regujaga](../src/regujaga/), sedangkan jalur tes berawal di akar repositori. Contoh memakai acara sintetis. Kolom terakhir memberi cara menguji batas klaim saat demo.
+
+| Teknik | Masalah dan alasan pemilihan | Implementasi yang dijalankan | Demonstrasi dan batas |
+|---|---|---|---|
+| Flask | Memisahkan URL tiap acara dan jenis operasi | `web/__init__.py:create_app` mendaftarkan blueprint. `web/planning.py:overview` mengambil snapshot sebelum menghitung rencana. | Buka Perencanaan dari dua acara. ID acara menentukan data, server dirancang untuk loopback. |
+| SQLite | Jadwal dan revisi harus berubah bersama walau proses berhenti | `web/store.py:save_event` menulis snapshot dan versi di dalam transaksi, menguji revisi sumber. | Terapkan jadwal dan buka Riwayat. Pada konflik revisi muat ulang sebelum menerapkan. Penulisan diserialkan. |
+| Jinja | Menyajikan nilai dan status dalam HTML dari satu hasil server | `web/planning.py:overview` mengirim data ke `web/templates/planning.html`. | Buka hasil N−1. Template menampilkan status yang dihitung Python, perhitungan ulang memerlukan request baru. |
+| Greedy | Mendapat jadwal awal cepat sebagai pembanding | `engine.py:solve` mengunjungi kursi dalam urutan masukan dan memilih calon layak pertama. | Bandingkan pada Jebakan Greedy. Orang multikeahlian dapat terpakai terlalu dini. |
+| Improved greedy | Memberi prioritas kursi penting dan domain kecil | `solve(method="improved")` mengurutkan kursi menurut prioritas dan banyak calon awal, kemudian memilih calon layak dengan memperhitungkan penugasan lama dan beban. | Lihat selisih cakupan di Lab. Urutan satu lintasan dapat melewatkan pertukaran. |
+| Backtracking | Memeriksa solusi alternatif hingga tuntas pada kasus kecil | `solve/search` menguji setiap calon layak serta cabang kursi kosong pada stack DFS. | Bandingkan hasil dengan `tests/test_engine.py:oracle`. Pertumbuhan kombinasi membatasi ukuran kasus. |
+| MRV | Kursi langka dapat mempersempit pencarian lebih awal | `solve/search` memilih domain tersisa paling kecil, lalu prioritas dan ID untuk seri. | Pada jejak optimized tunjuk kursi dan ukuran domain. MRV menentukan urutan, bukan bukti solusi. |
+| LCV | Penempatan satu relawan bisa menghilangkan opsi kursi lain | `solve/search` mencoba calon sementara, menghitung domain lain yang kehilangan calon itu, kemudian mengurutkan calon dan meneruskan domain anak. | Tunjukkan jumlah opsi hilang pada jejak. Evaluasi setiap calon sendiri memakan waktu. |
+| Branch and bound | Sebagian cabang sudah pasti kalah pada cakupan | `solve/search` menjumlah kursi terisi dan kursi berdomain tidak kosong sebagai batas atas Critical, High, total. | Optimized memangkas hanya bila tripel optimistis **lebih buruk** dari terbaik. Kasus seri tetap bisa memperbaiki komponen berikutnya. |
+| Bipartite matching | Menghitung berapa kursi serentak dapat berbagi kumpulan kandidat | `capacity.py:analyze_capacity` membangun graf per interval. `_matching` memperbesar pencocokan lewat lintasan augmentasi. | Pada tiga kursi interpreter dengan satu tetangga, setidaknya dua kosong. Matching lokal belum mewakili waktu perjalanan, jeda dan beban sepanjang hari. |
+| Optimasi leksikografis | Menyatakan prioritas saat dua jadwal sama-sama layak | `engine.py:objective` membandingkan Critical, High, total lalu perubahan dari jadwal awal, pemerataan, preferensi dan biaya lain. | Pada pemulihan bandingkan dampak per kursi. Satu kursi Critical lebih dahulu dari komponen di bawahnya. |
+| Local search | Memperbaiki usulan awal dengan biaya lebih kecil dari enumerasi penuh | `solve(method="local")` mencoba isi atau ganti satu penghuni dan menerima langkah sah yang memperbaiki biaya. | Coba kasus beban tunggu dari suite engine. Minimum lokal dapat memerlukan dua perpindahan sekaligus agar terlewati. |
+| Analisis N−1 | Mengukur risiko hilangnya satu orang | `resilience.py:absence_snapshot, _scenario, analyze_n_minus_one` menguji tiap orang aktif pada salinan. Satu jadwal sah yang mengisi seluruh Critical adalah saksi. | Tunjuk baris V001. Kekurangan terbukti memerlukan pencarian tuntas. Batas global dapat menyisakan orang yang belum diuji. |
+| Perencanaan cadangan | Memilih jumlah cadangan dengan profil tertentu | `reserves.py:compare_reserves` mencoba 0 sampai K salinan profil. Jadwal saksi memberi batas atas, kekurangan terbukti memberi batas bawah. | Bandingkan profil V001 dan profil tanpa Interpretasi. Minimum hanya terbukti bila kedua batas bertemu dan berlaku pada profil serta absensi yang dipilih. |
+| Pemulihan insiden | Menjaga penempatan yang masih layak setelah fakta berubah | `operations.py:incident_state, recovery, record_recovery` membandingkan pencarian dengan dan tanpa referensi jadwal lama, lalu memvalidasi usulan terpilih. | Pratinjau pembatalan satu orang dan buka daftar perubahan sebelum menyetujui. Usulan yang terbatas waktu belum tentu meminimalkan perpindahan. |
+| Simulasi what-if | Memisahkan percobaan gangguan dari operasi nyata | `operations.py:simulate` menjalankan pengulangan pada salinan dengan seed masukan. | Ulangi gangguan dengan parameter sama. Frekuensi hasil bergantung asumsi, bukan probabilitas absensi yang diukur. |
+| Automated testing | Mendeteksi hasil sah tetapi kalah dari solusi yang seharusnya ditemukan | `tests/test_engine.py:oracle` mengenumerasi kasus kecil secara independen. `tests/test_store.py` memeriksa perilaku persistensi. GitHub Actions menjalankan unittest. | Buka satu kasus oracle dan satu kegagalan transaksi dalam tes. Kasus kecil tidak memberikan jaminan performa untuk acara besar. |
+
+**Mengapa hasil tuntas dapat disebut optimum.** Dalam DFS, setiap cabang legal memilih satu penghuni atau membiarkan kursi kosong. Satu penugasan baru hanya dapat mengurangi domain di bawah cabang tersebut. Karena itu pengabaian domain kosong serta batas optimistis pada tiga komponen cakupan tidak menyingkirkan solusi yang bisa menang. MRV dan LCV mengubah urutan kunjungan. Ketika seluruh cabang yang masih dapat menang selesai, solusi terbaik berlaku untuk objektif dan input tersebut. Ketika anggaran habis, yang tersedia adalah jadwal terbaik yang sempat ditemukan. [Kode solver](../src/regujaga/engine.py) · [Oracle independen](../tests/test_engine.py)
+
+### Pemeriksaan pendukung
 
 | Konsep | Implementasi | Contoh atau bukti |
 |---|---|---|
 | CSP dan validasi | `engine.py · _eligible, _workload, validate` | Variabel adalah kursi, domain berisi kandidat layak dan pilihan kosong. Coba menugaskan orang yang sama pada dua interval bertabrakan. |
-| MRV, LCV dan propagasi | `engine.py · solve/search` | Pilih kursi dengan domain terkecil. Untuk setiap calon, hitung opsi yang akan hilang pada kursi lain. Forward checking meneruskan domain baru ke anak. Domain kosong dipropagasi menjadi kursi kosong. |
-| Branch and bound | `engine.py · solve/search` | Batas atas menghitung semua kursi yang secara lokal masih bisa terisi. Tripel Critical, High, total yang sudah kalah menghentikan cabang. |
-| Optimasi multikriteria | `engine.py · objective` | Recovery menambahkan jumlah perbedaan penugasan pada komponen keempat, sesudah tiga komponen cakupan. |
-| Local search | `engine.py · solve(method="local")` | Coba satu pergantian penghuni kursi, terima perubahan bila biaya turun dan jadwal sah. Kasus festival pada benchmark mengurangi waktu tunggu. |
-| Pemodelan data persisten | `web/store.py · init_db, save_event, version` | Metadata acara, versi dan draft disimpan di SQLite. Snapshot terstruktur disimpan sebagai JSON dalam revisi. Foreign key dan transaksi menjaga keterkaitan data. |
 | Kendali konkurensi | `web/board.py · _submit, _run`; `web/store.py · _match` | Worker menghitung pada salinan revisi tertentu. Saat menulis, revisi diperiksa kembali agar hasil lama tidak mengganti data terbaru. |
-| Layanan web | `web/__init__.py · create_app/check_token`; `web/dashboard.py · overview` | Flask mencocokkan route, memeriksa token CSRF untuk perubahan, dan merender template Jinja dengan metrik hasil perhitungan server. |
-| Simulasi | `operations.py · simulate` | Seed mengendalikan gangguan acak di salinan acara. Hasil menyatakan dampak pada asumsi skenario yang dipilih. |
 | Audit dan versioning | `web/store.py · assignment_diff, restore_schedule` | Bandingkan penghuni kursi dua versi. Restorasi memeriksa kembali hasil terhadap data acara aktif sebelum membuat revisi. |
 | Eksperimen algoritma | `scripts/benchmark_v2.py · main` | Metode diberi input dan anggaran sama. Catat status, waktu median, jumlah node dan jumlah pelanggaran. |
-| Uji otomatis dan CI | `tests/test_engine.py · oracle`; workflow GitHub Actions | Oracle menghitung semua penempatan kecil dengan aturan dan rumus independen. Workflow mendefinisikan eksekusi suite pada Windows dan Linux. Periksa status run di GitHub untuk hasil aktual. |
 
 ## Latihan penjelasan lima menit
 

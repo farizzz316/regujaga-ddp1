@@ -1,23 +1,44 @@
-# Skenario video ReguJaga · 13 menit 30 detik
+# ReguJaga dalam 14 menit
 
-**Pertanyaan pembuka.** Tiga sesi memerlukan interpreter pada jam yang sama. Panitia memiliki satu interpreter berpengalaman. Jika ia absen, bagaimana koordinator membedakan kekurangan yang sudah ada dengan risiko tambahan, lalu menentukan profil cadangan yang dibutuhkan?
+**Tujuan rekaman.** Tunjukkan bagaimana koordinator mengetahui kursi mana yang terancam, menemukan kebutuhan cadangan, dan mengubah jadwal tanpa menimpa data lama. Semua orang dan penugasan yang tampil berasal dari data sintetis. Pembagian narasi merupakan usulan untuk latihan. Masing-masing anggota perlu memahami, mencoba dan membawakan bagiannya sendiri.
 
-Siapkan dua acara sintetis baru, **Keterampilan Langka** dan **Jebakan Greedy**, masing-masing dengan **4 relawan, seed 42**. Beri label tab browser agar jelas data acara mana yang sedang dipakai. Siapkan hasil uji dari komputer kelompok dan satu templat impor sebelum merekam.
+## Bagian 1 · Latar belakang masalah · 00:00–02:30
 
-| Waktu | Tindakan di layar | Hal yang dijelaskan |
+| Waktu | Layar | Naskah pembicara |
 |---|---|---|
-| 00:00–00:45 | Buka Pusat operasi Keterampilan Langka. | Kenalkan koordinator dan keputusan yang harus diambil. Sebutkan data sintetis dan batas satu hari per acara. |
-| 00:45–01:45 | Buka profil V001 dan templat pada Impor data. Tunjukkan relawan, keahlian Interpretasi tingkat 3, ketersediaan, dan kursi Critical. | Terangkan persetujuan pratinjau. Jam, level keterampilan dan kapasitas menjadi masukan validator. |
-| 01:45–03:10 | Lihat Matriks kapasitas 08.00–09.30 dan buka kelompok kursi. | P001, P002 dan P003 bersaing untuk V001. Sekurangnya dua kursi dari kelompok ini kosong. Interval setelahnya perlu dianalisis tersendiri. |
-| 03:10–04:35 | Pada tab Jebakan Greedy jalankan Lab optimasi dengan input yang sama. | Pada data persiapan, greedy mengisi 3 dari 6 kursi dan solver tuntas mengisi 4 dari 6. Nara dapat mengisi Dokumentasi jika Bima menangani Registrasi. Baca status, node, dan waktu aktual. |
-| 04:35–06:00 | Kembali ke Keterampilan Langka, optimalkan papan jadwal dan terapkan hasil aktif. Lalu jalankan uji N−1 di Perencanaan cadangan. | Solver dapat menempatkan V001 pada P003. Setelah itu lihat skenario yang mencapai semua kursi kritis serta skenario kehilangan V001. Saat ada batas waktu, sebutkan perbedaan kekurangan terbukti dan hasil belum pasti. |
-| 06:00–07:25 | Pilih V001 sebagai relawan yang absen dan profil yang bisa direkrut. Tetapkan batas tambahan dua orang, lalu bandingkan cadangan. | Dalam dataset ini satu tambahan berprofil V001 dapat memulihkan kursi Critical. Jumlah minimum hanya berlaku untuk profil tersebut, target tersebut dan kondisi yang ditampilkan. Calon ini hipotetis. |
-| 07:25–09:15 | Pilih Pusat insiden, pratinjau pembatalan V001 dan bandingkan perubahan minimum dengan penjadwalan global. Sebutkan siapa melepas atau menerima kursi, pilih satu usulan, lalu setujui. | Tidak ada orang baru yang direkrut oleh simulasi. Perubahan aktual hanya terjadi ketika disetujui. Kedua mode dapat menemukan hasil yang sama. Tunjukkan satu revisi di Riwayat jadwal. |
-| 09:15–10:20 | Pada acara lain, jalankan Simulasi dengan pembatalan acak, seed tetap dan jumlah pengulangan kecil. | Baca input, denominasi dan frekuensi keluaran aktual. Uji N−1 menilai tiap orang secara terpisah, sementara simulasi bergantung asumsi gangguan dan pengulangan. |
-| 10:20–11:10 | Buka Laporan, unduh CSV jadwal atau cetak HTML. Tunjukkan satu kursi kosong atau sudah terisi. | Terangkan keputusan yang bisa dibawa ke rapat panitia dan langkah mengecek ketersediaan pengganti. |
-| 11:10–12:40 | Ikuti satu jalur Flask → layanan penjadwalan → validator → SQLite. Tampilkan uji oracle kecil, uji transaksi impor, dan hasil suite tim. | Tunjukkan penggunaan list/dict, fungsi, perulangan serta konsep di luar kelas berupa matching dan optimasi leksikografis. Jelaskan batas waktu pencarian. |
-| 12:40–13:30 | Tutup dengan satu keputusan koordinator, temuan validasi nyata jika ada, dan riwayat PR yang benar-benar dikerjakan anggota. | Bedakan bukti kelayakan matematis dari bukti manfaat bagi pengguna. Sebutkan pekerjaan lanjutan yang didukung umpan balik. |
+| 00:00–00:55 | Adam menampilkan judul studi konferensi Indonesia, tahun acara dan tahun publikasi. | “Dalam studi ASEAN For The People Conference 2025, satu koordinator dan empat relawan memberi keterangan. Penempatan mempertimbangkan pengalaman dan bahasa. Perubahan jadwal dan kelelahan muncul selama acara. Peneliti menyarankan personel cadangan serta jeda terstruktur.” |
+| 00:55–01:45 | Hanif menampilkan tiga kursi interpreter dan profil V001 pada acara demo. | “Bagaimana kalau sesi simultan membutuhkan tiga interpreter, tetapi satu orang saja yang memenuhi syarat? Ini contoh sintetis, terpisah dari orang yang diwawancarai peneliti. Koordinator perlu tahu siapa yang dapat mengganti V001 sebelum hari acara.” |
+| 01:45–02:30 | Adam menyorot perbandingan satu baris per alat. | “SignUpGenius memudahkan pendaftaran, VolunteerLocal dan Better Impact menangani shift dan kehadiran. Spreadsheet cocok untuk daftar kecil. Pada ReguJaga kita mengikuti keputusan yang berbeda, dari benturan keterampilan sampai bukti apakah satu cadangan cukup.” |
 
-Pada segmen matriks, buka **Periksa hubungan kursi dan kandidat**. Tunjuk satu garis utuh dan dua garis putus-putus pada saksi tiga kursi interpreter. Lanjutkan dari baris V001 pada hasil N−1 ke percobaan profil cadangan. Gunakan durasi segmen yang sama.
+## Bagian 2 · Demo aplikasi langsung · 02:30–08:30
 
-**Sebelum menyerahkan.** Cek durasi akhir maksimal 15 menit, suara tiap anggota, keterbacaan teks dan akses tautan video. Untuk rekaman ulang, muat kembali demo baru agar percobaan dimulai dari kondisi yang sama. Sembunyikan akun, token, dan data relawan asli.
+Siapkan acara **Keterampilan Langka**, **4 relawan**, **seed 42** dari Daftar acara. Mulai dengan salinan baru setiap pengambilan gambar. Pastikan data saat ini tampil di layar dan perbesar teks ID.
+
+| Waktu | Layar dan tindakan | Naskah pembicara |
+|---|---|---|
+| 02:30–03:20 | Hanif menunjukkan profil V001, interval dan Matriks kapasitas. Buka **Periksa hubungan kursi dan kandidat**. | “P001, P002 dan P003 serentak pukul 08.00–09.30. Ketiganya terhubung ke V001. Berapa pun pembagian ketiga kursi, sedikitnya dua di antaranya kosong.” |
+| 03:20–04:20 | Fariz mengoptimalkan papan, menunjukkan status pencarian dan menerapkan draf. Tunjuk P003. | “P003 berprioritas Critical. Lihat siapa yang ditempatkan di sana dan berapa kursi lain yang tetap kosong. Klik terapkan untuk menjadikan jadwal acuan.” |
+| 04:20–05:30 | Adam menjalankan N−1 di Perencanaan cadangan, membuka baris V001. | “Setiap baris menguji satu orang berbeda pada salinan jadwal. Bandingkan hasil V001 dengan orang yang tidak memegang kursi kritis. Baca jumlah dicoba, yang masih belum pasti dan yang belum diuji.” |
+| 05:30–06:30 | Hanif memilih absen V001, profil V001, batas tambahan dua orang. Bandingkan nol dan satu. | “Kandidat hipotetis mewarisi keterampilan dan ketersediaan profil ini. Periksa batas bawah dan atas untuk target seluruh Critical. Kebutuhan mengisi ketiga kursi interpreter adalah pertanyaan lain.” |
+| 06:30–07:45 | Fariz membuka Pusat insiden, memilih pembatalan V001, lalu menunjukkan perbandingan kedua rencana. | “Cadangan tadi hanya simulasi. Pada data aktif V001 benar-benar dibatalkan. Mari lihat kursi yang berubah dan siapa yang perlu dihubungi. Dua mode dapat memberikan jadwal yang sama.” |
+| 07:45–08:30 | Hanif menyetujui satu rencana, menunjukkan revisi di Riwayat dan satu baris pada laporan CSV. | “Baru setelah diterapkan jadwal berubah. Kita dapat menelusuri penghuni lama dan baru pada riwayat. Baris kosong di laporan membantu koordinator menentukan tindak lanjut.” |
+
+## Bagian 3 · Arsitektur dan solusi teknis · 08:30–14:00
+
+| Waktu | Layar dan file | Naskah pembicara |
+|---|---|---|
+| 08:30–09:25 | Hanif. Diagram [arsitektur](ARSITEKTUR.md), `web/planning.py:overview`, `web/templates/planning.html`, `web/store.py:save_event`. | “Flask memuat acara berdasarkan ID. Jinja menampilkan hasil dari Python. Perencanaan bekerja pada salinan tanpa menyimpan perubahan. Saat menulis, SQLite mengikat revisi dan data pada satu transaksi.” |
+| 09:25–10:35 | Fariz. `engine.py:solve`, fungsi bersarang `search`, `objective`. | “Greedy memilih calon pertama. Optimized memulai dari kursi dengan opsi paling sedikit, mengurutkan calon menurut opsi yang hilang, dan memangkas cabang yang tidak dapat menandingi cakupan terbaik. Cabang kosong tetap dicoba. Batas node mengakhiri pencarian tanpa bukti optimum.” |
+| 10:35–11:30 | Adam. Matriks tadi berdampingan dengan `capacity.py:_matching` dan `resilience.py:_scenario`. | “Satu relawan hanya dapat dipasangkan sekali dalam interval ini. Matching memberi batas kapasitas interval. Uji N−1 memakai jadwal seluruh acara, termasuk jeda dan perjalanan. Tunjukkan satu saksi atau status kekurangan yang tampil.” |
+| 11:30–12:20 | Hanif. `tests/test_store.py:test_rollback_even_after_snapshot_insert` dan `tests/test_engine.py:oracle`, hasil suite/CI. | “Tes pertama menggagalkan transaksi sesudah snapshot masuk dan memeriksa rollback. Oracle kecil mengenumerasi penugasan secara independen. Buka hasil CI Windows dan Ubuntu pada commit yang sedang ditunjukkan.” |
+| 12:20–13:15 | Fariz. [Grafik dan tabel benchmark](BENCHMARK_V3.md), sorot dataset jebakan, lalu festival. | “Pada tujuh kursi, greedy mengisi empat. Optimized membuktikan lima dengan 468 node. Pada dataset lebih besar, baca status meskipun semua kursi sudah terisi. Waktu di tabel adalah waktu komputasi.” |
+| 13:15–14:00 | Adam menutup dengan jadwal sebelum/sesudah, lalu tiap anggota terlihat atau terdengar sesuai perannya. | “Koordinator kini tahu kursi mana yang kosong dan profil mana yang dapat menolong. Ketersediaan orang nyata tetap harus dikonfirmasi. Baca data uji, sumber literatur, dan batas model pada README.” |
+
+Nama fungsi tes pada tabel merujuk ke metode kelas unittest. Nama modul aplikasi di tabel relatif terhadap [src/regujaga](../src/regujaga/). Tautan pembanding tersedia dalam [kajian masalah](LANDASAN_MASALAH.md) dan [analisis produk](ANALISIS_KOMPETITIF.md).
+
+## Checklist produksi dan penyerahan
+
+- [ ] Ketiga anggota mencoba tindakan yang akan dibawakan, mencocokkan angka pada layar dan memastikan audio masing-masing jelas.
+- [ ] Tutup notifikasi, sembunyikan akun serta data pribadi, pakai data demo baru dan rekam teks yang dapat dibaca pada resolusi tayang.
+- [ ] Rekam segmen 2:30 + 6:00 + 5:30. Potong jeda atau ulang pengambilan bila ekspor melebihi 14:00. Periksa awal, transisi dan akhir berkas.
+- [ ] Unggah ke YouTube dengan akses publik atau tidak publik (*unlisted*). Uji tautan dari jendela privat tanpa login, lalu tambahkan URL aktual ke README dan formulir pengumpulan.

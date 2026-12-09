@@ -1,4 +1,4 @@
-# Arsitektur ReguJaga 2.0
+# Arsitektur ReguJaga · Organic Intelligence
 
 Satu komputer koordinator menjalankan proses Flask di loopback. Setiap URL operasional membawa ID acara. Rute mengambil snapshot acara dan nomor revisinya. Solver dan simulator dapat mengolah snapshot secara terpisah dari koneksi database.
 
@@ -15,7 +15,13 @@ flowchart LR
   Operasi --> Store
   Worker -->|hasil dan revisi sumber| Store
   Store -->|transaksi| SQLite
-  SQLite --> Laporan --> Jinja --> Browser
+  SQLite -->|snapshot dan revisi| Store
+  Store --> Laporan --> Jinja --> Browser
+  Flask --> Perencanaan
+  Store -->|snapshot| Perencanaan
+  Perencanaan -->|N-1 dan cadangan di memori| Engine
+  Engine -->|jadwal saksi dan status| Perencanaan
+  Perencanaan -->|hasil baca-saja| Jinja
 ```
 
 | Modul | Tanggung jawab |

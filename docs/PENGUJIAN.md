@@ -1,5 +1,21 @@
 # Pengujian ReguJaga
 
+## Hasil terintegrasi · 9 Desember 2026
+
+Basis implementasi `212f2550b97c06503a61a0b051dfafffeb12063f` sudah mencakup PR #18–#21. Pengukuran dijalankan kembali pada checkout dokumentasi yang memakai kode, templat, workflow, dan tes dari basis tersebut.
+
+| Pemeriksaan | Prosedur dan hasil aktual | Lingkup bukti |
+|---|---|---|
+| Unit dan integrasi | `xvfb-run -a python -m unittest discover -s tests -v`, Linux x86_64, Python 3.14.10. **162/162 lulus**, 7,164 detik, tanpa skip. | Termasuk Tkinter dengan layar virtual, jalur Flask, validasi solver, rollback SQLite, FK komposit dan media. |
+| Browser | `python scripts/browser_smoke.py --chromium /usr/bin/chromium`. Playwright 1.65.3, Chromium 156, database sementara. **Lulus**. | Event Map (unggah, geser, simpan, baca media), papan jadwal, N−1, profil cadangan, penerapan insiden, CSV/XLSX, restore, navigasi keyboard seluler dan console. |
+| Solver | Empat dataset × lima metode × tiga ulangan. **60 jadwal lolos validator**. | Pada kasus tujuh kursi, optimized dan backtracking sama-sama membuktikan optimum 5/7. Status dan anggaran tiap run tercantum dalam [benchmark](BENCHMARK_V3.md). |
+| Risiko dan insiden | Keterampilan Langka, empat orang, seed 42. **Empat skenario diuji**, tiga memperoleh saksi dan satu terbukti kurang. | Pembatalan V001 mengosongkan P003 dan P005. Dua rencana pemulihan lolos validator, satu cadangan berprofil V001 cukup untuk target Critical. |
+| GitHub Actions basis | Run `48224941385` pada SHA basis. Keempat job **success** di Ubuntu 3.10/3.14 dan Windows 3.10/3.14. | Workflow menjalankan unittest. Smoke browser dan benchmark dijalankan terpisah pada Linux. [Detail empat job](https://github.com/farizzz316/regujaga-ddp1/actions/runs/48224941385) |
+
+Oracle independen di [test_engine.py](../tests/test_engine.py) memeriksa jadwal yang dipilih kedua metode pencarian terhadap enumerasi pada 65 kasus sintetis kecil. [Tes store](../tests/test_store.py) memaksa rollback sesudah penulisan snapshot, memeriksa dua penulis yang bersaing, dan mencoba struktur FK yang keliru. Perilaku di Windows dengan dialog berkas asli serta kemudahan penggunaan oleh koordinator perlu diperiksa oleh anggota. [Prosedur penerimaan Windows](UJI_PENERIMAAN_WINDOWS.md)
+
+## Arsip hasil versi sebelumnya
+
 Suite Botanical Command memuat 146 uji, termasuk batas interval, gabungan pencarian dan prioritas, serta pemuatan contoh atas pilihan pengguna. Pengujian browser memakai database sementara terpisah. [Prosedur reproduksi dan hasil](MOTION_QA_REPORT.md)
 
 ## Catatan pengujian versi sebelumnya
